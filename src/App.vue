@@ -1,8 +1,9 @@
 <template>
   <div id="app">
     <ConfigurationPanel
-      v-if="showOjSelector"
+      v-if="showConfiguration && !selectedOj"
       :previous-oj="previousOj"
+      :initial-setup="true"
       @close="closeConfiguration"
     />
     <div v-if="selectedOj">
@@ -10,7 +11,12 @@
     <div v-if="!isAdminView" class="full-height flex-column">
       <NavBar></NavBar>
       <div id="oj-content">
-        <transition name="el-zoom-in-bottom">
+        <ConfigurationPanel
+          v-if="showConfiguration"
+          :previous-oj="previousOj || selectedOj"
+          @close="closeConfiguration"
+        />
+        <transition v-else name="el-zoom-in-bottom">
           <router-view></router-view>
         </transition>
       </div>
@@ -137,7 +143,7 @@
 <script>
 import NavBar from "@/components/oj/common/NavBar";
 import ConfigurationPanel from "@/components/oj/common/ConfigurationPanel";
-import { getSelectedOj, OJ_SELECTION_KEY } from '@/common/oj';
+import { getSelectedOj } from '@/common/oj';
 import { getDifficultyConfig } from '@/common/difficulty';
 import { refreshSmartHojStyles, removeSmartHojStyles } from '@/common/smartHoj';
 import { applyTheme } from '@/common/theme';
@@ -156,7 +162,7 @@ export default {
     return {
       selectedOj: getSelectedOj(),
       previousOj: '',
-      showOjSelector: !getSelectedOj(),
+      showConfiguration: !getSelectedOj(),
       isAdminView: false,
       showFooter: true,
       languages:[],
@@ -165,16 +171,15 @@ export default {
   methods: {
     ...mapActions(["changeDomTitle", "getWebsiteConfig"]),
     openConfiguration() {
+      if (!this.selectedOj) return
       this.previousOj = this.selectedOj
-      localStorage.removeItem(OJ_SELECTION_KEY)
-      this.selectedOj = ''
-      this.showOjSelector = true
+      this.showConfiguration = true
       removeSmartHojStyles()
     },
     syncSmartHojStyles() {
       const activeOrigin = this.selectedOj || this.previousOj
       applyTheme(activeOrigin || undefined)
-      if (this.showOjSelector) removeSmartHojStyles()
+      if (this.showConfiguration) removeSmartHojStyles()
       else refreshSmartHojStyles(this.selectedOj)
     },
     onThemePreferenceChange(event) {
@@ -184,10 +189,8 @@ export default {
     },
     closeConfiguration() {
       if (!this.previousOj) return
-      localStorage.setItem(OJ_SELECTION_KEY, this.previousOj)
-      this.selectedOj = this.previousOj
       this.previousOj = ''
-      this.showOjSelector = false
+      this.showConfiguration = false
     },
     goRoute(path) {
       this.$router.push({
@@ -290,7 +293,7 @@ export default {
     previousOj() {
       this.$nextTick(() => this.syncSmartHojStyles());
     },
-    showOjSelector() {
+    showConfiguration() {
       this.$nextTick(() => this.syncSmartHojStyles());
     },
   },
