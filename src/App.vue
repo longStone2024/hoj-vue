@@ -139,7 +139,7 @@ import NavBar from "@/components/oj/common/NavBar";
 import ConfigurationPanel from "@/components/oj/common/ConfigurationPanel";
 import { getSelectedOj, OJ_SELECTION_KEY } from '@/common/oj';
 import { getDifficultyConfig } from '@/common/difficulty';
-import { refreshSmartHojStyles } from '@/common/smartHoj';
+import { refreshSmartHojStyles, removeSmartHojStyles } from '@/common/smartHoj';
 import { mapActions, mapState, mapGetters } from "vuex";
 import { LOGO, MOTTO } from "@/common/logo";
 import storage from "@/common/storage";
@@ -168,6 +168,11 @@ export default {
       localStorage.removeItem(OJ_SELECTION_KEY)
       this.selectedOj = ''
       this.showOjSelector = true
+      removeSmartHojStyles()
+    },
+    syncSmartHojStyles() {
+      if (this.showOjSelector) removeSmartHojStyles()
+      else refreshSmartHojStyles(this.selectedOj)
     },
     closeConfiguration() {
       if (!this.previousOj) return
@@ -272,10 +277,13 @@ export default {
       this.changeDomTitle();
     },
     selectedOj() {
-      this.$nextTick(() => refreshSmartHojStyles(this.previousOj || this.selectedOj));
+      this.$nextTick(() => this.syncSmartHojStyles());
     },
     previousOj() {
-      this.$nextTick(() => refreshSmartHojStyles(this.previousOj || this.selectedOj));
+      this.$nextTick(() => this.syncSmartHojStyles());
+    },
+    showOjSelector() {
+      this.$nextTick(() => this.syncSmartHojStyles());
     },
   },
   computed: {
@@ -305,7 +313,7 @@ export default {
   },
   mounted() {
     this.languages = languages;
-    refreshSmartHojStyles(this.previousOj || this.selectedOj);
+    this.syncSmartHojStyles();
     console.log(LOGO);
     console.log(MOTTO);
     if (this.selectedOj) {

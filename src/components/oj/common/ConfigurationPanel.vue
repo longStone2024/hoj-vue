@@ -1,5 +1,5 @@
 <template>
-  <div class="configuration-overlay" role="dialog" aria-modal="true" aria-labelledby="configuration-title">
+  <main class="configuration-page" aria-labelledby="configuration-title">
     <section class="configuration-panel">
       <header class="configuration-header">
         <div>
@@ -56,7 +56,7 @@
         <OJSelector :previous-oj="previousOj" />
       </div>
     </section>
-  </div>
+  </main>
 </template>
 
 <script>
@@ -83,26 +83,25 @@ export default {
 </script>
 
 <style scoped>
-.configuration-overlay {
+.configuration-page {
   position: fixed;
   inset: 0;
   z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 28px;
-  background: radial-gradient(ellipse at 15% 10%, rgba(72, 149, 239, .17), transparent 38%), rgba(18, 31, 48, .76);
-  backdrop-filter: blur(7px);
+  overflow: auto;
+  padding: 28px 24px 48px;
+  background: #f4f6f8;
+  color: #26364a;
 }
 .configuration-panel {
-  width: min(980px, 100%);
-  max-height: min(790px, 94vh);
-  overflow: auto;
-  padding: 30px;
-  border: 1px solid rgba(255, 255, 255, .7);
-  border-radius: 20px;
-  background: #fff;
-  box-shadow: 0 28px 90px rgba(5, 19, 39, .3);
+  width: min(1120px, 100%);
+  min-height: 100%;
+  margin: 0 auto;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   color: #26364a;
 }
 .configuration-header {
@@ -110,7 +109,8 @@ export default {
   align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
-  padding-bottom: 21px;
+  padding: 22px 0 20px;
+  border-bottom: 1px solid #e2e7ed;
 }
 .eyebrow {
   margin: 0 0 7px;
@@ -183,8 +183,8 @@ h1 { margin: 0 0 6px; font-size: 23px; font-weight: 700; }
 .empty-settings-card i { margin-right: 8px; color: #4389c7; }
 .oj-switch-page { min-height: 340px; }
 @media (max-width: 680px) {
-  .configuration-overlay { padding: 12px; }
-  .configuration-panel { padding: 21px 17px; border-radius: 15px; }
+  .configuration-page { padding: 12px 14px 32px; }
+  .configuration-panel { padding: 0; }
   .configuration-header { padding-bottom: 17px; }
   h1 { font-size: 20px; }
   .header-description { max-width: 255px; font-size: 12px; line-height: 1.5; }

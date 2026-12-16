@@ -337,10 +337,15 @@ export function buildSmartHojCss(input, hostname, pathname) {
   return pageStyles.concat([colorOverrides(config.colors), optionOverrides(config.options), backgroundOverride(config), customEffects]).filter(Boolean).join('\n')
 }
 
-export function refreshSmartHojStyles(origin) {
+export function removeSmartHojStyles() {
   if (typeof document === 'undefined') return
   const existing = document.getElementById(SMART_HOJ_STYLE_ID)
   if (existing) existing.remove()
+}
+
+export function refreshSmartHojStyles(origin) {
+  if (typeof document === 'undefined') return
+  removeSmartHojStyles()
   const config = getSmartHojConfig(origin)
   const css = buildSmartHojCss(config)
   if (!css) return

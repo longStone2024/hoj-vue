@@ -102,7 +102,6 @@
 <script>
 import {
   getSmartHojConfig,
-  refreshSmartHojStyles,
   saveSmartHojConfig,
   SMART_HOJ_COLOR_GROUPS,
   SMART_HOJ_DEFAULT_CONFIG,
@@ -128,7 +127,6 @@ export default {
     ojOrigin() {
       this.config = getSmartHojConfig(this.ojOrigin)
       this.errorMessage = ''
-      this.$nextTick(() => refreshSmartHojStyles(this.ojOrigin))
     },
     config: {
       deep: true,
@@ -137,18 +135,11 @@ export default {
         if (!this.ojOrigin) return
         try {
           saveSmartHojConfig(this.ojOrigin, this.config)
-          refreshSmartHojStyles(this.ojOrigin)
         } catch (error) {
           this.errorMessage = error.message || '设置保存失败'
         }
       }
     }
-  },
-  mounted() {
-    refreshSmartHojStyles(this.ojOrigin)
-  },
-  beforeDestroy() {
-    refreshSmartHojStyles(this.ojOrigin)
   },
   methods: {
     fieldValue(key) {
