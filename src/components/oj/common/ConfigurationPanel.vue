@@ -27,6 +27,7 @@
       </div>
 
       <div v-if="view === 'settings'" class="configuration-content configuration-home">
+        <ThemeSettings :oj-origin="previousOj" />
         <el-card shadow="never" class="oj-switch-card">
           <div class="oj-switch-copy">
             <div class="oj-switch-icon"><i class="el-icon-connection"></i></div>
@@ -53,6 +54,7 @@
       </div>
 
       <div v-else class="configuration-content oj-switch-page">
+        <ThemeSettings :oj-origin="previousOj" />
         <OJSelector :previous-oj="previousOj" />
       </div>
     </section>
@@ -64,10 +66,11 @@ import OJSelector from '@/components/oj/common/OJSelector'
 import DifficultySettings from '@/components/oj/common/DifficultySettings'
 import SmartHojSettings from '@/components/oj/common/SmartHojSettings'
 import EditorSettings from '@/components/oj/common/EditorSettings'
+import ThemeSettings from '@/components/oj/common/ThemeSettings'
 
 export default {
   name: 'ConfigurationPanel',
-  components: { OJSelector, DifficultySettings, SmartHojSettings, EditorSettings },
+  components: { OJSelector, DifficultySettings, SmartHojSettings, EditorSettings, ThemeSettings },
   props: {
     previousOj: {
       type: String,

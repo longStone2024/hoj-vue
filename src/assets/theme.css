@@ -1,0 +1,345 @@
+:root {
+  color-scheme: light;
+  --hoj-page-bg: #eff3f5;
+  --hoj-surface: #ffffff;
+  --hoj-surface-soft: #f5f7fa;
+  --hoj-surface-hover: #ecf5ff;
+  --hoj-text: #303133;
+  --hoj-text-secondary: #606266;
+  --hoj-text-muted: #909399;
+  --hoj-border: #dcdfe6;
+  --hoj-input-bg: #ffffff;
+  --hoj-code-bg: #f8f8f9;
+  --hoj-shadow: 0 2px 12px rgba(0, 0, 0, .12);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --hoj-page-bg: #171a21;
+  --hoj-surface: #222731;
+  --hoj-surface-soft: #292f3a;
+  --hoj-surface-hover: #303b4a;
+  --hoj-text: #e4e7ed;
+  --hoj-text-secondary: #c0c4cc;
+  --hoj-text-muted: #9299a6;
+  --hoj-border: #3b4350;
+  --hoj-input-bg: #1d222b;
+  --hoj-code-bg: #1b2028;
+  --hoj-shadow: 0 2px 14px rgba(0, 0, 0, .3);
+}
+
+:root[data-theme='dark'] body,
+:root[data-theme='dark'] #app {
+  background-color: var(--hoj-page-bg) !important;
+  color: var(--hoj-text) !important;
+}
+
+:root[data-theme='dark'] #admin-content {
+  background-color: var(--hoj-page-bg) !important;
+}
+
+:root[data-theme='dark'] a,
+:root[data-theme='dark'] .el-link {
+  color: #75baff;
+}
+
+:root[data-theme='dark'] a:hover,
+:root[data-theme='dark'] .el-link:hover {
+  color: #a4d2ff !important;
+}
+
+:root[data-theme='dark'] footer,
+:root[data-theme='dark'] footer h1,
+:root[data-theme='dark'] footer a {
+  color: var(--hoj-text-secondary) !important;
+}
+
+:root[data-theme='dark'] .el-card,
+:root[data-theme='dark'] .el-dialog,
+:root[data-theme='dark'] .el-message-box,
+:root[data-theme='dark'] .el-popover,
+:root[data-theme='dark'] .el-dropdown-menu,
+:root[data-theme='dark'] .el-select-dropdown,
+:root[data-theme='dark'] .el-picker-panel,
+:root[data-theme='dark'] .el-autocomplete-suggestion,
+:root[data-theme='dark'] .mu-paper,
+:root[data-theme='dark'] .mu-popover {
+  color: var(--hoj-text) !important;
+  background-color: var(--hoj-surface) !important;
+  border-color: var(--hoj-border) !important;
+  box-shadow: var(--hoj-shadow);
+}
+
+:root[data-theme='dark'] .el-card__header,
+:root[data-theme='dark'] .el-dialog__header,
+:root[data-theme='dark'] .el-dialog__body,
+:root[data-theme='dark'] .el-dialog__footer,
+:root[data-theme='dark'] .el-message-box__header,
+:root[data-theme='dark'] .el-message-box__content,
+:root[data-theme='dark'] .el-message-box__btns,
+:root[data-theme='dark'] .el-dropdown-menu__item,
+:root[data-theme='dark'] .el-select-dropdown__item,
+:root[data-theme='dark'] .el-picker-panel__body,
+:root[data-theme='dark'] .el-picker-panel__footer {
+  color: var(--hoj-text) !important;
+  border-color: var(--hoj-border) !important;
+  background-color: var(--hoj-surface) !important;
+}
+
+:root[data-theme='dark'] .el-table,
+:root[data-theme='dark'] .el-table tr,
+:root[data-theme='dark'] .el-table th.el-table__cell,
+:root[data-theme='dark'] .el-table td.el-table__cell,
+:root[data-theme='dark'] .el-table th,
+:root[data-theme='dark'] .el-table td,
+:root[data-theme='dark'] .el-table__expanded-cell {
+  color: var(--hoj-text-secondary) !important;
+  background-color: var(--hoj-surface) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .el-table--striped .el-table__body tr.el-table__row--striped td,
+:root[data-theme='dark'] .el-table__body tr.hover-row > td,
+:root[data-theme='dark'] .el-table__body tr.current-row > td {
+  background-color: var(--hoj-surface-soft) !important;
+}
+
+:root[data-theme='dark'] .el-table::before,
+:root[data-theme='dark'] .el-table--border::after,
+:root[data-theme='dark'] .el-table--group::after {
+  background-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .vxe-table,
+:root[data-theme='dark'] .vxe-table .vxe-table--header-wrapper,
+:root[data-theme='dark'] .vxe-table .vxe-table--body-wrapper,
+:root[data-theme='dark'] .vxe-table .vxe-table--footer-wrapper,
+:root[data-theme='dark'] .vxe-table .vxe-header--column,
+:root[data-theme='dark'] .vxe-table .vxe-body--column,
+:root[data-theme='dark'] .vxe-table .vxe-footer--column {
+  color: var(--hoj-text-secondary) !important;
+  background-color: var(--hoj-surface) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .vxe-table .vxe-body--row.row--stripe,
+:root[data-theme='dark'] .vxe-table .vxe-body--row.row--hover,
+:root[data-theme='dark'] .vxe-table .vxe-body--row:hover td {
+  background-color: var(--hoj-surface-soft) !important;
+}
+
+:root[data-theme='dark'] .el-input__inner,
+:root[data-theme='dark'] .el-textarea__inner,
+:root[data-theme='dark'] .vxe-input--inner,
+:root[data-theme='dark'] input,
+:root[data-theme='dark'] textarea,
+:root[data-theme='dark'] select {
+  color: var(--hoj-text) !important;
+  background-color: var(--hoj-input-bg) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] input::placeholder,
+:root[data-theme='dark'] textarea::placeholder,
+:root[data-theme='dark'] .el-input__inner::placeholder,
+:root[data-theme='dark'] .el-textarea__inner::placeholder {
+  color: var(--hoj-text-muted) !important;
+}
+
+:root[data-theme='dark'] .el-menu,
+:root[data-theme='dark'] .el-menu--horizontal,
+:root[data-theme='dark'] .el-menu--popup,
+:root[data-theme='dark'] #header,
+:root[data-theme='dark'] #drawer,
+:root[data-theme='dark'] .mobile-nav {
+  color: var(--hoj-text) !important;
+  background-color: var(--hoj-surface) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .el-menu-item,
+:root[data-theme='dark'] .el-submenu__title,
+:root[data-theme='dark'] .configuration-nav-item {
+  color: var(--hoj-text-secondary) !important;
+}
+
+:root[data-theme='dark'] .el-menu-item:hover,
+:root[data-theme='dark'] .el-submenu__title:hover,
+:root[data-theme='dark'] .el-dropdown-menu__item:hover,
+:root[data-theme='dark'] .el-select-dropdown__item.hover,
+:root[data-theme='dark'] .configuration-nav-item:hover {
+  color: var(--hoj-text) !important;
+  background-color: var(--hoj-surface-hover) !important;
+}
+
+:root[data-theme='dark'] .el-tabs__header,
+:root[data-theme='dark'] .el-tabs__nav,
+:root[data-theme='dark'] .el-tabs__content,
+:root[data-theme='dark'] .el-tabs--border-card,
+:root[data-theme='dark'] .el-collapse-item__header,
+:root[data-theme='dark'] .el-collapse-item__wrap,
+:root[data-theme='dark'] .el-collapse-item__content,
+:root[data-theme='dark'] .el-divider {
+  color: var(--hoj-text-secondary) !important;
+  background-color: var(--hoj-surface) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .el-form-item__label,
+:root[data-theme='dark'] .el-checkbox,
+:root[data-theme='dark'] .el-radio,
+:root[data-theme='dark'] .el-pagination,
+:root[data-theme='dark'] .el-pagination__total,
+:root[data-theme='dark'] .el-pagination__jump,
+:root[data-theme='dark'] .el-breadcrumb__inner,
+:root[data-theme='dark'] .el-breadcrumb__separator {
+  color: var(--hoj-text-secondary) !important;
+}
+
+:root[data-theme='dark'] .el-button:not(.el-button--primary):not(.el-button--success):not(.el-button--warning):not(.el-button--danger),
+:root[data-theme='dark'] .el-pager li,
+:root[data-theme='dark'] .btn-prev,
+:root[data-theme='dark'] .btn-next {
+  color: var(--hoj-text-secondary);
+  background-color: var(--hoj-surface-soft);
+  border-color: var(--hoj-border);
+}
+
+:root[data-theme='dark'] .markdown-body,
+:root[data-theme='dark'] .markdown-body h1,
+:root[data-theme='dark'] .markdown-body h2,
+:root[data-theme='dark'] .markdown-body h3,
+:root[data-theme='dark'] .markdown-body h4,
+:root[data-theme='dark'] .markdown-body h5,
+:root[data-theme='dark'] .markdown-body h6,
+:root[data-theme='dark'] .markdown-body table,
+:root[data-theme='dark'] .markdown-body th,
+:root[data-theme='dark'] .markdown-body td,
+:root[data-theme='dark'] .markdown-body blockquote {
+  color: var(--hoj-text-secondary) !important;
+  background-color: transparent !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] pre,
+:root[data-theme='dark'] code,
+:root[data-theme='dark'] .CodeMirror,
+:root[data-theme='dark'] .CodeMirror-gutters,
+:root[data-theme='dark'] .CodeMirror-linenumber,
+:root[data-theme='dark'] .markdown-body pre,
+:root[data-theme='dark'] .markdown-body pre ol.pre-numbering,
+:root[data-theme='dark'] .hljs {
+  color: var(--hoj-text-secondary) !important;
+  background-color: var(--hoj-code-bg) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .contest-username,
+:root[data-theme='dark'] .contest-school,
+:root[data-theme='dark'] .panel-title,
+:root[data-theme='dark'] .text-muted {
+  color: var(--hoj-text-secondary) !important;
+}
+
+:root[data-theme='dark'] .configuration-page {
+  color: var(--hoj-text) !important;
+  background-color: var(--hoj-page-bg) !important;
+}
+
+:root[data-theme='dark'] .configuration-panel,
+:root[data-theme='dark'] .configuration-header,
+:root[data-theme='dark'] .configuration-navigation,
+:root[data-theme='dark'] .configuration-header h1,
+:root[data-theme='dark'] .configuration-header p,
+:root[data-theme='dark'] .configuration-content {
+  color: var(--hoj-text) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .configuration-page .oj-switch-card,
+:root[data-theme='dark'] .configuration-page .settings-section-card,
+:root[data-theme='dark'] .configuration-page .empty-settings-card,
+:root[data-theme='dark'] .configuration-page .settings-card,
+:root[data-theme='dark'] .configuration-page .module-card {
+  color: var(--hoj-text) !important;
+  background: var(--hoj-surface) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .configuration-page .oj-switch-copy strong,
+:root[data-theme='dark'] .configuration-page .section-heading,
+:root[data-theme='dark'] .configuration-page .module-heading > div,
+:root[data-theme='dark'] .configuration-page .master-row strong,
+:root[data-theme='dark'] .configuration-page .module-option strong {
+  color: var(--hoj-text) !important;
+}
+
+:root[data-theme='dark'] .configuration-page .oj-switch-copy p,
+:root[data-theme='dark'] .configuration-page .module-option p,
+:root[data-theme='dark'] .configuration-page .settings-intro p,
+:root[data-theme='dark'] .configuration-page .master-row p,
+:root[data-theme='dark'] .configuration-page .host-note,
+:root[data-theme='dark'] .configuration-page .field-label,
+:root[data-theme='dark'] .configuration-page .form-field > span {
+  color: var(--hoj-text-muted) !important;
+}
+
+:root[data-theme='dark'] .configuration-page .smart-hoj-settings,
+:root[data-theme='dark'] .configuration-page .editor-settings,
+:root[data-theme='dark'] .configuration-page .difficulty-settings,
+:root[data-theme='dark'] .configuration-page .theme-settings-card {
+  color: var(--hoj-text) !important;
+}
+
+:root[data-theme='dark'] .configuration-page .theme-copy strong,
+:root[data-theme='dark'] .configuration-page .settings-intro h2,
+:root[data-theme='dark'] .configuration-page .editor-intro h2,
+:root[data-theme='dark'] .configuration-page .difficulty-intro h2,
+:root[data-theme='dark'] .configuration-page .card-heading,
+:root[data-theme='dark'] .configuration-page .field-label,
+:root[data-theme='dark'] .configuration-page .form-field > span {
+  color: var(--hoj-text) !important;
+}
+
+:root[data-theme='dark'] .configuration-page .theme-copy p,
+:root[data-theme='dark'] .configuration-page .settings-footer,
+:root[data-theme='dark'] .configuration-page .error-message {
+  color: var(--hoj-text-muted) !important;
+}
+
+:root[data-theme='dark'] .vditor,
+:root[data-theme='dark'] .vditor-toolbar,
+:root[data-theme='dark'] .vditor-reset,
+:root[data-theme='dark'] .vditor-content,
+:root[data-theme='dark'] .vditor-ir,
+:root[data-theme='dark'] .vditor-sv,
+:root[data-theme='dark'] .vditor-wysiwyg {
+  color: var(--hoj-text-secondary) !important;
+  background-color: var(--hoj-surface) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .CodeMirror,
+:root[data-theme='dark'] .CodeMirror-gutters,
+:root[data-theme='dark'] .CodeMirror-scroll {
+  background-color: var(--hoj-code-bg) !important;
+}
+
+:root[data-theme='dark'] .monaco-editor,
+:root[data-theme='dark'] .monaco-editor-background,
+:root[data-theme='dark'] .monaco-editor .margin {
+  background-color: var(--hoj-code-bg) !important;
+}
+
+:root[data-theme='dark'] .contest-rank-container,
+:root[data-theme='dark'] .problem-content,
+:root[data-theme='dark'] .panel,
+:root[data-theme='dark'] .panel-body,
+:root[data-theme='dark'] .el-empty__description {
+  color: var(--hoj-text-secondary) !important;
+}
+
+:root[data-theme='dark'] ::selection {
+  color: var(--hoj-text) !important;
+  background-color: #385a7d !important;
+}

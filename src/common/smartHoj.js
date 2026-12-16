@@ -17,7 +17,6 @@ const DEFAULT_OPTIONS = {
   SmoothCorner: false,
   LiquidGlassUI: false,
   HighPerformanceMode: false,
-  DarkMode: false,
   ShowVersion: true
 }
 
@@ -71,7 +70,6 @@ export const SMART_HOJ_OPTION_LABELS = [
   ['SmoothCorner', '平滑圆角（实验性，性能开销较高）'],
   ['LiquidGlassUI', '液态玻璃 UI'],
   ['HighPerformanceMode', '高性能模式'],
-  ['DarkMode', '深色模式（实验性）'],
   ['ShowVersion', '显示版本标识']
 ]
 
@@ -304,7 +302,9 @@ export function setCornerCss(selector, radius, smooth, forced) {
 export function buildSmartHojCss(input, _hostname, pathname) {
   const config = normalizeSmartHojConfig(input)
   if (!config.enabled) return ''
-  const themeKey = `${config.builtinStyle.toLowerCase()}${config.options.DarkMode ? 'Dark' : 'Light'}`
+  // Smart HOJ deliberately stays in its light theme. The app-level dark preference
+  // is restored automatically when Smart HOJ is disabled.
+  const themeKey = `${config.builtinStyle.toLowerCase()}Light`
   const theme = SMART_HOJ_THEMES[themeKey] || SMART_HOJ_THEMES.defaultLight
   const currentPath = pathname || (typeof window !== 'undefined' ? window.location.pathname : '/')
   const pageStyles = [theme.main]
@@ -312,9 +312,9 @@ export function buildSmartHojCss(input, _hostname, pathname) {
   if (currentPath === '/new' || currentPath.indexOf('/new/') === 0) pageStyles.push(theme.new)
   // The translated Stylus helpers return CSS text, which is appended alongside the original compiled rules.
   const cardSelector = '.el-card,.glass-card,.el-tabs--border-card'
-  const cardBackground = safeColor(config.colors.CardBackground) || (config.options.DarkMode ? '#37373FB0' : '#FFFFFFB0')
-  const glassBackground = config.options.DarkMode ? '#37373F2A' : '#FFFFFF2A'
-  const performanceBackground = config.options.DarkMode ? '#373747EE' : '#FFFFFFEE'
+  const cardBackground = safeColor(config.colors.CardBackground) || '#FFFFFFB0'
+  const glassBackground = '#FFFFFF2A'
+  const performanceBackground = '#FFFFFFEE'
   const customEffects = [
     config.options.LiquidGlassUI && !config.options.HighPerformanceMode
       ? liquidGlassCss(cardSelector, glassBackground, true, true)

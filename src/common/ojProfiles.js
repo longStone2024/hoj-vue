@@ -7,7 +7,7 @@ const LEGACY_SETTINGS = [
   ['hoj:editor-settings:', 'editorSettings']
 ]
 const GLOBAL_LOCAL_STORAGE_KEYS = new Set([
-  OJ_PROFILES_KEY, 'hoj:selectedOj', 'hoj:ojList', 'Web_Language', 'token', 'userInfo'
+  OJ_PROFILES_KEY, 'hoj:selectedOj', 'hoj:ojList', 'hoj:theme-preference', 'Web_Language', 'token', 'userInfo'
 ])
 
 function parseJson(raw, fallback) {

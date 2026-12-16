@@ -107,6 +107,7 @@ import {
   SMART_HOJ_DEFAULT_CONFIG,
   SMART_HOJ_OPTION_LABELS
 } from '@/common/smartHoj'
+import { applyTheme } from '@/common/theme'
 
 export default {
   name: 'SmartHojSettings',
@@ -135,6 +136,7 @@ export default {
         if (!this.ojOrigin) return
         try {
           saveSmartHojConfig(this.ojOrigin, this.config)
+          applyTheme(this.ojOrigin)
         } catch (error) {
           this.errorMessage = error.message || '设置保存失败'
         }

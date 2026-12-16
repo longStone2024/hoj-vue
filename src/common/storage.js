@@ -1,7 +1,7 @@
 import { getOjProfileField, setOjProfileField } from '@/common/ojProfiles'
 
 const localStorage = window.localStorage
-const GLOBAL_KEYS = new Set(['hoj:selectedOj', 'hoj:ojList', 'hoj:oj-profiles', 'Web_Language'])
+const GLOBAL_KEYS = new Set(['hoj:selectedOj', 'hoj:ojList', 'hoj:oj-profiles', 'hoj:theme-preference', 'Web_Language'])
 
 function activeOrigin() {
   return localStorage.getItem('hoj:selectedOj') || ''
@@ -80,9 +80,9 @@ export default {
     localStorage.removeItem(key)
   },
 
-  /** Clear transient state while preserving the OJ list, selection, language, and all profiles. */
+  /** Clear transient state while preserving OJ selection, language, theme preference, and profiles. */
   clear() {
-    const whitelist = ['hoj:selectedOj', 'hoj:ojList', 'hoj:oj-profiles', 'Web_Language']
+    const whitelist = ['hoj:selectedOj', 'hoj:ojList', 'hoj:oj-profiles', 'hoj:theme-preference', 'Web_Language']
     const preserved = whitelist
       .map(key => [key, localStorage.getItem(key)])
       .filter(([, value]) => value !== null)
