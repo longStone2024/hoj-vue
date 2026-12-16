@@ -10,6 +10,7 @@
   --hoj-border: #dcdfe6;
   --hoj-input-bg: #ffffff;
   --hoj-code-bg: #f8f8f9;
+  --hoj-accent: #409eff;
   --hoj-shadow: 0 2px 12px rgba(0, 0, 0, .12);
 }
 
@@ -25,6 +26,7 @@
   --hoj-border: #3b4350;
   --hoj-input-bg: #1d222b;
   --hoj-code-bg: #1b2028;
+  --hoj-accent: #75baff;
   --hoj-shadow: 0 2px 14px rgba(0, 0, 0, .3);
 }
 
@@ -32,6 +34,10 @@
 :root[data-theme='dark'] #app {
   background-color: var(--hoj-page-bg) !important;
   color: var(--hoj-text) !important;
+}
+
+:root[data-theme='dark'] #app *:not(pre, pre *, code, code *, textarea, i, .katex, .katex *, [class*=' el-icon-'], [class^='el-icon-'], [class^='example-'] pre, .tex-formula, .tex-span, a, .el-tag, .el-button, .el-link, .rank-tag, [class*='status-'], .title, .panel-title, .hljs, .hljs *) {
+  color: var(--hoj-text-secondary);
 }
 
 :root[data-theme='dark'] #admin-content {
@@ -67,6 +73,18 @@
 
 :root[data-theme='dark'] .el-card,
 :root[data-theme='dark'] .el-dialog,
+:root[data-theme='dark'] .el-upload-dragger,
+:root[data-theme='dark'] .discussion-header,
+:root[data-theme='dark'] .category-body,
+:root[data-theme='dark'] .container,
+:root[data-theme='dark'] .card,
+:root[data-theme='dark'] .problem-resize,
+:root[data-theme='dark'] .btn-prev,
+:root[data-theme='dark'] .btn-next,
+:root[data-theme='dark'] .el-message,
+:root[data-theme='dark'] .el-notification,
+:root[data-theme='dark'] .m-message,
+:root[data-theme='dark'] .vue-tooltip-theme.tooltip .tooltip-inner,
 :root[data-theme='dark'] .el-message-box,
 :root[data-theme='dark'] .el-popover,
 :root[data-theme='dark'] .el-dropdown-menu,
