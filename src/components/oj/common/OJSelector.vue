@@ -82,6 +82,7 @@ import {
   saveOjList
 } from '@/common/oj'
 import storage from '@/common/storage'
+import { activateOjProfile, saveActiveOjSession } from '@/common/ojProfiles'
 
 function getLogo(origin, config) {
   const candidate = config.logo || config.logoUrl || config.websiteLogo || config.favicon || config.icon
@@ -162,15 +163,16 @@ export default {
     enterOj() {
       if (!this.activeOj || this.entering) return
       this.entering = true
-      const current = getSelectedOj()
-      if (current !== this.activeOj.origin) {
-        if (this.previousOj !== this.activeOj.origin) {
-          // Tokens and user data are specific to one OJ; never send them to another instance.
-          storage.clear()
-          saveOjList(this.ojList)
-        }
-        localStorage.setItem(OJ_SELECTION_KEY, this.activeOj.origin)
+      const target = this.activeOj.origin
+      const source = this.previousOj || getSelectedOj()
+      if (source) saveActiveOjSession(source)
+      if (source !== target) {
+        // Clear transient app state, while the central profile JSON stays on the storage whitelist.
+        storage.clear()
       }
+      activateOjProfile(target)
+      saveOjList(this.ojList)
+      localStorage.setItem(OJ_SELECTION_KEY, target)
       window.location.assign('/')
     },
     removeOj(oj) {

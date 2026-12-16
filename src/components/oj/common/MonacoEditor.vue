@@ -8,7 +8,7 @@
 </template>
 
 <script>
-let monacoLoaderPromise = null
+const MONACO_PROMISE_KEY = '__HOJ_MONACO_LOADER_PROMISE__'
 
 function getMonacoBaseUrl() {
   const base = process.env.BASE_URL || '/'
@@ -18,20 +18,30 @@ function getMonacoBaseUrl() {
 function loadScript(url) {
   return new Promise((resolve, reject) => {
     const existing = document.querySelector(`script[data-monaco-loader="${url}"]`)
-    if (existing) {
-      if (window.require) resolve()
-      else {
-        existing.addEventListener('load', resolve, { once: true })
-        existing.addEventListener('error', reject, { once: true })
-      }
+    if (existing && window.require) {
+      resolve()
       return
     }
+    if (existing && existing.dataset.loadState === 'loading') {
+      existing.addEventListener('load', resolve, { once: true })
+      existing.addEventListener('error', reject, { once: true })
+      return
+    }
+    if (existing) existing.remove()
     const script = document.createElement('script')
     script.src = url
     script.async = true
     script.dataset.monacoLoader = url
-    script.onload = resolve
-    script.onerror = reject
+    script.dataset.loadState = 'loading'
+    script.onload = () => {
+      script.dataset.loadState = 'loaded'
+      resolve()
+    }
+    script.onerror = () => {
+      script.dataset.loadState = 'error'
+      script.remove()
+      reject(new Error('Monaco loader 脚本加载失败'))
+    }
     document.head.appendChild(script)
   })
 }
@@ -39,9 +49,9 @@ function loadScript(url) {
 function loadMonaco() {
   if (typeof window === 'undefined') return Promise.reject(new Error('Monaco 需要浏览器环境'))
   if (window.monaco && window.monaco.editor) return Promise.resolve(window.monaco)
-  if (monacoLoaderPromise) return monacoLoaderPromise
+  if (window[MONACO_PROMISE_KEY]) return window[MONACO_PROMISE_KEY]
   const baseUrl = getMonacoBaseUrl()
-  monacoLoaderPromise = loadScript(`${baseUrl}/loader.js`).then(() => new Promise((resolve, reject) => {
+  const loading = loadScript(`${baseUrl}/loader.js`).then(() => new Promise((resolve, reject) => {
     if (!window.require) {
       reject(new Error('Monaco AMD loader 未能初始化'))
       return
@@ -51,10 +61,11 @@ function loadMonaco() {
     window.require.config({ paths: { vs: baseUrl } })
     window.require(['vs/editor/editor.main'], () => resolve(window.monaco), reject)
   })).catch((error) => {
-    monacoLoaderPromise = null
+    if (window[MONACO_PROMISE_KEY] === loading) window[MONACO_PROMISE_KEY] = null
     throw error
   })
-  return monacoLoaderPromise
+  window[MONACO_PROMISE_KEY] = loading
+  return loading
 }
 
 function languageId(language) {

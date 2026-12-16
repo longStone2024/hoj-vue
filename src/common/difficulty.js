@@ -1,4 +1,5 @@
 import { PROBLEM_LEVEL } from '@/common/constants'
+import { getOjProfileField, setOjProfileField } from '@/common/ojProfiles'
 
 export const DEFAULT_DIFFICULTY_MODE = 1
 export const DIFFICULTY_STORAGE_PREFIX = 'hoj:difficulty-config:'
@@ -24,9 +25,7 @@ export function getOjDifficultyStorageKey(origin) {
 
 function getStoredConfig(origin) {
   try {
-    const raw = localStorage.getItem(getOjDifficultyStorageKey(origin))
-    if (!raw) return null
-    const parsed = JSON.parse(raw)
+    const parsed = getOjProfileField(origin, 'difficultyConfig', null)
     if (!parsed || ![1, 2, 3, 4].includes(Number(parsed.mode))) return null
     return {
       mode: Number(parsed.mode),
@@ -61,7 +60,7 @@ export function getDifficultyConfig(origin) {
   if (stored) return stored
   const initial = { mode: DEFAULT_DIFFICULTY_MODE, customLevels: [] }
   if (ojOrigin) {
-    localStorage.setItem(getOjDifficultyStorageKey(ojOrigin), JSON.stringify({ version: 1, ...initial }))
+    setOjProfileField(ojOrigin, 'difficultyConfig', { version: 1, ...initial })
   }
   return initial
 }
@@ -72,7 +71,7 @@ export function saveDifficultyConfig(origin, config) {
   if (![1, 2, 3, 4].includes(mode)) throw new Error('未知的难度预设')
   const customLevels = normalizeCustomLevels((config && config.customLevels) || [])
   const value = { version: 1, mode, customLevels }
-  localStorage.setItem(getOjDifficultyStorageKey(origin), JSON.stringify(value))
+  setOjProfileField(origin, 'difficultyConfig', value)
   return value
 }
 

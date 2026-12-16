@@ -1,4 +1,5 @@
 import SMART_HOJ_THEMES from './smartHojThemes'
+import { getOjProfileField, setOjProfileField } from './ojProfiles'
 
 export const SMART_HOJ_STORAGE_PREFIX = 'hoj:smart-hoj-style:'
 export const SMART_HOJ_STYLE_ID = 'smart-hoj-usercss-style'
@@ -174,8 +175,8 @@ export function normalizeSmartHojConfig(config) {
 
 export function getSmartHojConfig(origin) {
   try {
-    const saved = localStorage.getItem(getSmartHojStorageKey(origin))
-    return normalizeSmartHojConfig(saved ? JSON.parse(saved) : SMART_HOJ_DEFAULT_CONFIG)
+    const saved = getOjProfileField(origin, 'smartHojConfig', null)
+    return normalizeSmartHojConfig(saved || SMART_HOJ_DEFAULT_CONFIG)
   } catch (error) {
     return normalizeSmartHojConfig(SMART_HOJ_DEFAULT_CONFIG)
   }
@@ -184,7 +185,7 @@ export function getSmartHojConfig(origin) {
 export function saveSmartHojConfig(origin, config) {
   if (!origin) throw new Error('请先选择 OJ 站点后再保存 Smart HOJ 设置')
   const normalized = normalizeSmartHojConfig(config)
-  localStorage.setItem(getSmartHojStorageKey(origin), JSON.stringify(normalized))
+  setOjProfileField(origin, 'smartHojConfig', normalized)
   return normalized
 }
 

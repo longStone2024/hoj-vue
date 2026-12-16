@@ -4,8 +4,8 @@
       <header class="configuration-header">
         <div>
           <p class="eyebrow">HOJ · CONTROL CENTER</p>
-          <h1 id="configuration-title">配置中心</h1>
-          <p class="header-description">管理站点连接与应用偏好设置</p>
+          <h1 id="configuration-title">{{ view === 'oj-switch' ? '切换 OJ' : '配置中心' }}</h1>
+          <p class="header-description">{{ view === 'oj-switch' ? '选择或添加要使用的 OJ 实例' : '设置按 OJ 实例分别保存' }}</p>
         </div>
         <button
           v-if="previousOj"
@@ -19,54 +19,41 @@
         </button>
       </header>
 
-      <nav class="configuration-navigation" aria-label="配置分类">
-        <button
-          type="button"
-          class="configuration-tab"
-          :class="{ active: activeSection === 'oj' }"
-          :aria-current="activeSection === 'oj' ? 'page' : null"
-          @click="activeSection = 'oj'"
-        >
-          OJ 管理
+      <div class="configuration-navigation">
+        <button v-if="view === 'oj-switch' && previousOj" type="button" class="back-to-settings" @click="view = 'settings'">
+          <i class="el-icon-arrow-left"></i> 返回配置
         </button>
-        <button
-          type="button"
-          class="configuration-tab"
-          :class="{ active: activeSection === 'difficulty' }"
-          :aria-current="activeSection === 'difficulty' ? 'page' : null"
-          :disabled="!previousOj"
-          @click="activeSection = 'difficulty'"
-        >
-          题目难度
-        </button>
-        <button
-          type="button"
-          class="configuration-tab"
-          :class="{ active: activeSection === 'smart-hoj' }"
-          :aria-current="activeSection === 'smart-hoj' ? 'page' : null"
-          :disabled="!previousOj"
-          @click="activeSection = 'smart-hoj'"
-        >
-          Smart HOJ 美化
-        </button>
-        <button
-          type="button"
-          class="configuration-tab"
-          :class="{ active: activeSection === 'editors' }"
-          :aria-current="activeSection === 'editors' ? 'page' : null"
-          :disabled="!previousOj"
-          @click="activeSection = 'editors'"
-        >
-          编辑器
-        </button>
-        <span class="navigation-note">{{ activeSection === 'oj' ? '站点与连接' : activeSection === 'difficulty' ? '前端展示预设' : activeSection === 'smart-hoj' ? 'UserCSS 样式与主题' : '代码与 Markdown 模块' }}</span>
-      </nav>
+        <span v-else class="navigation-note"><i class="el-icon-connection"></i> 当前 OJ：{{ previousOj || '尚未选择' }}</span>
+      </div>
 
-      <div class="configuration-content">
-        <OJSelector v-if="activeSection === 'oj'" :previous-oj="previousOj" />
-        <DifficultySettings v-else-if="activeSection === 'difficulty'" :oj-origin="previousOj" />
-        <SmartHojSettings v-else-if="activeSection === 'smart-hoj'" :oj-origin="previousOj" />
-        <EditorSettings v-else :oj-origin="previousOj" />
+      <div v-if="view === 'settings'" class="configuration-content configuration-home">
+        <el-card shadow="never" class="oj-switch-card">
+          <div class="oj-switch-copy">
+            <div class="oj-switch-icon"><i class="el-icon-connection"></i></div>
+            <div>
+              <strong>OJ 实例</strong>
+              <p>{{ previousOj || '选择一个 OJ 实例以开始使用站点设置' }}</p>
+            </div>
+          </div>
+          <el-button type="primary" icon="el-icon-right" @click="view = 'oj-switch'">{{ previousOj ? '切换 OJ' : '选择 OJ' }}</el-button>
+        </el-card>
+
+        <template v-if="previousOj">
+          <el-card shadow="never" class="settings-section-card">
+            <div slot="header" class="section-heading"><i class="el-icon-s-data"></i><strong>题目难度</strong><span>预设与自定义等级</span></div>
+            <DifficultySettings :oj-origin="previousOj" />
+          </el-card>
+          <SmartHojSettings :oj-origin="previousOj" />
+          <EditorSettings :oj-origin="previousOj" />
+        </template>
+        <el-card v-else shadow="never" class="empty-settings-card">
+          <i class="el-icon-info"></i>
+          <span>添加或选择一个 OJ 后，可在此管理题目难度、美化主题和编辑器模块。</span>
+        </el-card>
+      </div>
+
+      <div v-else class="configuration-content oj-switch-page">
+        <OJSelector :previous-oj="previousOj" />
       </div>
     </section>
   </div>
@@ -89,7 +76,7 @@ export default {
   },
   data() {
     return {
-      activeSection: 'oj'
+      view: this.previousOj ? 'settings' : 'oj-switch'
     }
   }
 }
@@ -176,8 +163,25 @@ h1 { margin: 0 0 6px; font-size: 23px; font-weight: 700; }
   background: #348fda;
   content: '';
 }
-.navigation-note { color: #a2acb8; font-size: 11px; }
+.navigation-note { color: #8291a3; font-size: 12px; }
+.back-to-settings { padding: 0; border: 0; background: transparent; color: #3986c3; cursor: pointer; font: inherit; font-size: 12px; }
 .configuration-content { min-height: 340px; }
+.configuration-home { display: flex; flex-direction: column; gap: 14px; }
+.oj-switch-card { border-color: #e7edf4; border-radius: 14px; background: linear-gradient(110deg, #f7fbff, #fff); }
+.oj-switch-card ::v-deep .el-card__body { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.oj-switch-copy { display: flex; min-width: 0; align-items: center; gap: 13px; }
+.oj-switch-icon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 12px; background: #e8f3ff; color: #4389c7; font-size: 20px; }
+.oj-switch-copy strong { color: #344256; font-size: 14px; }
+.oj-switch-copy p { max-width: 520px; overflow: hidden; margin: 5px 0 0; color: #7c8998; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.settings-section-card { border-color: #e7edf4; border-radius: 14px; }
+.settings-section-card ::v-deep .el-card__header { padding: 14px 18px; }
+.section-heading { display: flex; align-items: center; gap: 9px; color: #344256; }
+.section-heading i { color: #4389c7; font-size: 16px; }
+.section-heading strong { font-size: 13px; }
+.section-heading span { margin-left: auto; color: #9aa4b1; font-size: 11px; }
+.empty-settings-card { border-color: #e7edf4; border-radius: 14px; color: #8291a3; font-size: 12px; }
+.empty-settings-card i { margin-right: 8px; color: #4389c7; }
+.oj-switch-page { min-height: 340px; }
 @media (max-width: 680px) {
   .configuration-overlay { padding: 12px; }
   .configuration-panel { padding: 21px 17px; border-radius: 15px; }
