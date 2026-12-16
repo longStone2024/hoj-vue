@@ -39,12 +39,34 @@
         >
           题目难度
         </button>
-        <span class="navigation-note">{{ activeSection === 'oj' ? '站点与连接' : '前端展示预设' }}</span>
+        <button
+          type="button"
+          class="configuration-tab"
+          :class="{ active: activeSection === 'smart-hoj' }"
+          :aria-current="activeSection === 'smart-hoj' ? 'page' : null"
+          :disabled="!previousOj"
+          @click="activeSection = 'smart-hoj'"
+        >
+          Smart HOJ 美化
+        </button>
+        <button
+          type="button"
+          class="configuration-tab"
+          :class="{ active: activeSection === 'editors' }"
+          :aria-current="activeSection === 'editors' ? 'page' : null"
+          :disabled="!previousOj"
+          @click="activeSection = 'editors'"
+        >
+          编辑器
+        </button>
+        <span class="navigation-note">{{ activeSection === 'oj' ? '站点与连接' : activeSection === 'difficulty' ? '前端展示预设' : activeSection === 'smart-hoj' ? 'UserCSS 样式与主题' : '代码与 Markdown 模块' }}</span>
       </nav>
 
       <div class="configuration-content">
         <OJSelector v-if="activeSection === 'oj'" :previous-oj="previousOj" />
-        <DifficultySettings v-else :oj-origin="previousOj" />
+        <DifficultySettings v-else-if="activeSection === 'difficulty'" :oj-origin="previousOj" />
+        <SmartHojSettings v-else-if="activeSection === 'smart-hoj'" :oj-origin="previousOj" />
+        <EditorSettings v-else :oj-origin="previousOj" />
       </div>
     </section>
   </div>
@@ -53,10 +75,12 @@
 <script>
 import OJSelector from '@/components/oj/common/OJSelector'
 import DifficultySettings from '@/components/oj/common/DifficultySettings'
+import SmartHojSettings from '@/components/oj/common/SmartHojSettings'
+import EditorSettings from '@/components/oj/common/EditorSettings'
 
 export default {
   name: 'ConfigurationPanel',
-  components: { OJSelector, DifficultySettings },
+  components: { OJSelector, DifficultySettings, SmartHojSettings, EditorSettings },
   props: {
     previousOj: {
       type: String,
@@ -160,7 +184,9 @@ h1 { margin: 0 0 6px; font-size: 23px; font-weight: 700; }
   .configuration-header { padding-bottom: 17px; }
   h1 { font-size: 20px; }
   .header-description { max-width: 255px; font-size: 12px; line-height: 1.5; }
-  .configuration-navigation { margin-bottom: 16px; }
+  .configuration-navigation { flex-wrap: wrap; gap: 0; margin-bottom: 16px; }
+  .configuration-tab { padding-right: 8px; padding-left: 8px; font-size: 12px; }
+  .navigation-note { display: none; }
   .configuration-content { min-height: 0; }
 }
 </style>

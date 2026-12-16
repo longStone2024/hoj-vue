@@ -1,6 +1,16 @@
 <template>
   <div class="markdown-body submission-detail">
+    <MonacoEditor
+      v-if="editorSettings.readOnlyEditor === 'monaco'"
+      :value="code"
+      :language="language"
+      :read-only="true"
+      :height="Math.max(280, Math.min(720, code.split('\n').length * 20 + 24))"
+      :style="styleObject"
+      class="readonly-monaco"
+    />
     <pre
+      v-else
       v-highlight="code"
       :style="styleObject"
     ><code :class="language"></code></pre>
@@ -8,10 +18,16 @@
 </template>
 
 <script>
+import MonacoEditor from '@/components/oj/common/MonacoEditor.vue'
+import { getSelectedOj } from '@/common/oj'
+import { EDITOR_SETTINGS_EVENT, getEditorSettings } from '@/common/editorSettings'
+
 export default {
   name: 'highlight',
+  components: { MonacoEditor },
   data() {
     return {
+      editorSettings: getEditorSettings(getSelectedOj()),
       styleObject: {
         'border-left': '3px solid ' + this.borderColor,
       },
@@ -29,6 +45,17 @@ export default {
       type: String,
       default: '#19be6b',
     },
+  },
+  created() {
+    window.addEventListener(EDITOR_SETTINGS_EVENT, this.reloadEditorSettings)
+  },
+  beforeDestroy() {
+    window.removeEventListener(EDITOR_SETTINGS_EVENT, this.reloadEditorSettings)
+  },
+  methods: {
+    reloadEditorSettings() {
+      this.editorSettings = getEditorSettings(getSelectedOj())
+    }
   },
   watch: {
     borderColor(newval, oldval) {

@@ -77,6 +77,7 @@
               }}</el-menu-item>
             </el-submenu>
             <div class="el-menu-item configuration-nav-item" role="button" tabindex="0" @click="openConfiguration" @keydown.enter="openConfiguration" @keydown.space.prevent="openConfiguration">
+              <i class="el-icon-setting" aria-hidden="true"></i>
               配置
             </div>
         </template>
@@ -607,6 +608,9 @@
           </mu-list-item>
 
           <mu-list-item button @click="openConfiguration(); opendrawer = false">
+            <mu-list-item-action>
+              <mu-icon value=":el-icon-setting" size="24"></mu-icon>
+            </mu-list-item-action>
             <mu-list-item-title>配置</mu-list-item-title>
           </mu-list-item>
         </mu-list>

@@ -1,6 +1,14 @@
 <template>
   <div class="mavonEditor">
+    <VditorEditor
+      v-if="editorSettings.markdownEditor === 'vditor'"
+      :key="'vditor-' + editorSettings.enableLatex"
+      :value.sync="currentValue"
+      :enable-latex="editorSettings.enableLatex"
+      :can-upload="isAdminRole || isGroupAdmin"
+    />
     <mavon-editor
+      v-else
       ref="md"
       @imgAdd="$imgAdd"
       @imgDel="$imgDel"
@@ -36,8 +44,12 @@
 <script>
 import { mapGetters } from 'vuex';
 import { addCodeBtn } from '@/common/codeblock';
+import VditorEditor from '@/components/admin/VditorEditor.vue';
+import { getSelectedOj } from '@/common/oj';
+import { EDITOR_SETTINGS_EVENT, getEditorSettings } from '@/common/editorSettings';
 export default {
   name: 'Editor',
+  components: { VditorEditor },
   props: {
     value: {
       type: String,
@@ -51,6 +63,7 @@ export default {
   data() {
     return {
       currentValue: this.value,
+      editorSettings: getEditorSettings(getSelectedOj()),
       img_file: {},
       toolbars: {
         bold: true, // 粗体
@@ -93,8 +106,15 @@ export default {
     if (this.isAdminRole || this.isGroupAdmin) {
       this.toolbars.imagelink = true;
     }
+    window.addEventListener(EDITOR_SETTINGS_EVENT, this.reloadEditorSettings)
+  },
+  beforeDestroy() {
+    window.removeEventListener(EDITOR_SETTINGS_EVENT, this.reloadEditorSettings)
   },
   methods: {
+    reloadEditorSettings() {
+      this.editorSettings = getEditorSettings(getSelectedOj())
+    },
     // 将图片上传到服务器，返回地址替换到md中
     $imgAdd(pos, $file) {
       if (!this.isAdminRole && !this.isGroupAdmin) {

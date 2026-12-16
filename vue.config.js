@@ -1,5 +1,7 @@
 const UglifyJsPlugin = require('uglifyjs-webpack-plugin') // 清除注释
 const CompressionWebpackPlugin = require('compression-webpack-plugin'); // 开启压缩
+const CopyWebpackPlugin = require('copy-webpack-plugin')
+const path = require('path')
 
 // 是否为生产环境
 const isProduction = process.env.NODE_ENV === 'production';
@@ -120,6 +122,18 @@ module.exports={
 
   },
   configureWebpack: (config) => {
+    config.plugins.push(new CopyWebpackPlugin([
+      {
+        from: path.resolve(__dirname, 'node_modules/monaco-editor/min/vs'),
+        to: 'monaco/vs',
+        ignore: ['**/*.map']
+      },
+      { from: path.resolve(__dirname, 'node_modules/vditor/dist/js/lute'), to: 'vditor/dist/js/lute' },
+      { from: path.resolve(__dirname, 'node_modules/vditor/dist/js/katex'), to: 'vditor/dist/js/katex' },
+      { from: path.resolve(__dirname, 'node_modules/vditor/dist/js/i18n'), to: 'vditor/dist/js/i18n' },
+      { from: path.resolve(__dirname, 'node_modules/vditor/dist/js/highlight.js'), to: 'vditor/dist/js/highlight.js/' },
+      { from: path.resolve(__dirname, 'node_modules/vditor/dist/css/content-theme'), to: 'vditor/dist/css/content-theme' }
+    ]))
     // 用cdn方式引入，则构建时要忽略相关资源
     const plugins = [];
     if (isProduction || devNeedCdn){
