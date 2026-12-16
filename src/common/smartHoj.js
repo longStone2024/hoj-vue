@@ -229,7 +229,7 @@ function colorOverrides(colors) {
 
 function optionOverrides(options) {
   const rules = []
-  if (!options.HideNewHOJ) rules.push('.el-menu.el-menu--horizontal .el-menu-item[data-v-35116184]:not(:has(~ .el-menu-item[data-v-35116184])){display:list-item!important}')
+  if (!options.HideNewHOJ) rules.push('.hoj-navbar .hoj-navbar__new-entry{display:list-item!important}')
   if (!options.BetterScrollbar) rules.push('::-webkit-scrollbar{width:initial!important;height:initial!important}::-webkit-scrollbar-thumb{background:initial!important;border:initial!important}')
   if (!options.UnderlineAnimation) rules.push('a[href^="http"]::before,a[href^="/"]::before,a.entry::before,.el-menu-item::before{display:none!important}')
   if (!options.SmoothScroll) rules.push('html,body{scroll-behavior:auto!important}')

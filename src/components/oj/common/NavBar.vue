@@ -1,8 +1,8 @@
 <template>
   <div>
     <template v-if="!mobileNar">
-      <div id="header">
-        <el-menu
+      <div id="header" class="hoj-navbar">
+        <el-menu class="hoj-navbar__menu"
           :default-active="activeMenuName"
           mode="horizontal"
           router
@@ -252,7 +252,7 @@
     </template>
     <template v-else>
       <div style="top:0px;left:0px;">
-      <mu-appbar class="mobile-nav" color="primary">
+      <mu-appbar class="mobile-nav hoj-navbar" color="primary">
         <mu-button icon slot="left" @click="opendrawer = !opendrawer">
           <i class="el-icon-s-unfold"></i>
         </mu-button>
@@ -622,6 +622,7 @@
       :visible.sync="modalVisible"
       width="370px"
       class="dialog"
+      custom-class="hoj-navbar-dialog"
       :title="title"
       :close-on-click-modal="false"
     >
