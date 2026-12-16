@@ -208,28 +208,37 @@
 
                 <div id="problem-content">
                   <template v-if="problemData.problem.description">
-                    <p class="title">{{ $t('m.Description') }}</p>
-                    <Markdown 
+                    <p class="title section-title">
+                      <span>{{ $t('m.Description') }}</span>
+                      <a class="copy" title="复制描述 Markdown" aria-label="复制描述 Markdown" v-clipboard:copy="problemData.problem.description" v-clipboard:success="onCopy" v-clipboard:error="onCopyError"><i class="el-icon-document-copy"></i></a>
+                    </p>
+                    <Markdown
                       class="md-content"
-                      :isAvoidXss="problemData.problem.gid != null" 
+                      :isAvoidXss="problemData.problem.gid != null"
                       :content="problemData.problem.description">
                     </Markdown>
                   </template>
 
                   <template v-if="problemData.problem.input">
-                    <p class="title">{{ $t('m.Input') }}</p>
-                    <Markdown 
+                    <p class="title section-title">
+                      <span>{{ $t('m.Input') }}</span>
+                      <a class="copy" title="复制输入描述 Markdown" aria-label="复制输入描述 Markdown" v-clipboard:copy="problemData.problem.input" v-clipboard:success="onCopy" v-clipboard:error="onCopyError"><i class="el-icon-document-copy"></i></a>
+                    </p>
+                    <Markdown
                       class="md-content"
-                      :isAvoidXss="problemData.problem.gid != null" 
+                      :isAvoidXss="problemData.problem.gid != null"
                       :content="problemData.problem.input">
                     </Markdown>
                   </template>
 
                   <template v-if="problemData.problem.output">
-                    <p class="title">{{ $t('m.Output') }}</p>
-                    <Markdown 
+                    <p class="title section-title">
+                      <span>{{ $t('m.Output') }}</span>
+                      <a class="copy" title="复制输出描述 Markdown" aria-label="复制输出描述 Markdown" v-clipboard:copy="problemData.problem.output" v-clipboard:success="onCopy" v-clipboard:error="onCopyError"><i class="el-icon-document-copy"></i></a>
+                    </p>
+                    <Markdown
                       class="md-content"
-                      :isAvoidXss="problemData.problem.gid != null" 
+                      :isAvoidXss="problemData.problem.gid != null"
                       :content="problemData.problem.output">
                     </Markdown>
                   </template>
@@ -273,14 +282,15 @@
                   </template>
 
                   <template v-if="problemData.problem.hint">
-                    <p class="title">{{ $t('m.Hint') }}</p>
-                    <el-card dis-hover>
-                      <Markdown 
+                    <p class="title section-title">
+                      <span>{{ $t('m.Hint') }}</span>
+                      <a class="copy" title="复制提示 Markdown" aria-label="复制提示 Markdown" v-clipboard:copy="problemData.problem.hint" v-clipboard:success="onCopy" v-clipboard:error="onCopyError"><i class="el-icon-document-copy"></i></a>
+                    </p>
+                    <Markdown
                       class="hint-content"
-                      :isAvoidXss="problemData.problem.gid != null" 
+                      :isAvoidXss="problemData.problem.gid != null"
                       :content="problemData.problem.hint">
                     </Markdown>
-                    </el-card>
                   </template>
 
                   <template v-if="problemData.problem.source && !contestID">
@@ -2066,8 +2076,22 @@ a {
   margin: 25px 0 8px 0;
   color: #3091f2;
 }
+#problem-content .section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 #problem-content .copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
   padding-left: 8px;
+  color: #409eff;
+  cursor: pointer;
+}
+#problem-content .copy:hover {
+  color: #66b1ff;
 }
 
 .hint-content {
