@@ -139,6 +139,7 @@ import NavBar from "@/components/oj/common/NavBar";
 import ConfigurationPanel from "@/components/oj/common/ConfigurationPanel";
 import { getSelectedOj, OJ_SELECTION_KEY } from '@/common/oj';
 import { getDifficultyConfig } from '@/common/difficulty';
+import { refreshSmartHojStyles } from '@/common/smartHoj';
 import { mapActions, mapState, mapGetters } from "vuex";
 import { LOGO, MOTTO } from "@/common/logo";
 import storage from "@/common/storage";
@@ -270,6 +271,12 @@ export default {
     websiteConfig() {
       this.changeDomTitle();
     },
+    selectedOj() {
+      this.$nextTick(() => refreshSmartHojStyles(this.previousOj || this.selectedOj));
+    },
+    previousOj() {
+      this.$nextTick(() => refreshSmartHojStyles(this.previousOj || this.selectedOj));
+    },
   },
   computed: {
     ...mapState(["websiteConfig"]),
@@ -298,6 +305,7 @@ export default {
   },
   mounted() {
     this.languages = languages;
+    refreshSmartHojStyles(this.previousOj || this.selectedOj);
     console.log(LOGO);
     console.log(MOTTO);
     if (this.selectedOj) {

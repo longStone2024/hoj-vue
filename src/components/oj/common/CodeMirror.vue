@@ -257,7 +257,19 @@
       </el-col>
     </el-row>
     <div :style="'line-height: 1.5;font-size:'+fontSize">
+      <MonacoEditor
+        v-if="editorSettings.submissionEditor === 'monaco'"
+        ref="monacoEditor"
+        :value="value"
+        :language="language"
+        :theme="theme"
+        :height="height"
+        :font-size="fontSize"
+        :tab-size="tabSize"
+        @update:value="onEditorCodeChange"
+      />
       <codemirror
+        v-else
         class="js-right"
         :value="value"
         :options="options"
@@ -487,6 +499,9 @@ import api from "@/common/api";
 import myMessage from "@/common/message";
 import { codemirror, CodeMirror } from "vue-codemirror-lite";
 import { JUDGE_STATUS, JUDGE_STATUS_RESERVE } from "@/common/constants";
+import MonacoEditor from '@/components/oj/common/MonacoEditor.vue';
+import { getSelectedOj } from '@/common/oj';
+import { EDITOR_SETTINGS_EVENT, getEditorSettings } from '@/common/editorSettings';
 
 // 风格对应的样式
 import "codemirror/theme/monokai.css";
@@ -545,6 +560,7 @@ export default {
   name: "CodeMirror",
   components: {
     codemirror,
+    MonacoEditor
   },
   props: {
     value: {
@@ -610,6 +626,7 @@ export default {
   },
   data() {
     return {
+      editorSettings: getEditorSettings(getSelectedOj()),
       options: {
         // codemirror options
         tabSize: this.tabSize,
@@ -664,6 +681,9 @@ export default {
       equalsExpectedOuput: null,
     };
   },
+  created() {
+    window.addEventListener(EDITOR_SETTINGS_EVENT, this.reloadEditorSettings)
+  },
   mounted() {
     utils.getLanguages().then((languages) => {
       let mode = {};
@@ -695,6 +715,9 @@ export default {
     })
   },
   methods: {
+    reloadEditorSettings() {
+      this.editorSettings = getEditorSettings(getSelectedOj())
+    },
     onEditorCodeChange(newCode) {
       this.$emit("update:value", newCode);
     },
@@ -848,8 +871,10 @@ export default {
   },
   computed: {
     editor() {
-      // get current editor object
-      return this.$refs.myEditor.editor;
+      // Keep the current editor API compatible with the existing controls.
+      return this.editorSettings.submissionEditor === 'monaco'
+        ? (this.$refs.monacoEditor && this.$refs.monacoEditor.editorAdapter)
+        : (this.$refs.myEditor && this.$refs.myEditor.editor);
     },
     currentLanguage() {
       return this.language;
@@ -890,6 +915,7 @@ export default {
   beforeDestroy() {
     // 防止切换组件后仍然不断请求
     clearInterval(this.refreshStatus);
+    window.removeEventListener(EDITOR_SETTINGS_EVENT, this.reloadEditorSettings);
   },
 };
 </script>
