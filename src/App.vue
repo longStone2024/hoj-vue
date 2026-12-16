@@ -139,7 +139,8 @@ import NavBar from "@/components/oj/common/NavBar";
 import ConfigurationPanel from "@/components/oj/common/ConfigurationPanel";
 import { getSelectedOj, OJ_SELECTION_KEY } from '@/common/oj';
 import { getDifficultyConfig } from '@/common/difficulty';
-import { refreshSmartHojStyles } from '@/common/smartHoj';
+import { refreshSmartHojStyles, removeSmartHojStyles } from '@/common/smartHoj';
+import { applyTheme } from '@/common/theme';
 import { mapActions, mapState, mapGetters } from "vuex";
 import { LOGO, MOTTO } from "@/common/logo";
 import storage from "@/common/storage";
@@ -168,6 +169,18 @@ export default {
       localStorage.removeItem(OJ_SELECTION_KEY)
       this.selectedOj = ''
       this.showOjSelector = true
+      removeSmartHojStyles()
+    },
+    syncSmartHojStyles() {
+      const activeOrigin = this.selectedOj || this.previousOj
+      applyTheme(activeOrigin || undefined)
+      if (this.showOjSelector) removeSmartHojStyles()
+      else refreshSmartHojStyles(this.selectedOj)
+    },
+    onThemePreferenceChange(event) {
+      if (event.key === 'hoj:theme-preference') {
+        applyTheme(this.selectedOj || this.previousOj || undefined)
+      }
     },
     closeConfiguration() {
       if (!this.previousOj) return
@@ -272,10 +285,13 @@ export default {
       this.changeDomTitle();
     },
     selectedOj() {
-      this.$nextTick(() => refreshSmartHojStyles(this.previousOj || this.selectedOj));
+      this.$nextTick(() => this.syncSmartHojStyles());
     },
     previousOj() {
-      this.$nextTick(() => refreshSmartHojStyles(this.previousOj || this.selectedOj));
+      this.$nextTick(() => this.syncSmartHojStyles());
+    },
+    showOjSelector() {
+      this.$nextTick(() => this.syncSmartHojStyles());
     },
   },
   computed: {
@@ -296,6 +312,7 @@ export default {
     }
 
     window.addEventListener('open-configuration', this.openConfiguration)
+    window.addEventListener('storage', this.onThemePreferenceChange)
     if (this.selectedOj && this.isAuthenticated) {
       this.$store.dispatch("refreshUserAuthInfo");
     }
@@ -305,7 +322,7 @@ export default {
   },
   mounted() {
     this.languages = languages;
-    refreshSmartHojStyles(this.previousOj || this.selectedOj);
+    this.syncSmartHojStyles();
     console.log(LOGO);
     console.log(MOTTO);
     if (this.selectedOj) {
@@ -316,6 +333,7 @@ export default {
   },
   beforeDestroy() {
     window.removeEventListener('open-configuration', this.openConfiguration)
+    window.removeEventListener('storage', this.onThemePreferenceChange)
   },
 };
 </script>

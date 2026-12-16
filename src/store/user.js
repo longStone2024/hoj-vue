@@ -1,6 +1,10 @@
 import { USER_TYPE } from '@/common/constants'
 import storage from '@/common/storage'
 import api from '@/common/api'
+import { activateOjProfile, setOjProfileField } from '@/common/ojProfiles'
+
+activateOjProfile(localStorage.getItem('hoj:selectedOj') || '')
+
 const state = {
   userInfo:  storage.get('userInfo'),
   token: localStorage.getItem('token'),
@@ -49,12 +53,17 @@ const getters = {
 
 const mutations = {
   changeUserInfo(state, {userInfo}) {
-    state.userInfo = userInfo
-    storage.set('userInfo',userInfo)
+    state.userInfo = userInfo || {}
+    storage.set('userInfo', state.userInfo)
+    const origin = localStorage.getItem('hoj:selectedOj') || ''
+    if (origin) setOjProfileField(origin, 'userInfo', state.userInfo)
   },
   changeUserToken(state,token){
-    state.token = token
-    localStorage.setItem("token",token)
+    state.token = token || ''
+    if (state.token) localStorage.setItem('token', state.token)
+    else localStorage.removeItem('token')
+    const origin = localStorage.getItem('hoj:selectedOj') || ''
+    if (origin) setOjProfileField(origin, 'token', state.token)
   },
   incrLoginFailNum(state,{success}){
     if(!success){
@@ -68,6 +77,11 @@ const mutations = {
     state.token = ''
     state.userInfo = {}
     state.loginFailNum = 0
+    const origin = localStorage.getItem('hoj:selectedOj') || ''
+    if (origin) {
+      setOjProfileField(origin, 'token', '')
+      setOjProfileField(origin, 'userInfo', {})
+    }
     storage.clear()
   },
   updateUnreadMessageCount(state, {unreadMessage}){
@@ -80,6 +94,8 @@ const mutations = {
   changeUserAuthInfo(state, {roles}){
     state.userInfo.roleList = roles;
     storage.set('userInfo', state.userInfo);
+    const origin = localStorage.getItem('hoj:selectedOj') || ''
+    if (origin) setOjProfileField(origin, 'userInfo', state.userInfo);
   }
 }
 

@@ -1,3 +1,5 @@
+import { getOjProfileField, setOjProfileField } from '@/common/ojProfiles'
+
 export const EDITOR_SETTINGS_PREFIX = 'hoj:editor-settings:'
 export const EDITOR_SETTINGS_EVENT = 'hoj-editor-settings-changed'
 
@@ -24,8 +26,8 @@ export function normalizeEditorSettings(settings) {
 
 export function getEditorSettings(origin) {
   try {
-    const stored = localStorage.getItem(getEditorSettingsKey(origin))
-    return normalizeEditorSettings(stored ? JSON.parse(stored) : DEFAULT_EDITOR_SETTINGS)
+    const stored = getOjProfileField(origin, 'editorSettings', null)
+    return normalizeEditorSettings(stored || DEFAULT_EDITOR_SETTINGS)
   } catch (error) {
     return normalizeEditorSettings(DEFAULT_EDITOR_SETTINGS)
   }
@@ -34,7 +36,7 @@ export function getEditorSettings(origin) {
 export function saveEditorSettings(origin, settings) {
   if (!origin) throw new Error('请先选择 OJ 站点后再保存编辑器配置')
   const normalized = normalizeEditorSettings(settings)
-  localStorage.setItem(getEditorSettingsKey(origin), JSON.stringify(normalized))
+  setOjProfileField(origin, 'editorSettings', normalized)
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(EDITOR_SETTINGS_EVENT))
   return normalized
 }

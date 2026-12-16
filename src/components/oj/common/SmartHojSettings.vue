@@ -16,7 +16,7 @@
         </div>
         <el-switch v-model="config.enabled" active-color="#409EFF" inactive-color="#c0c4cc" :disabled="!ojOrigin" aria-label="启用 Smart HOJ 美化"></el-switch>
       </div>
-      <p class="host-note"><i class="el-icon-info"></i> 原作目标站点：ssf.hdoi.cn、oi.cnuschool.org.cn、172.16.21.199、deeplearning.org.cn。其他域名不会套用。</p>
+      <p class="host-note"><i class="el-icon-info"></i> Smart HOJ 样式适用于所有 HOJ 实例（前端结构一致）；各 OJ 可独立启用和调整。</p>
     </el-card>
 
     <template v-if="config.enabled">
@@ -102,12 +102,12 @@
 <script>
 import {
   getSmartHojConfig,
-  refreshSmartHojStyles,
   saveSmartHojConfig,
   SMART_HOJ_COLOR_GROUPS,
   SMART_HOJ_DEFAULT_CONFIG,
   SMART_HOJ_OPTION_LABELS
 } from '@/common/smartHoj'
+import { applyTheme } from '@/common/theme'
 
 export default {
   name: 'SmartHojSettings',
@@ -128,7 +128,6 @@ export default {
     ojOrigin() {
       this.config = getSmartHojConfig(this.ojOrigin)
       this.errorMessage = ''
-      this.$nextTick(() => refreshSmartHojStyles(this.ojOrigin))
     },
     config: {
       deep: true,
@@ -137,18 +136,12 @@ export default {
         if (!this.ojOrigin) return
         try {
           saveSmartHojConfig(this.ojOrigin, this.config)
-          refreshSmartHojStyles(this.ojOrigin)
+          applyTheme(this.ojOrigin)
         } catch (error) {
           this.errorMessage = error.message || '设置保存失败'
         }
       }
     }
-  },
-  mounted() {
-    refreshSmartHojStyles(this.ojOrigin)
-  },
-  beforeDestroy() {
-    refreshSmartHojStyles(this.ojOrigin)
   },
   methods: {
     fieldValue(key) {

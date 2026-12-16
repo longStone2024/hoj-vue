@@ -16,6 +16,8 @@ import Md_Katex from '@iktakahiro/markdown-it-katex'
 import 'xe-utils'
 import VXETable from 'vxe-table'
 import 'vxe-table/lib/style.css'
+import '@/assets/theme.css'
+import { applyTheme } from '@/common/theme'
 
 import Katex from '@/common/katex'
 
@@ -87,6 +89,7 @@ Vue.prototype.$axios = axios
 Vue.prototype.$markDown = mavonEditor.mavonEditor.getMarkdownIt().use(Md_Katex)  // 挂载到vue
 
 Vue.config.productionTip = false
+applyTheme()
 new Vue({
   router,
   store,

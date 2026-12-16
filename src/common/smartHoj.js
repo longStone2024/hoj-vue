@@ -1,4 +1,5 @@
 import SMART_HOJ_THEMES from './smartHojThemes'
+import { getOjProfileField, setOjProfileField } from './ojProfiles'
 
 export const SMART_HOJ_STORAGE_PREFIX = 'hoj:smart-hoj-style:'
 export const SMART_HOJ_STYLE_ID = 'smart-hoj-usercss-style'
@@ -16,7 +17,6 @@ const DEFAULT_OPTIONS = {
   SmoothCorner: false,
   LiquidGlassUI: false,
   HighPerformanceMode: false,
-  DarkMode: false,
   ShowVersion: true
 }
 
@@ -70,7 +70,6 @@ export const SMART_HOJ_OPTION_LABELS = [
   ['SmoothCorner', '平滑圆角（实验性，性能开销较高）'],
   ['LiquidGlassUI', '液态玻璃 UI'],
   ['HighPerformanceMode', '高性能模式'],
-  ['DarkMode', '深色模式（实验性）'],
   ['ShowVersion', '显示版本标识']
 ]
 
@@ -121,13 +120,6 @@ export const SMART_HOJ_COLOR_GROUPS = [
   }
 ]
 
-const SUPPORTED_HOSTS = new Set([
-  'ssf.hdoi.cn',
-  'oi.cnuschool.org.cn',
-  '172.16.21.199',
-  'deeplearning.org.cn'
-])
-
 const CSS_COLOR_SELECTORS = {
   CardBackground: '.el-card::before,.glass-card::before,.el-tabs--border-card::before,.mobile-nav::before,.mu-popover::before',
   ListBackground: '.vxe-table--header-wrapper,.vxe-body--row.row--stripe,.vxe-table .vxe-body--row',
@@ -174,8 +166,8 @@ export function normalizeSmartHojConfig(config) {
 
 export function getSmartHojConfig(origin) {
   try {
-    const saved = localStorage.getItem(getSmartHojStorageKey(origin))
-    return normalizeSmartHojConfig(saved ? JSON.parse(saved) : SMART_HOJ_DEFAULT_CONFIG)
+    const saved = getOjProfileField(origin, 'smartHojConfig', null)
+    return normalizeSmartHojConfig(saved || SMART_HOJ_DEFAULT_CONFIG)
   } catch (error) {
     return normalizeSmartHojConfig(SMART_HOJ_DEFAULT_CONFIG)
   }
@@ -184,7 +176,7 @@ export function getSmartHojConfig(origin) {
 export function saveSmartHojConfig(origin, config) {
   if (!origin) throw new Error('请先选择 OJ 站点后再保存 Smart HOJ 设置')
   const normalized = normalizeSmartHojConfig(config)
-  localStorage.setItem(getSmartHojStorageKey(origin), JSON.stringify(normalized))
+  setOjProfileField(origin, 'smartHojConfig', normalized)
   return normalized
 }
 
@@ -307,11 +299,12 @@ export function setCornerCss(selector, radius, smooth, forced) {
   return `${target}{border-radius:${value}${important}${corner}}\n${target}::before{border-radius:${value}${important}${corner}}`
 }
 
-export function buildSmartHojCss(input, hostname, pathname) {
+export function buildSmartHojCss(input, _hostname, pathname) {
   const config = normalizeSmartHojConfig(input)
-  const host = (hostname || (typeof window !== 'undefined' ? window.location.hostname : '')).toLowerCase()
-  if (!config.enabled || !Array.from(SUPPORTED_HOSTS).some((domain) => host === domain || host.endsWith(`.${domain}`))) return ''
-  const themeKey = `${config.builtinStyle.toLowerCase()}${config.options.DarkMode ? 'Dark' : 'Light'}`
+  if (!config.enabled) return ''
+  // Smart HOJ deliberately stays in its light theme. The app-level dark preference
+  // is restored automatically when Smart HOJ is disabled.
+  const themeKey = `${config.builtinStyle.toLowerCase()}Light`
   const theme = SMART_HOJ_THEMES[themeKey] || SMART_HOJ_THEMES.defaultLight
   const currentPath = pathname || (typeof window !== 'undefined' ? window.location.pathname : '/')
   const pageStyles = [theme.main]
@@ -319,9 +312,9 @@ export function buildSmartHojCss(input, hostname, pathname) {
   if (currentPath === '/new' || currentPath.indexOf('/new/') === 0) pageStyles.push(theme.new)
   // The translated Stylus helpers return CSS text, which is appended alongside the original compiled rules.
   const cardSelector = '.el-card,.glass-card,.el-tabs--border-card'
-  const cardBackground = safeColor(config.colors.CardBackground) || (config.options.DarkMode ? '#37373FB0' : '#FFFFFFB0')
-  const glassBackground = config.options.DarkMode ? '#37373F2A' : '#FFFFFF2A'
-  const performanceBackground = config.options.DarkMode ? '#373747EE' : '#FFFFFFEE'
+  const cardBackground = safeColor(config.colors.CardBackground) || '#FFFFFFB0'
+  const glassBackground = '#FFFFFF2A'
+  const performanceBackground = '#FFFFFFEE'
   const customEffects = [
     config.options.LiquidGlassUI && !config.options.HighPerformanceMode
       ? liquidGlassCss(cardSelector, glassBackground, true, true)
@@ -336,10 +329,15 @@ export function buildSmartHojCss(input, hostname, pathname) {
   return pageStyles.concat([colorOverrides(config.colors), optionOverrides(config.options), backgroundOverride(config), customEffects]).filter(Boolean).join('\n')
 }
 
-export function refreshSmartHojStyles(origin) {
+export function removeSmartHojStyles() {
   if (typeof document === 'undefined') return
   const existing = document.getElementById(SMART_HOJ_STYLE_ID)
   if (existing) existing.remove()
+}
+
+export function refreshSmartHojStyles(origin) {
+  if (typeof document === 'undefined') return
+  removeSmartHojStyles()
   const config = getSmartHojConfig(origin)
   const css = buildSmartHojCss(config)
   if (!css) return
