@@ -20,6 +20,80 @@ const DEFAULT_OPTIONS = {
   ShowVersion: true
 }
 
+const DYNAMIC_WALLPAPERS = {
+  Mojave: [
+    { hour: 0, min: 0, path: 'file/c446f4fc9daa45a18a76bb70583d2acd.png' },
+    { hour: 3, min: 0, path: 'file/75c716a6259f454fadb5113de2231df6.png' },
+    { hour: 6, min: 0, path: 'file/c0355dd4d9f24a7c9ae15d86d19bd858.png' },
+    { hour: 7, min: 30, path: 'file/c5bbf31e96fb483ea14cee6434ef33f5.png' },
+    { hour: 9, min: 0, path: 'file/4643de510a614ff09ff41c555c2e0731.png' },
+    { hour: 10, min: 30, path: 'file/fb6514b9839e4de0beb118f4657791c7.png' },
+    { hour: 12, min: 0, path: 'file/2598082745c642bab9dfa9226c216ec6.png' },
+    { hour: 13, min: 30, path: 'file/8116d00e29aa4e268ffa7685ac8794b0.png' },
+    { hour: 15, min: 0, path: 'file/e141e7fa980f40f99d5308b1f844d51a.png' },
+    { hour: 16, min: 30, path: 'file/3e48ea2dffa4420390011fdbc799c6bc.png' },
+    { hour: 17, min: 30, path: 'file/ae0e489f2d894a44a4ddef4f6b751c91.png' },
+    { hour: 19, min: 0, path: 'file/8aff674ec1dc4ea7847e02a804c6e153.png' },
+    { hour: 20, min: 0, path: 'file/c40c0516fd224e1cb9415af1fcad247f.png' },
+    { hour: 21, min: 0, path: 'file/0a86e082d70f488e9b67356b836c1d8d.png' },
+    { hour: 22, min: 30, path: 'file/c446f4fc9daa45a18a76bb70583d2acd.png' }
+  ],
+  Catalina: [
+    { hour: 0, min: 0, path: 'img/513736725fb0405fada79c92cc2b0170.png' },
+    { hour: 6, min: 0, path: 'file/ac1e623769a94a409b3db8f84b693af5.png' },
+    { hour: 9, min: 0, path: 'img/88c83323ea0041008360b9dc68605d3f.png' },
+    { hour: 12, min: 0, path: 'img/3763d6a8bc8c41f69bef4f38c242ae59.png' },
+    { hour: 15, min: 0, path: 'img/0c7f7e82b6da4627b64ac69509fc834a.png' },
+    { hour: 18, min: 0, path: 'img/1701dc40763549a6826626715f32cbbb.png' },
+    { hour: 19, min: 30, path: 'file/06a10d43d30f42f68c74872f25b2f264.png' },
+    { hour: 21, min: 0, path: 'img/eae9eb8961494e8e8b34a3cd83cad272.png' }
+  ]
+}
+const DYNAMIC_IMAGE_SOURCES = {
+  Source1: 'http://ssf.hdoi.cn/api/public/',
+  Source2: 'http://172.16.21.199/api/public/'
+}
+const SOURCE4_IMAGES = {
+  Tahoe: 'cba3fb124a324f52bcda7a2348349412.jpg',
+  Sequoia: 'f4527d5db707410c861b335dd920d33f.png',
+  Sonoma: '511eb4af7e97491c87e2a381d5ec2f93.jpg',
+  Ventura: '1688b284ab9f4188ad4a553ce262506e.jpeg',
+  Monterey: '6dd829c1c6544c14be95a230ef12d9a8.jpeg',
+  BigSur: '21680da2400544b48772d7420b36813b.jpg'
+}
+const DYNAMIC_WALLPAPER_NAMES = Object.keys(DYNAMIC_WALLPAPERS)
+let dynamicWallpaperTimer = null
+
+function isDynamicWallpaper(name) {
+  return Object.prototype.hasOwnProperty.call(DYNAMIC_WALLPAPERS, name)
+}
+
+function getDynamicWallpaperPath(name, date = new Date()) {
+  const schedule = DYNAMIC_WALLPAPERS[name]
+  if (!schedule || !schedule.length) return ''
+  const currentMinutes = date.getHours() * 60 + date.getMinutes()
+  let selected = schedule[0]
+  schedule.forEach((entry) => {
+    if (entry.hour * 60 + entry.min <= currentMinutes) selected = entry
+  })
+  return selected.path
+}
+
+function getNextDynamicWallpaperDelay(name, date = new Date()) {
+  const schedule = DYNAMIC_WALLPAPERS[name]
+  if (!schedule || !schedule.length) return 0
+  const currentMinutes = date.getHours() * 60 + date.getMinutes()
+  const next = schedule.find((entry) => entry.hour * 60 + entry.min > currentMinutes)
+  const nextMinutes = next ? next.hour * 60 + next.min : schedule[0].hour * 60 + schedule[0].min + 24 * 60
+  return Math.max(1000, (nextMinutes - currentMinutes) * 60 * 1000 - date.getSeconds() * 1000 - date.getMilliseconds())
+}
+
+function getDynamicWallpaperUrl(config) {
+  const base = DYNAMIC_IMAGE_SOURCES[config.imageSource]
+  const path = getDynamicWallpaperPath(config.builtinBackground)
+  return base && path ? `${base}${path}` : ''
+}
+
 const DEFAULT_COLORS = {
   CardBackground: 'Default',
   CardBlurRadius: 'Default',
@@ -147,6 +221,7 @@ export function normalizeSmartHojConfig(config) {
   const input = config && typeof config === 'object' ? config : {}
   const options = input.options && typeof input.options === 'object' ? input.options : {}
   const colors = input.colors && typeof input.colors === 'object' ? input.colors : {}
+  const imageSource = ['Source1', 'Source2', 'Source3', 'Source4'].includes(input.imageSource) ? input.imageSource : 'Source1'
   return {
     enabled: Boolean(input.enabled),
     options: Object.keys(DEFAULT_OPTIONS).reduce((result, key) => {
@@ -154,8 +229,14 @@ export function normalizeSmartHojConfig(config) {
       return result
     }, {}),
     builtinStyle: ['Default', 'Classic', 'Material', 'Skeuomorphism'].includes(input.builtinStyle) ? input.builtinStyle : 'Default',
-    imageSource: ['Source1', 'Source2', 'Source3'].includes(input.imageSource) ? input.imageSource : 'Source1',
-    builtinBackground: ['Custom', 'Classic', 'BigSur', 'Monterey', 'Ventura', 'Sonoma', 'Sequoia', 'Tahoe', 'GoldenGate', 'Twilight', 'Sunset'].includes(input.builtinBackground) ? input.builtinBackground : 'Custom',
+    imageSource,
+    builtinBackground: (() => {
+      const backgrounds = ['Custom', 'Classic', 'BigSur', 'Monterey', 'Ventura', 'Sonoma', 'Sequoia', 'Tahoe', 'GoldenGate', 'Twilight', 'Sunset', ...DYNAMIC_WALLPAPER_NAMES]
+      if (!backgrounds.includes(input.builtinBackground)) return 'Custom'
+      if (isDynamicWallpaper(input.builtinBackground) && !DYNAMIC_IMAGE_SOURCES[imageSource]) return 'Custom'
+      if (imageSource === 'Source4' && input.builtinBackground !== 'Custom' && !SOURCE4_IMAGES[input.builtinBackground]) return 'Custom'
+      return input.builtinBackground
+    })(),
     customBackground: typeof input.customBackground === 'string' ? input.customBackground.slice(0, 1000) : '',
     colors: Object.keys(DEFAULT_COLORS).reduce((result, key) => {
       result[key] = typeof colors[key] === 'string' ? colors[key] : DEFAULT_COLORS[key]
@@ -254,11 +335,20 @@ function backgroundOverride(config) {
     }
   }
   if (config.builtinBackground === 'Custom') return ''
+  if (isDynamicWallpaper(config.builtinBackground)) {
+    const dynamicUrl = getDynamicWallpaperUrl(config)
+    return dynamicUrl ? `body{background-image:url("${dynamicUrl}")!important}` : ''
+  }
   const sourcePrefix = {
     Source1: 'http://ssf.hdoi.cn/api/public/img',
     Source2: 'http://172.16.21.199/api/public/img',
-    Source3: 'https://page.xo.je/OIerZhang/Smart_HOJ_Background'
+    Source3: 'https://page.xo.je/OIerZhang/Smart_HOJ_Background',
+    Source4: 'https://deeplearning.org.cn/api/public/img'
   }[config.imageSource]
+  if (config.imageSource === 'Source4') {
+    const file = SOURCE4_IMAGES[config.builtinBackground]
+    return file ? `body{background-image:url("${sourcePrefix}/${file}")!important}` : ''
+  }
   const imageIds = {
     Classic: '23bb9995eafe4e85972f2695afbc5b31', BigSur: '481e1fd621f642a0a300fda663a9d054',
     Monterey: '3ef260075f344ce4b9b64d82b7c04606', Ventura: '4bd963a39eb34576b243a81df4d501d5',
@@ -337,13 +427,22 @@ export function removeSmartHojStyles() {
 
 export function refreshSmartHojStyles(origin) {
   if (typeof document === 'undefined') return
+  if (dynamicWallpaperTimer) {
+    clearTimeout(dynamicWallpaperTimer)
+    dynamicWallpaperTimer = null
+  }
   removeSmartHojStyles()
   const config = getSmartHojConfig(origin)
   const css = buildSmartHojCss(config)
-  if (!css) return
-  const style = document.createElement('style')
-  style.id = SMART_HOJ_STYLE_ID
-  style.type = 'text/css'
-  style.appendChild(document.createTextNode(css))
-  document.head.appendChild(style)
+  if (css) {
+    const style = document.createElement('style')
+    style.id = SMART_HOJ_STYLE_ID
+    style.type = 'text/css'
+    style.appendChild(document.createTextNode(css))
+    document.head.appendChild(style)
+  }
+  if (config.enabled && isDynamicWallpaper(config.builtinBackground)) {
+    const delay = getNextDynamicWallpaperDelay(config.builtinBackground)
+    if (delay > 0) dynamicWallpaperTimer = setTimeout(() => refreshSmartHojStyles(origin), delay)
+  }
 }

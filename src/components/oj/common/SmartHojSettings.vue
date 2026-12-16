@@ -45,15 +45,16 @@
           <label class="form-field">
             <span>内置背景</span>
             <el-select v-model="config.builtinBackground" size="small" aria-label="内置背景">
-              <el-option v-for="background in backgrounds" :key="background" :label="background" :value="background"></el-option>
+              <el-option v-for="background in backgrounds" :key="background" :label="background" :value="background" :disabled="isBackgroundUnavailable(background)"></el-option>
             </el-select>
           </label>
           <label class="form-field">
             <span>背景图片来源</span>
-            <el-select v-model="config.imageSource" size="small" aria-label="背景图片来源">
+            <el-select v-model="config.imageSource" size="small" aria-label="背景图片来源" @change="handleImageSourceChange">
               <el-option label="Source 1" value="Source1"></el-option>
               <el-option label="Source 2" value="Source2"></el-option>
-              <el-option label="Source 3" value="Source3"></el-option>
+              <el-option label="Source 3" value="Source3" :disabled="isDynamicWallpaper(config.builtinBackground)"></el-option>
+              <el-option label="Source 4" value="Source4" :disabled="isDynamicWallpaper(config.builtinBackground)"></el-option>
             </el-select>
           </label>
           <label class="form-field custom-background">
@@ -120,7 +121,9 @@ export default {
       errorMessage: '',
       optionLabels: SMART_HOJ_OPTION_LABELS,
       colorGroups: SMART_HOJ_COLOR_GROUPS,
-      backgrounds: ['Custom', 'Classic', 'BigSur', 'Monterey', 'Ventura', 'Sonoma', 'Sequoia', 'Tahoe', 'GoldenGate', 'Twilight', 'Sunset'],
+      backgrounds: ['Custom', 'Classic', 'BigSur', 'Monterey', 'Ventura', 'Sonoma', 'Sequoia', 'Tahoe', 'GoldenGate', 'Twilight', 'Sunset', 'Mojave', 'Catalina'],
+      source4Backgrounds: ['BigSur', 'Monterey', 'Ventura', 'Sonoma', 'Sequoia', 'Tahoe'],
+      dynamicBackgrounds: ['Mojave', 'Catalina'],
       predefinedColors: ['#FFFFFFB0', '#37373FB0', '#E6FFDF60', '#409EFF', '#0B459B', '#FE4C61', '#52C41A', '#9D3DCF']
     }
   },
@@ -144,6 +147,17 @@ export default {
     }
   },
   methods: {
+    isDynamicWallpaper(background) {
+      return this.dynamicBackgrounds.includes(background)
+    },
+    isBackgroundUnavailable(background) {
+      if (this.isDynamicWallpaper(background)) return !['Source1', 'Source2'].includes(this.config.imageSource)
+      if (this.config.imageSource === 'Source4' && background !== 'Custom') return !this.source4Backgrounds.includes(background)
+      return false
+    },
+    handleImageSourceChange() {
+      if (this.isBackgroundUnavailable(this.config.builtinBackground)) this.config.builtinBackground = 'Custom'
+    },
     fieldValue(key) {
       return this.config.colors[key] === 'Default' ? '' : this.config.colors[key]
     },
