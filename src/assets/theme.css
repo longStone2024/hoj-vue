@@ -48,10 +48,21 @@
   color: #a4d2ff !important;
 }
 
-:root[data-theme='dark'] footer,
-:root[data-theme='dark'] footer h1,
-:root[data-theme='dark'] footer a {
+:root[data-theme='dark'] footer {
   color: var(--hoj-text-secondary) !important;
+  background-color: var(--hoj-surface) !important;
+}
+
+:root[data-theme='dark'] footer h1,
+:root[data-theme='dark'] footer a,
+:root[data-theme='dark'] footer p,
+:root[data-theme='dark'] footer span {
+  color: var(--hoj-text-secondary) !important;
+}
+
+:root[data-theme='dark'] .mundb-footer {
+  color: var(--hoj-text-secondary) !important;
+  background-color: var(--hoj-surface) !important;
 }
 
 :root[data-theme='dark'] .el-card,
@@ -239,6 +250,33 @@
 :root[data-theme='dark'] .panel-title,
 :root[data-theme='dark'] .text-muted {
   color: var(--hoj-text-secondary) !important;
+}
+
+:root[data-theme='dark'] .question-intr {
+  color: var(--hoj-text-secondary) !important;
+  background-color: var(--hoj-surface-soft) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] #problem-content .title {
+  color: #75baff !important;
+}
+
+:root[data-theme='dark'] .el-tag--plain:not(.el-tag--dark),
+:root[data-theme='dark'] .el-tag[style*="background-color: rgb(255"][style$="255);"] {
+  background-color: var(--hoj-surface-soft) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .el-tag:not(.el-tag--dark):not(.el-tag--plain):not(.el-tag--primary):not(.el-tag--success):not(.el-tag--warning):not(.el-tag--danger):not(.el-tag--info):not([style*="background-color"]) {
+  color: var(--hoj-text-secondary) !important;
+  background-color: var(--hoj-surface-soft) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .el-tag--plain:not(.el-tag--dark) .el-icon,
+:root[data-theme='dark'] .el-tag:not(.el-tag--dark):not(.el-tag--primary):not(.el-tag--success):not(.el-tag--warning):not(.el-tag--danger):not(.el-tag--info) .el-icon {
+  color: inherit !important;
 }
 
 :root[data-theme='dark'] .configuration-page:not(.initial-setup-page) {
