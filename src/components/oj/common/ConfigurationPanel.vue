@@ -84,10 +84,9 @@ export default {
 
 <style scoped>
 .configuration-page {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  overflow: auto;
+  position: relative;
+  min-height: 100vh;
+  overflow: visible;
   padding: 28px 24px 48px;
   background: #f4f6f8;
   color: #26364a;

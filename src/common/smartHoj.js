@@ -122,13 +122,6 @@ export const SMART_HOJ_COLOR_GROUPS = [
   }
 ]
 
-const SUPPORTED_HOSTS = new Set([
-  'ssf.hdoi.cn',
-  'oi.cnuschool.org.cn',
-  '172.16.21.199',
-  'deeplearning.org.cn'
-])
-
 const CSS_COLOR_SELECTORS = {
   CardBackground: '.el-card::before,.glass-card::before,.el-tabs--border-card::before,.mobile-nav::before,.mu-popover::before',
   ListBackground: '.vxe-table--header-wrapper,.vxe-body--row.row--stripe,.vxe-table .vxe-body--row',
@@ -308,10 +301,9 @@ export function setCornerCss(selector, radius, smooth, forced) {
   return `${target}{border-radius:${value}${important}${corner}}\n${target}::before{border-radius:${value}${important}${corner}}`
 }
 
-export function buildSmartHojCss(input, hostname, pathname) {
+export function buildSmartHojCss(input, _hostname, pathname) {
   const config = normalizeSmartHojConfig(input)
-  const host = (hostname || (typeof window !== 'undefined' ? window.location.hostname : '')).toLowerCase()
-  if (!config.enabled || !Array.from(SUPPORTED_HOSTS).some((domain) => host === domain || host.endsWith(`.${domain}`))) return ''
+  if (!config.enabled) return ''
   const themeKey = `${config.builtinStyle.toLowerCase()}${config.options.DarkMode ? 'Dark' : 'Light'}`
   const theme = SMART_HOJ_THEMES[themeKey] || SMART_HOJ_THEMES.defaultLight
   const currentPath = pathname || (typeof window !== 'undefined' ? window.location.pathname : '/')
