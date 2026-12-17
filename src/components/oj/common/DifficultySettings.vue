@@ -1,13 +1,5 @@
 <template>
   <section class="difficulty-settings">
-    <div class="difficulty-intro">
-      <div>
-        <h2>题目难度</h2>
-        <p>难度等级在前端展示；配置按 OJ 站点分别保存在本地。</p>
-      </div>
-      <el-tag size="mini" type="info">当前 OJ：{{ ojLabel }}</el-tag>
-    </div>
-
     <el-radio-group v-model="config.mode" class="preset-options" aria-label="难度预设">
       <el-radio-button :label="1">内置难度</el-radio-button>
       <el-radio-button :label="2">经典难度</el-radio-button>
@@ -100,9 +92,6 @@ export default {
     }
   },
   computed: {
-    ojLabel() {
-      return this.ojOrigin || '未选择'
-    },
     displayLevels() {
       return getDifficultyPresetLevels(this.config.mode, this.config.customLevels).map((level, index) => ({
         ...level,
@@ -194,10 +183,6 @@ export default {
 </script>
 
 <style scoped>
-.difficulty-intro { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
-.difficulty-intro h2 { margin: 0 0 5px; color: #29384a; font-size: 17px; }
-.difficulty-intro p { margin: 0; color: #7e8a99; font-size: 12px; line-height: 1.55; }
-.difficulty-intro .el-tag { max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .preset-options { display: flex; flex-wrap: wrap; margin-bottom: 13px; }
 .preset-summary { margin: 0 0 14px; color: #7b8999; font-size: 12px; }
 .custom-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 14px 0 9px; }
@@ -214,8 +199,6 @@ code { color: #58697c; font-family: Menlo, Consolas, monospace; font-size: 11px;
 .storage-note { margin: 13px 0 0; color: #9aa5b2; font-size: 11px; }
 .storage-note i { margin-right: 4px; }
 @media (max-width: 680px) {
-  .difficulty-intro { align-items: flex-start; flex-direction: column; }
-  .difficulty-intro .el-tag { max-width: 100%; }
   .preset-options { display: grid; grid-template-columns: 1fr 1fr; }
   .toolbar-actions { width: 100%; }
 }

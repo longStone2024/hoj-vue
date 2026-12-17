@@ -1,22 +1,12 @@
 <template>
   <div id="app">
-    <ConfigurationPanel
-      v-if="showConfiguration && !selectedOj"
-      :previous-oj="previousOj"
-      :initial-setup="true"
-      @close="closeConfiguration"
-    />
+    <router-view v-if="!selectedOj && $route.name === 'Configuration'"></router-view>
     <div v-if="selectedOj">
     <el-backtop :right="10"></el-backtop>
     <div v-if="!isAdminView" class="full-height flex-column">
       <NavBar></NavBar>
       <div id="oj-content">
-        <ConfigurationPanel
-          v-if="showConfiguration"
-          :previous-oj="previousOj || selectedOj"
-          @close="closeConfiguration"
-        />
-        <transition v-else name="el-zoom-in-bottom">
+        <transition name="el-zoom-in-bottom">
           <router-view></router-view>
         </transition>
       </div>
@@ -142,7 +132,6 @@
 
 <script>
 import NavBar from "@/components/oj/common/NavBar";
-import ConfigurationPanel from "@/components/oj/common/ConfigurationPanel";
 import { getSelectedOj } from '@/common/oj';
 import { getDifficultyConfig } from '@/common/difficulty';
 import { refreshSmartHojStyles, removeSmartHojStyles } from '@/common/smartHoj';
@@ -156,13 +145,10 @@ export default {
   name: "app-content",
   components: {
     NavBar,
-    ConfigurationPanel,
   },
   data() {
     return {
       selectedOj: getSelectedOj(),
-      previousOj: '',
-      showConfiguration: !getSelectedOj(),
       isAdminView: false,
       showFooter: true,
       languages:[],
@@ -170,27 +156,17 @@ export default {
   },
   methods: {
     ...mapActions(["changeDomTitle", "getWebsiteConfig"]),
-    openConfiguration() {
-      if (!this.selectedOj) return
-      this.previousOj = this.selectedOj
-      this.showConfiguration = true
-      removeSmartHojStyles()
-    },
     syncSmartHojStyles() {
-      const activeOrigin = this.selectedOj || this.previousOj
+      const activeOrigin = this.selectedOj
       applyTheme(activeOrigin || undefined)
-      if (this.showConfiguration) removeSmartHojStyles()
-      else refreshSmartHojStyles(this.selectedOj)
+      if (this.$route.name === 'Configuration') removeSmartHojStyles()
+      else if (activeOrigin) refreshSmartHojStyles(activeOrigin)
+      else removeSmartHojStyles()
     },
     onThemePreferenceChange(event) {
       if (event.key === 'hoj:theme-preference') {
-        applyTheme(this.selectedOj || this.previousOj || undefined)
+        applyTheme(this.selectedOj || undefined)
       }
-    },
-    closeConfiguration() {
-      if (!this.previousOj) return
-      this.previousOj = ''
-      this.showConfiguration = false
     },
     goRoute(path) {
       this.$router.push({
@@ -273,11 +249,12 @@ export default {
   watch: {
     $route(newVal, oldVal) {
       this.changeDomTitle();
-      if (newVal !== oldVal && newVal.path.split("/")[1] == "admin") {
+      if (newVal.path.split("/")[1] == "admin") {
         this.isAdminView = true;
       } else {
         this.isAdminView = false;
       }
+      this.$nextTick(() => this.syncSmartHojStyles())
       if(newVal.name == 'ProblemDetails' || utils.isFocusModePage(newVal.name)){
         this.showFooter = false;
       }else{
@@ -288,12 +265,6 @@ export default {
       this.changeDomTitle();
     },
     selectedOj() {
-      this.$nextTick(() => this.syncSmartHojStyles());
-    },
-    previousOj() {
-      this.$nextTick(() => this.syncSmartHojStyles());
-    },
-    showConfiguration() {
       this.$nextTick(() => this.syncSmartHojStyles());
     },
   },
@@ -314,7 +285,7 @@ export default {
       this.isAdminView = true;
     }
 
-    window.addEventListener('open-configuration', this.openConfiguration)
+    if (!this.selectedOj && this.$route.name !== 'Configuration') this.$router.replace('/configuration')
     window.addEventListener('storage', this.onThemePreferenceChange)
     if (this.selectedOj && this.isAuthenticated) {
       this.$store.dispatch("refreshUserAuthInfo");
@@ -335,7 +306,6 @@ export default {
     }
   },
   beforeDestroy() {
-    window.removeEventListener('open-configuration', this.openConfiguration)
     window.removeEventListener('storage', this.onThemePreferenceChange)
   },
 };

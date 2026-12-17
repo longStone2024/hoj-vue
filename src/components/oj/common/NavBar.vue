@@ -698,7 +698,7 @@ export default {
       });
     },
     openConfiguration() {
-      window.dispatchEvent(new Event('open-configuration'))
+      if (this.$route.path !== '/configuration') this.$router.push('/configuration')
     },
     handleRoute(route) {
       //电脑端导航栏路由跳转事件
@@ -864,7 +864,7 @@ export default {
   height: auto;
   width: 100%;
   z-index: 2000;
-  background-color: #fff;
+  /* background-color: #fff; */
   box-shadow: 0 1px 5px 0 rgba(0, 0, 0, 0.1);
 }
 .mobile-nav {

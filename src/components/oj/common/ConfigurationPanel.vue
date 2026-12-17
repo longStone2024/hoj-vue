@@ -1,27 +1,19 @@
 <template>
-  <main :class="['configuration-page', { 'initial-setup-page': initialSetup }]" aria-labelledby="configuration-title">
-    <section class="configuration-panel">
-      <header class="configuration-header">
+  <main class="configuration-page" aria-labelledby="configuration-title">
+    <el-card shadow="never" class="configuration-card">
+      <div slot="header" class="configuration-card-header">
         <div>
-          <p class="eyebrow">HOJ · CONTROL CENTER</p>
-          <h1 id="configuration-title">{{ initialSetup ? '选择 OJ 实例' : '配置中心' }}</h1>
-          <p class="header-description">{{ initialSetup ? '添加或选择一个 OJ 实例以开始使用' : `当前配置按 OJ 分别保存${previousOj ? ` · ${previousOj}` : ''}` }}</p>
+          <h1 id="configuration-title">{{ initialSetup ? '选择 OJ 实例' : '配置' }}</h1>
+          <p>{{ initialSetup ? '添加或选择一个 OJ 实例以开始使用' : '配置按 OJ 实例分别保存' }}</p>
         </div>
-        <button
-          v-if="!initialSetup && previousOj"
-          type="button"
-          class="close-button"
-          aria-label="返回当前 OJ"
-          title="返回当前 OJ"
-          @click="$emit('close')"
-        >
-          <i class="el-icon-close"></i>
-        </button>
-      </header>
-
-      <div v-if="initialSetup" class="initial-oj-picker">
-        <OJSelector :previous-oj="previousOj" />
+        <el-button v-if="!initialSetup" type="text" icon="el-icon-close" aria-label="返回首页" @click="returnToOj">返回</el-button>
       </div>
+
+      <el-tabs v-if="initialSetup" v-model="activeTab" type="card" class="configuration-tabs">
+        <el-tab-pane label="OJ 实例" name="oj">
+          <OJSelector :previous-oj="previousOj" />
+        </el-tab-pane>
+      </el-tabs>
 
       <el-tabs v-else v-model="activeTab" type="card" class="configuration-tabs">
         <el-tab-pane label="外观主题" name="theme">
@@ -32,21 +24,19 @@
             <div slot="header" class="section-heading"><i class="el-icon-connection"></i><strong>切换或管理 OJ</strong></div>
             <OJSelector :previous-oj="previousOj" />
           </el-card>
-        </el-tab-pane>
-        <el-tab-pane label="题目难度" name="difficulty" :disabled="!previousOj">
-          <el-card shadow="never" class="tab-card">
-            <div slot="header" class="section-heading"><i class="el-icon-s-data"></i><strong>题目难度</strong></div>
+          <el-card v-if="previousOj" shadow="never" class="tab-card difficulty-card">
+            <div slot="header" class="section-heading"><i class="el-icon-s-data"></i><strong>题目难度</strong><el-tag size="mini" type="info">{{ previousOj }}</el-tag></div>
             <DifficultySettings :oj-origin="previousOj" />
           </el-card>
         </el-tab-pane>
         <el-tab-pane label="Smart HOJ" name="smart-hoj" :disabled="!previousOj">
           <SmartHojSettings :oj-origin="previousOj" />
         </el-tab-pane>
-        <el-tab-pane label="编辑器模块" name="editors" :disabled="!previousOj">
+        <el-tab-pane label="编辑器" name="editors" :disabled="!previousOj">
           <EditorSettings :oj-origin="previousOj" />
         </el-tab-pane>
       </el-tabs>
-    </section>
+    </el-card>
   </main>
 </template>
 
@@ -65,89 +55,47 @@ export default {
     initialSetup: { type: Boolean, default: false }
   },
   data() {
-    return { activeTab: 'theme' }
+    return { activeTab: this.initialSetup ? 'oj' : 'theme' }
+  },
+  methods: {
+    returnToOj() {
+      this.$router.push('/home')
+    }
   }
 }
 </script>
 
 <style scoped>
 .configuration-page {
-  position: relative;
-  min-height: calc(100vh - 62px);
-  padding: 12px 2% 32px;
+  min-height: calc(100vh - 130px);
+  padding: 16px 0 32px;
   color: #26364a;
 }
-.configuration-panel {
+.configuration-card {
   width: 100%;
   max-width: 1320px;
   margin: 0 auto;
+  border-color: #e7edf4;
+  border-radius: 10px;
 }
-.configuration-header {
+.configuration-card-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  padding: 9px 0 17px;
+  gap: 18px;
 }
-.eyebrow {
-  margin: 0 0 5px;
-  color: #4b91d7;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .14em;
-}
-h1 { margin: 0 0 5px; font-size: 23px; font-weight: 700; }
-.header-description { margin: 0; color: #7c8998; font-size: 13px; }
-.close-button {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
-  place-items: center;
-  border: 1px solid #e8edf3;
-  border-radius: 8px;
-  background: #fff;
-  color: #718096;
-  cursor: pointer;
-  font-size: 16px;
-}
-.close-button:hover { background: #f3f7fb; color: #2e79bd; }
-.configuration-tabs { min-height: 420px; }
-.configuration-tabs ::v-deep .el-tabs__content { padding: 18px 4px; }
-.tab-card { border-color: #e7edf4; border-radius: 10px; }
+.configuration-card-header h1 { margin: 0; font-size: 18px; font-weight: 600; }
+.configuration-card-header p { margin: 5px 0 0; color: #7c8998; font-size: 12px; }
+.configuration-tabs { min-height: 400px; }
+.configuration-tabs ::v-deep .el-tabs__content { padding: 14px 2px 2px; }
+.tab-card { margin-bottom: 14px; border-color: #e7edf4; border-radius: 10px; }
+.difficulty-card { margin-top: 14px; }
 .section-heading { display: flex; align-items: center; gap: 9px; color: #344256; }
 .section-heading i { color: #4389c7; font-size: 16px; }
 .section-heading strong { font-size: 14px; }
-.initial-oj-picker { padding-top: 8px; }
-.initial-setup-page {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: auto;
-  padding: 24px;
-  background: rgba(18, 31, 48, .76);
-  backdrop-filter: blur(7px);
-}
-.initial-setup-page .configuration-panel {
-  width: min(980px, 100%);
-  max-height: min(880px, 94vh);
-  overflow: auto;
-  padding: 25px 28px 28px;
-  border: 1px solid rgba(255, 255, 255, .7);
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 24px 80px rgba(5, 19, 39, .32);
-}
+.section-heading .el-tag { margin-left: auto; max-width: 45%; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 680px) {
-  .configuration-page { padding: 10px 12px 24px; }
-  .configuration-header { padding-bottom: 13px; }
-  h1 { font-size: 20px; }
-  .header-description { max-width: 80vw; font-size: 12px; line-height: 1.5; }
+  .configuration-page { padding: 10px 0 24px; }
   .configuration-tabs ::v-deep .el-tabs__content { padding: 12px 0; }
-  .initial-setup-page { padding: 10px; }
-  .initial-setup-page .configuration-panel { max-height: 96vh; padding: 18px 14px; }
 }
 </style>
