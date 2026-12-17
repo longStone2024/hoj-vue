@@ -18,14 +18,14 @@
         <div>
           <el-tag
             size="medium"
-            class="category-item"
+            class="category-item training-auth-filter-tag"
             :effect="query.auth ? 'plain' : 'dark'"
             @click="filterByAuthType(null)"
             >{{ $t('m.All') }}</el-tag
           >
           <el-tag
             size="medium"
-            class="category-item"
+            class="category-item training-auth-filter-tag"
             v-for="(key, index) in TRAINING_TYPE"
             :type="key.color"
             :effect="query.auth == key.name ? 'dark' : 'plain'"
@@ -40,14 +40,14 @@
         <div>
           <el-tag
             size="medium"
-            class="category-item"
+            :class="['category-item', 'training-category-filter-tag', { 'is-selected': !query.categoryId }]"
             :style="getCategoryBlockColor(null)"
             @click="filterByCategory(null)"
             >{{ $t('m.All') }}</el-tag
           >
           <el-tag
             size="medium"
-            class="category-item"
+            :class="['category-item', 'training-category-filter-tag', { 'is-selected': category.id === query.categoryId }]"
             v-for="(category, index) in categoryList"
             :style="getCategoryBlockColor(category)"
             :key="index"
@@ -109,7 +109,7 @@
           <template v-slot="{ row }">
             <el-tag
               size="medium"
-              class="category-item"
+              class="category-item training-category-row-tag"
               :style="
                 'background-color: #fff;color: ' +
                   row.categoryColor +
@@ -320,27 +320,27 @@ export default {
     getCategoryBlockColor(category) {
       if (category == null) {
         if (!this.query.categoryId) {
-          return 'color: #fff !important;background-color: #409EFF !important;border-color: #409EFF !important';
+          return 'color: #fff;background-color: #409EFF;background-color: #409EFF';
         } else {
-          return 'background-color: #fff !important;color: #000 !important;border-color: #409EFF !important';
+          return 'background-color: #fff;color: #409EFF;border-color: #409EFF';
         }
       }
 
       if (category.id == this.query.categoryId) {
         return (
-          'color: #fff !important;background-color: ' +
+          'color: #fff;background-color: ' +
           category.color +
-          ' !important;border-color: ' +
+          ';background-color: ' +
           category.color +
-          ' !important;'
+          ';'
         );
       } else {
         return (
-          'background-color: #fff !important;color: ' +
+          'background-color: #fff;color: ' +
           category.color +
-          ' !important;border-color: ' +
+          ';border-color: ' +
           category.color +
-          ' !important;'
+          ';'
         );
       }
     },

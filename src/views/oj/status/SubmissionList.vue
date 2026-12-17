@@ -275,7 +275,7 @@
             <template v-slot="{ row }">
               <template v-if="contestID && row.score != null">
                 <el-tag
-                  :class="['judge-status-tag', 'status-' + JUDGE_STATUS[row.status].color]"
+                  class="judge-status-tag"
                   effect="plain"
                   size="medium"
                   :type="JUDGE_STATUS[row.status]['type']"
@@ -296,7 +296,7 @@
                     }}：(score*0.1+difficulty*2)
                   </div>
                   <el-tag
-                    :class="['judge-status-tag', 'status-' + JUDGE_STATUS[row.status].color]"
+                    class="judge-status-tag"
                     effect="plain"
                     size="medium"
                     :type="JUDGE_STATUS[row.status]['type']"
@@ -309,7 +309,7 @@
                     row.status == JUDGE_STATUS_RESERVE['Judging']
                 ">
                 <el-tag
-                  :class="['judge-status-tag', 'status-' + JUDGE_STATUS[row.status].color]"
+                  class="judge-status-tag"
                   effect="plain"
                   size="medium"
                   :type="JUDGE_STATUS[row.status]['type']"
@@ -319,7 +319,7 @@
               </template>
               <template v-else>
                 <el-tag
-                  :class="['judge-status-tag', 'status-' + JUDGE_STATUS[row.status].color]"
+                  class="judge-status-tag"
                   effect="plain"
                   size="medium"
                   :type="JUDGE_STATUS[row.status]['type']"

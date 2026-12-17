@@ -30,19 +30,6 @@
   --hoj-shadow: 0 2px 14px rgba(0, 0, 0, .3);
 }
 
-.judge-status-tag.status-gray { color: #909399 !important; background-color: #f4f4f5 !important; border-color: #e9e9eb !important; }
-.judge-status-tag.status-purple { color: #676fc1 !important; background-color: #f3f1fb !important; border-color: #e2def5 !important; }
-.judge-status-tag.status-yellow { color: #f90 !important; background-color: #fdf6ec !important; border-color: #faecd8 !important; }
-.judge-status-tag.status-red { color: #ed3f14 !important; background-color: #fef0f0 !important; border-color: #fde2e2 !important; }
-.judge-status-tag.status-green { color: #19be6b !important; background-color: #f0f9eb !important; border-color: #e1f3d8 !important; }
-.judge-status-tag.status-blue { color: #2d8cf0 !important; background-color: #ecf5ff !important; border-color: #d9ecff !important; }
-span.el-tag.status-gray { color: #909399 !important; background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
-span.el-tag.status-purple { color: #676fc1 !important; background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
-span.el-tag.status-yellow { color: #f90 !important; background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
-span.el-tag.status-red { color: #ed3f14 !important; background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
-span.el-tag.status-green { color: #19be6b !important; background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
-span.el-tag.status-blue { color: #2d8cf0 !important; background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
-
 :root[data-theme='dark'] body,
 :root[data-theme='dark'] #app {
   background-color: var(--hoj-page-bg) !important;
@@ -110,6 +97,10 @@ span.el-tag.status-blue { color: #2d8cf0 !important; background: transparent !im
   background-color: var(--hoj-surface) !important;
   border-color: var(--hoj-border) !important;
   box-shadow: var(--hoj-shadow);
+}
+
+:root[data-theme='dark'] .el-dialog {
+  border-radius: 10px !important;
 }
 
 :root[data-theme='dark'] .el-card__header,
@@ -213,6 +204,8 @@ span.el-tag.status-blue { color: #2d8cf0 !important; background: transparent !im
   color: var(--hoj-text) !important;
   background-color: var(--hoj-surface-hover) !important;
 }
+:root[data-theme='dark'] .hoj-navbar .el-menu-item,
+:root[data-theme='dark'] .hoj-navbar .el-submenu__title,
 :root[data-theme='dark'] .hoj-navbar .el-menu-item:hover,
 :root[data-theme='dark'] .hoj-navbar .el-menu-item.is-active,
 :root[data-theme='dark'] .hoj-navbar .el-submenu__title:hover,
@@ -222,6 +215,14 @@ span.el-tag.status-blue { color: #2d8cf0 !important; background: transparent !im
 :root[data-theme='dark'] .hoj-navbar-dropdown .el-dropdown-menu__item:hover {
   background: transparent !important;
   background-image: none !important;
+}
+:root[data-theme='dark'] .hoj-navbar .el-menu-item:not(.is-active),
+:root[data-theme='dark'] .hoj-navbar .el-submenu:not(.is-active) > .el-submenu__title {
+  color: var(--hoj-text-secondary) !important;
+}
+:root[data-theme='dark'] .hoj-navbar .el-menu-item.is-active,
+:root[data-theme='dark'] .hoj-navbar .el-submenu.is-active > .el-submenu__title {
+  color: var(--hoj-accent) !important;
 }
 
 .hoj-navbar .el-menu-item:hover,
@@ -320,10 +321,21 @@ span.el-tag.status-blue { color: #2d8cf0 !important; background: transparent !im
   border-color: var(--hoj-border) !important;
 }
 
-:root[data-theme='dark'] .el-tag:not(.el-tag--dark):not(.el-tag--plain):not(.el-tag--primary):not(.el-tag--success):not(.el-tag--warning):not(.el-tag--danger):not(.el-tag--info):not(.judge-status-tag):not(.category-item):not(.filter-item):not([style*="background-color"]) {
+:root[data-theme='dark'] .el-tag:not(.el-tag--dark):not(.el-tag--plain):not(.el-tag--primary):not(.el-tag--success):not(.el-tag--warning):not(.el-tag--danger):not(.el-tag--info):not(.judge-status-tag):not([class*="status-"]):not(.category-item):not(.filter-item):not([style*="background-color"]) {
   color: var(--hoj-text-secondary) !important;
   background-color: var(--hoj-surface-soft) !important;
   border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .problem-level-filter-tag:not(.is-selected):not(.el-tag--dark) {
+  color: #409eff !important;
+  background-color: #171a21 !important;
+  border-color: var(--hoj-border) !important;
+}
+:root[data-theme='dark'] .training-auth-filter-tag.el-tag--plain,
+:root[data-theme='dark'] .training-category-filter-tag:not(.is-selected),
+:root[data-theme='dark'] .training-category-row-tag {
+  background-color: #171a21 !important;
 }
 
 :root[data-theme='dark'] .el-tag--plain:not(.el-tag--dark) .el-icon,

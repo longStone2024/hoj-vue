@@ -420,21 +420,7 @@ export function buildSmartHojCss(input, _hostname, pathname) {
     '.hoj-navbar .el-menu-item:hover,.hoj-navbar .el-menu-item.is-active,.hoj-navbar .el-submenu__title:hover,.hoj-navbar .el-submenu.is-active>.el-submenu__title{background:transparent!important;background-image:none!important}',
     '.hoj-navbar-dropdown .el-menu-item:hover,.hoj-navbar-dropdown .el-menu-item.is-active,.hoj-navbar-dropdown .el-dropdown-menu__item:hover{background:transparent!important;background-image:none!important}'
   ].join('\n')
-  const statusTagOverrides = [
-    '.judge-status-tag.status-gray{color:#909399!important;background-color:#f4f4f5!important;border-color:#e9e9eb!important}',
-    '.judge-status-tag.status-purple{color:#676fc1!important;background-color:#f3f1fb!important;border-color:#e2def5!important}',
-    '.judge-status-tag.status-yellow{color:#f90!important;background-color:#fdf6ec!important;border-color:#faecd8!important}',
-    '.judge-status-tag.status-red{color:#ed3f14!important;background-color:#fef0f0!important;border-color:#fde2e2!important}',
-    '.judge-status-tag.status-green{color:#19be6b!important;background-color:#f0f9eb!important;border-color:#e1f3d8!important}',
-    '.judge-status-tag.status-blue{color:#2d8cf0!important;background-color:#ecf5ff!important;border-color:#d9ecff!important}',
-    'span.el-tag.status-gray{color:#909399!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}',
-    'span.el-tag.status-purple{color:#676fc1!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}',
-    'span.el-tag.status-yellow{color:#f90!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}',
-    'span.el-tag.status-red{color:#ed3f14!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}',
-    'span.el-tag.status-green{color:#19be6b!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}',
-    'span.el-tag.status-blue{color:#2d8cf0!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}'
-  ].join('\n')
-  return pageStyles.concat([colorOverrides(config.colors), optionOverrides(config.options), backgroundOverride(config), customEffects, navigationHoverOverrides, statusTagOverrides]).filter(Boolean).join('\n')
+  return pageStyles.concat([colorOverrides(config.colors), optionOverrides(config.options), backgroundOverride(config), customEffects, navigationHoverOverrides]).filter(Boolean).join('\n')
 }
 
 export function removeSmartHojStyles() {

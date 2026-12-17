@@ -94,7 +94,7 @@
               >
               <el-tag
                 size="medium"
-                class="filter-item"
+                :class="['filter-item', 'problem-level-filter-tag', { 'is-selected': query.difficulty == key }]"
                 v-for="(value, key, index) in PROBLEM_LEVEL"
                 :effect="query.difficulty == key ? 'dark' : 'plain'"
                 :style="getLevelBlockColor(key)"
@@ -200,9 +200,8 @@
               <span
                 class="el-tag el-tag--small"
                 :style="
-                  'cursor:pointer;margin-right:7px;color:#FFF !important;background-color:' +
-                    (tag.color ? tag.color : '#409eff') + ' !important;border-color:' +
-                    (tag.color ? tag.color : '#409eff') + ' !important'
+                  'cursor: pointer;margin-right:7px;color:#FFF;background-color:' +
+                    (tag.color ? tag.color : '#409eff')
                 "
                 v-for="tag in row.tags"
                 :key="tag.id"
@@ -309,9 +308,8 @@
                       size="mini"
                       class="tag-btn"
                       :style="
-                        'color:#FFF !important;background-color:' +
-                          (tag.color ? tag.color : '#409eff') + ' !important;border-color:' +
-                          (tag.color ? tag.color : '#409eff') + ' !important'
+                        'color:#FFF;background-color:' +
+                          (tag.color ? tag.color : '#409eff')
                       "
                       >{{ tag.name }}
                     </el-button>
@@ -690,7 +688,6 @@ export default {
       if (difficulty == this.query.difficulty) {
         return this.getLevelColor(difficulty);
       }
-      return 'color: #000 !important;'
     },
     getTagClassificationName(classification){
       if(classification !=null){
