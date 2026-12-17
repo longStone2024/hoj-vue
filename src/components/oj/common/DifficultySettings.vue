@@ -100,6 +100,10 @@ export default {
     }
   },
   watch: {
+    ojOrigin() {
+      this.config = getDifficultyConfig(this.ojOrigin)
+      this.errorMessage = ''
+    },
     config: {
       deep: true,
       handler() {

@@ -43,7 +43,7 @@
               ><i class="el-icon-s-marketing"></i
               >{{ $t('m.NavBar_Status') }}</el-menu-item
             >
-            <el-submenu index="rank">
+            <el-submenu index="rank" popper-class="hoj-navbar-dropdown">
               <template slot="title"
                 ><i class="el-icon-s-data"></i>{{ $t('m.NavBar_Rank') }}</template
               >
@@ -65,7 +65,7 @@
               ></i
               >{{ $t('m.NavBar_Group') }}</el-menu-item
             >
-            <el-submenu index="about">
+            <el-submenu index="about" popper-class="hoj-navbar-dropdown">
               <template slot="title"
                 ><i class="el-icon-info"></i>{{ $t('m.NavBar_About') }}</template
               >
@@ -154,6 +154,7 @@
           <template v-else>
             <el-dropdown
               class="drop-menu"
+              popper-class="hoj-navbar-dropdown"
               @command="handleRoute"
               placement="bottom"
               trigger="hover"
@@ -190,6 +191,7 @@
             ></avatar>
             <el-dropdown
               class="drop-msg"
+              popper-class="hoj-navbar-dropdown"
               @command="handleRoute"
               placement="bottom"
             >
@@ -966,28 +968,21 @@ export default {
 .el-menu-item:hover, .el-menu .el-menu-item:hover{
   border-bottom: 2px solid #2474b5 !important;
 }
-.el-menu .el-menu-item:hover, 
-.el-menu .el-menu-item:hover i,
+.el-menu .el-menu-item:hover,
+.el-menu .el-menu-item.is-active,
 .el-submenu .el-submenu__title:hover,
-.el-submenu .el-submenu__title:hover i{
+.el-submenu.is-active > .el-submenu__title {
   outline: 0 !important;
   color: #2E95FB !important;
-  background: linear-gradient(270deg, #F2F7FC 0%, #FEFEFE 100%)!important;
+  background: transparent !important;
+  background-image: none !important;
   transition: all .2s ease;
 }
-.el-menu .el-menu-item.is-active, 
-.el-menu .el-menu-item.is-active i,
-.el-submenu.is-active,
-.el-submenu.is-active i
-{
+.el-menu--horizontal .el-menu .el-menu-item:hover,
+.el-submenu /deep/ .el-submenu__title:hover {
   color: #2E95FB !important;
-  background: linear-gradient(270deg, #F2F7FC 0%, #FEFEFE 100%)!important;
-  transition: all .2s ease;
-}
-.el-menu--horizontal .el-menu .el-menu-item:hover, 
-.el-submenu /deep/.el-submenu__title:hover {
-  color: #2E95FB !important;
-  background: linear-gradient(270deg, #F2F7FC 0%, #FEFEFE 100%)!important;
+  background: transparent !important;
+  background-image: none !important;
 }
 .el-menu-item i {
   color: #495060;

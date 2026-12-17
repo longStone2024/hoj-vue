@@ -82,6 +82,7 @@ import {
   saveOjList
 } from '@/common/oj'
 import storage from '@/common/storage'
+import mMessage from '@/common/message'
 import { activateOjProfile, saveActiveOjSession } from '@/common/ojProfiles'
 
 function getLogo(origin, config) {
@@ -126,6 +127,7 @@ export default {
     previewOj(oj) {
       this.activeOj = oj
       this.errorMessage = ''
+      this.$emit('preview', oj.origin)
     },
     async addOj() {
       if (this.checking) return
@@ -152,8 +154,9 @@ export default {
         this.ojList = next
         saveOjList(next)
         this.activeOj = oj
+        this.$emit('preview', oj.origin)
         this.domain = ''
-        this.$message.success('OJ 验证成功，已添加')
+        mMessage.success('OJ 验证成功，已添加')
       } catch (error) {
         this.errorMessage = error.response ? '无法验证该站点，请确认域名、网络和接口响应。' : (error.message || '连接失败，请确认域名和网络。')
       } finally {
@@ -186,6 +189,7 @@ export default {
         if (getSelectedOj() === oj.origin) localStorage.removeItem(OJ_SELECTION_KEY)
         this.selectedOj = getSelectedOj()
         this.activeOj = this.ojList[0] || null
+        this.$emit('preview', this.activeOj ? this.activeOj.origin : '')
       }).catch(() => {})
     },
     useFallbackLogo(event, origin) {

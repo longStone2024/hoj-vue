@@ -1,5 +1,5 @@
 <template>
-  <main class="configuration-page" aria-labelledby="configuration-title">
+  <main :class="['configuration-page', { 'initial-setup-page': initialSetup }]" aria-labelledby="configuration-title">
     <el-card shadow="never" class="configuration-card">
       <div slot="header" class="configuration-card-header">
         <div>
@@ -22,11 +22,12 @@
         <el-tab-pane label="OJ 实例" name="oj">
           <el-card shadow="never" class="tab-card">
             <div slot="header" class="section-heading"><i class="el-icon-connection"></i><strong>切换或管理 OJ</strong></div>
-            <OJSelector :previous-oj="previousOj" />
-          </el-card>
-          <el-card v-if="previousOj" shadow="never" class="tab-card difficulty-card">
-            <div slot="header" class="section-heading"><i class="el-icon-s-data"></i><strong>题目难度</strong><el-tag size="mini" type="info">{{ previousOj }}</el-tag></div>
-            <DifficultySettings :oj-origin="previousOj" />
+            <OJSelector :previous-oj="previousOj" @preview="setDifficultyOj" />
+            <el-divider v-if="difficultyOjOrigin"></el-divider>
+            <section v-if="difficultyOjOrigin" class="oj-difficulty-section">
+              <div class="section-heading difficulty-heading"><i class="el-icon-s-data"></i><strong>题目难度</strong><el-tag size="mini" type="info">{{ difficultyOjOrigin }}</el-tag></div>
+              <DifficultySettings :oj-origin="difficultyOjOrigin" />
+            </section>
           </el-card>
         </el-tab-pane>
         <el-tab-pane label="Smart HOJ" name="smart-hoj" :disabled="!previousOj">
@@ -55,9 +56,15 @@ export default {
     initialSetup: { type: Boolean, default: false }
   },
   data() {
-    return { activeTab: this.initialSetup ? 'oj' : 'theme' }
+    return {
+      activeTab: this.initialSetup ? 'oj' : 'theme',
+      difficultyOjOrigin: this.previousOj
+    }
   },
   methods: {
+    setDifficultyOj(origin) {
+      this.difficultyOjOrigin = origin
+    },
     returnToOj() {
       this.$router.push('/home')
     }
@@ -71,6 +78,14 @@ export default {
   padding: 16px 0 32px;
   color: #26364a;
 }
+.initial-setup-page {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.initial-setup-page .configuration-card { max-width: 980px; }
 .configuration-card {
   width: 100%;
   max-width: 1320px;
@@ -89,7 +104,8 @@ export default {
 .configuration-tabs { min-height: 400px; }
 .configuration-tabs ::v-deep .el-tabs__content { padding: 14px 2px 2px; }
 .tab-card { margin-bottom: 14px; border-color: #e7edf4; border-radius: 10px; }
-.difficulty-card { margin-top: 14px; }
+.oj-difficulty-section { padding: 0 2px 4px; }
+.difficulty-heading { margin-bottom: 12px; }
 .section-heading { display: flex; align-items: center; gap: 9px; color: #344256; }
 .section-heading i { color: #4389c7; font-size: 16px; }
 .section-heading strong { font-size: 14px; }

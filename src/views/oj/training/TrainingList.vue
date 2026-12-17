@@ -320,27 +320,27 @@ export default {
     getCategoryBlockColor(category) {
       if (category == null) {
         if (!this.query.categoryId) {
-          return 'color: #fff;background-color: #409EFF;background-color: #409EFF';
+          return 'color: #fff !important;background-color: #409EFF !important;border-color: #409EFF !important';
         } else {
-          return 'background-color: #fff;color: #409EFF;border-color: #409EFF';
+          return 'background-color: #fff !important;color: #000 !important;border-color: #409EFF !important';
         }
       }
 
       if (category.id == this.query.categoryId) {
         return (
-          'color: #fff;background-color: ' +
+          'color: #fff !important;background-color: ' +
           category.color +
-          ';background-color: ' +
+          ' !important;border-color: ' +
           category.color +
-          ';'
+          ' !important;'
         );
       } else {
         return (
-          'background-color: #fff;color: ' +
+          'background-color: #fff !important;color: ' +
           category.color +
-          ';border-color: ' +
+          ' !important;border-color: ' +
           category.color +
-          ';'
+          ' !important;'
         );
       }
     },

@@ -200,8 +200,9 @@
               <span
                 class="el-tag el-tag--small"
                 :style="
-                  'cursor: pointer;margin-right:7px;color:#FFF;background-color:' +
-                    (tag.color ? tag.color : '#409eff')
+                  'cursor:pointer;margin-right:7px;color:#FFF !important;background-color:' +
+                    (tag.color ? tag.color : '#409eff') + ' !important;border-color:' +
+                    (tag.color ? tag.color : '#409eff') + ' !important'
                 "
                 v-for="tag in row.tags"
                 :key="tag.id"
@@ -308,8 +309,9 @@
                       size="mini"
                       class="tag-btn"
                       :style="
-                        'color:#FFF;background-color:' +
-                          (tag.color ? tag.color : '#409eff')
+                        'color:#FFF !important;background-color:' +
+                          (tag.color ? tag.color : '#409eff') + ' !important;border-color:' +
+                          (tag.color ? tag.color : '#409eff') + ' !important'
                       "
                       >{{ tag.name }}
                     </el-button>
@@ -688,6 +690,7 @@ export default {
       if (difficulty == this.query.difficulty) {
         return this.getLevelColor(difficulty);
       }
+      return 'color: #000 !important;'
     },
     getTagClassificationName(classification){
       if(classification !=null){

@@ -159,8 +159,7 @@ export default {
     syncSmartHojStyles() {
       const activeOrigin = this.selectedOj
       applyTheme(activeOrigin || undefined)
-      if (this.$route.name === 'Configuration') removeSmartHojStyles()
-      else if (activeOrigin) refreshSmartHojStyles(activeOrigin)
+      if (activeOrigin) refreshSmartHojStyles(activeOrigin)
       else removeSmartHojStyles()
     },
     onThemePreferenceChange(event) {
