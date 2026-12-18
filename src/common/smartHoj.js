@@ -20,6 +20,81 @@ const DEFAULT_OPTIONS = {
   ShowVersion: true
 }
 
+const DYNAMIC_WALLPAPERS = {
+  Mojave: [
+    { hour: 0, min: 0, path: 'file/c446f4fc9daa45a18a76bb70583d2acd.png' },
+    { hour: 3, min: 0, path: 'file/75c716a6259f454fadb5113de2231df6.png' },
+    { hour: 6, min: 0, path: 'file/c0355dd4d9f24a7c9ae15d86d19bd858.png' },
+    { hour: 7, min: 30, path: 'file/c5bbf31e96fb483ea14cee6434ef33f5.png' },
+    { hour: 9, min: 0, path: 'file/4643de510a614ff09ff41c555c2e0731.png' },
+    { hour: 10, min: 30, path: 'file/fb6514b9839e4de0beb118f4657791c7.png' },
+    { hour: 12, min: 0, path: 'file/2598082745c642bab9dfa9226c216ec6.png' },
+    { hour: 13, min: 30, path: 'file/8116d00e29aa4e268ffa7685ac8794b0.png' },
+    { hour: 15, min: 0, path: 'file/e141e7fa980f40f99d5308b1f844d51a.png' },
+    { hour: 16, min: 30, path: 'file/3e48ea2dffa4420390011fdbc799c6bc.png' },
+    { hour: 17, min: 30, path: 'file/ae0e489f2d894a44a4ddef4f6b751c91.png' },
+    { hour: 19, min: 0, path: 'file/8aff674ec1dc4ea7847e02a804c6e153.png' },
+    { hour: 20, min: 0, path: 'file/c40c0516fd224e1cb9415af1fcad247f.png' },
+    { hour: 21, min: 0, path: 'file/0a86e082d70f488e9b67356b836c1d8d.png' },
+    { hour: 22, min: 30, path: 'file/c446f4fc9daa45a18a76bb70583d2acd.png' }
+  ],
+  Catalina: [
+    { hour: 0, min: 0, path: 'img/513736725fb0405fada79c92cc2b0170.png' },
+    { hour: 6, min: 0, path: 'file/ac1e623769a94a409b3db8f84b693af5.png' },
+    { hour: 9, min: 0, path: 'img/88c83323ea0041008360b9dc68605d3f.png' },
+    { hour: 12, min: 0, path: 'img/3763d6a8bc8c41f69bef4f38c242ae59.png' },
+    { hour: 15, min: 0, path: 'img/0c7f7e82b6da4627b64ac69509fc834a.png' },
+    { hour: 18, min: 0, path: 'img/1701dc40763549a6826626715f32cbbb.png' },
+    { hour: 19, min: 30, path: 'file/06a10d43d30f42f68c74872f25b2f264.png' },
+    { hour: 21, min: 0, path: 'img/eae9eb8961494e8e8b34a3cd83cad272.png' }
+  ]
+}
+const DYNAMIC_IMAGE_SOURCES = {
+  Source1: 'http://ssf.hdoi.cn/api/public/',
+  Source2: 'http://172.16.21.199/api/public/'
+}
+const SOURCE4_IMAGES = {
+  Tahoe: 'cba3fb124a324f52bcda7a2348349412.jpg',
+  Sequoia: 'f4527d5db707410c861b335dd920d33f.png',
+  Sonoma: '511eb4af7e97491c87e2a381d5ec2f93.jpg',
+  Ventura: '1688b284ab9f4188ad4a553ce262506e.jpeg',
+  Monterey: '6dd829c1c6544c14be95a230ef12d9a8.jpeg',
+  BigSur: '21680da2400544b48772d7420b36813b.jpg'
+}
+const DYNAMIC_WALLPAPER_NAMES = Object.keys(DYNAMIC_WALLPAPERS)
+let dynamicWallpaperTimer = null
+let smartHojScopeObserver = null
+
+function isDynamicWallpaper(name) {
+  return Object.prototype.hasOwnProperty.call(DYNAMIC_WALLPAPERS, name)
+}
+
+function getDynamicWallpaperPath(name, date = new Date()) {
+  const schedule = DYNAMIC_WALLPAPERS[name]
+  if (!schedule || !schedule.length) return ''
+  const currentMinutes = date.getHours() * 60 + date.getMinutes()
+  let selected = schedule[0]
+  schedule.forEach((entry) => {
+    if (entry.hour * 60 + entry.min <= currentMinutes) selected = entry
+  })
+  return selected.path
+}
+
+function getNextDynamicWallpaperDelay(name, date = new Date()) {
+  const schedule = DYNAMIC_WALLPAPERS[name]
+  if (!schedule || !schedule.length) return 0
+  const currentMinutes = date.getHours() * 60 + date.getMinutes()
+  const next = schedule.find((entry) => entry.hour * 60 + entry.min > currentMinutes)
+  const nextMinutes = next ? next.hour * 60 + next.min : schedule[0].hour * 60 + schedule[0].min + 24 * 60
+  return Math.max(1000, (nextMinutes - currentMinutes) * 60 * 1000 - date.getSeconds() * 1000 - date.getMilliseconds())
+}
+
+function getDynamicWallpaperUrl(config) {
+  const base = DYNAMIC_IMAGE_SOURCES[config.imageSource]
+  const path = getDynamicWallpaperPath(config.builtinBackground)
+  return base && path ? `${base}${path}` : ''
+}
+
 const DEFAULT_COLORS = {
   CardBackground: 'Default',
   CardBlurRadius: 'Default',
@@ -121,7 +196,7 @@ export const SMART_HOJ_COLOR_GROUPS = [
 ]
 
 const CSS_COLOR_SELECTORS = {
-  CardBackground: '.el-card::before,.glass-card::before,.el-tabs--border-card::before,.mobile-nav::before,.mu-popover::before',
+  CardBackground: '.el-card::before,.glass-card::before,.el-tabs--border-card::before,.mobile-nav::before,.mu-popover::before,.smart-hoj-scoped .question-intr,.smart-hoj-scoped .discussion-header::before,.smart-hoj-scoped .category-body::before',
   ListBackground: '.vxe-table--header-wrapper,.vxe-body--row.row--stripe,.vxe-table .vxe-body--row',
   ListBackgroundGreen: '.el-tag[style*="rgb(230"],.vxe-body--row.row--stripe',
   ListBackgroundHover: '.vxe-table .vxe-body--row:hover td,.vxe-table .vxe-body--row.row--hover td',
@@ -147,6 +222,7 @@ export function normalizeSmartHojConfig(config) {
   const input = config && typeof config === 'object' ? config : {}
   const options = input.options && typeof input.options === 'object' ? input.options : {}
   const colors = input.colors && typeof input.colors === 'object' ? input.colors : {}
+  const imageSource = ['Source1', 'Source2', 'Source3', 'Source4'].includes(input.imageSource) ? input.imageSource : 'Source1'
   return {
     enabled: Boolean(input.enabled),
     options: Object.keys(DEFAULT_OPTIONS).reduce((result, key) => {
@@ -154,8 +230,14 @@ export function normalizeSmartHojConfig(config) {
       return result
     }, {}),
     builtinStyle: ['Default', 'Classic', 'Material', 'Skeuomorphism'].includes(input.builtinStyle) ? input.builtinStyle : 'Default',
-    imageSource: ['Source1', 'Source2', 'Source3'].includes(input.imageSource) ? input.imageSource : 'Source1',
-    builtinBackground: ['Custom', 'Classic', 'BigSur', 'Monterey', 'Ventura', 'Sonoma', 'Sequoia', 'Tahoe', 'GoldenGate', 'Twilight', 'Sunset'].includes(input.builtinBackground) ? input.builtinBackground : 'Custom',
+    imageSource,
+    builtinBackground: (() => {
+      const backgrounds = ['Custom', 'Classic', 'BigSur', 'Monterey', 'Ventura', 'Sonoma', 'Sequoia', 'Tahoe', 'GoldenGate', 'Twilight', 'Sunset', ...DYNAMIC_WALLPAPER_NAMES]
+      if (!backgrounds.includes(input.builtinBackground)) return 'Custom'
+      if (isDynamicWallpaper(input.builtinBackground) && !DYNAMIC_IMAGE_SOURCES[imageSource]) return 'Custom'
+      if (imageSource === 'Source4' && input.builtinBackground !== 'Custom' && !SOURCE4_IMAGES[input.builtinBackground]) return 'Custom'
+      return input.builtinBackground
+    })(),
     customBackground: typeof input.customBackground === 'string' ? input.customBackground.slice(0, 1000) : '',
     colors: Object.keys(DEFAULT_COLORS).reduce((result, key) => {
       result[key] = typeof colors[key] === 'string' ? colors[key] : DEFAULT_COLORS[key]
@@ -216,20 +298,20 @@ function colorOverrides(colors) {
   if (text) rules.push(`.panel-title,.el-tooltip__popper,.vxe-table--tooltip-wrapper,.mobile-nav,.mu-popover{color:${text}!important}`)
   if (link) rules.push(`a[href^="http"],a[href^="/"],a.entry{color:${link}!important}`)
   if (linkHover) rules.push(`a[href^="http"]:hover,a[href^="/"]:hover,a.entry:hover{color:${linkHover}!important}`)
-  if (cardRadius) rules.push(`.el-card,.glass-card,.el-tabs--border-card,.el-card::before,.glass-card::before{border-radius:${cardRadius}!important}`)
+  if (cardRadius) rules.push(`.el-card,.glass-card,.el-tabs--border-card,.el-card::before,.glass-card::before,.smart-hoj-scoped .question-intr,.smart-hoj-scoped .discussion-header,.smart-hoj-scoped .discussion-header::before,.smart-hoj-scoped .category-body,.smart-hoj-scoped .category-body::before{border-radius:${cardRadius}!important}`)
   if (buttonRadius) rules.push(`.el-button,.btn-prev,.btn-next,button#pick-one{border-radius:${buttonRadius}!important}`)
   if (tagRadius) rules.push(`.el-tag,span.rank-tag{border-radius:${tagRadius}!important}`)
   if (tooltipRadius) rules.push(`.el-tooltip__popper,.vxe-table--tooltip-wrapper{border-radius:${tooltipRadius}!important}`)
   if (inputRadius) rules.push(`input.el-input__inner,textarea,.el-textarea__inner{border-radius:${inputRadius}!important}`)
   if (codeRadius) rules.push(`pre,.hljs,.CodeMirror{border-radius:${codeRadius}!important}`)
   if (details) rules.push(`.judge-result,.judge-detail-block,.submission-detail .el-tag{border-radius:${details}!important}`)
-  if (cardBlur) rules.push(`.el-card::before,.glass-card::before,.el-tabs--border-card::before{backdrop-filter:blur(${cardBlur})!important}`)
+  if (cardBlur) rules.push(`.el-card::before,.glass-card::before,.el-tabs--border-card::before,.smart-hoj-scoped .discussion-header::before,.smart-hoj-scoped .category-body::before{backdrop-filter:blur(${cardBlur})!important}`)
   return rules.join('\n')
 }
 
 function optionOverrides(options) {
   const rules = []
-  if (!options.HideNewHOJ) rules.push('.el-menu.el-menu--horizontal .el-menu-item[data-v-35116184]:not(:has(~ .el-menu-item[data-v-35116184])){display:list-item!important}')
+  if (!options.HideNewHOJ) rules.push('.hoj-navbar .hoj-navbar__new-entry{display:list-item!important}')
   if (!options.BetterScrollbar) rules.push('::-webkit-scrollbar{width:initial!important;height:initial!important}::-webkit-scrollbar-thumb{background:initial!important;border:initial!important}')
   if (!options.UnderlineAnimation) rules.push('a[href^="http"]::before,a[href^="/"]::before,a.entry::before,.el-menu-item::before{display:none!important}')
   if (!options.SmoothScroll) rules.push('html,body{scroll-behavior:auto!important}')
@@ -254,11 +336,20 @@ function backgroundOverride(config) {
     }
   }
   if (config.builtinBackground === 'Custom') return ''
+  if (isDynamicWallpaper(config.builtinBackground)) {
+    const dynamicUrl = getDynamicWallpaperUrl(config)
+    return dynamicUrl ? `body{background-image:url("${dynamicUrl}")!important}` : ''
+  }
   const sourcePrefix = {
     Source1: 'http://ssf.hdoi.cn/api/public/img',
     Source2: 'http://172.16.21.199/api/public/img',
-    Source3: 'https://page.xo.je/OIerZhang/Smart_HOJ_Background'
+    Source3: 'https://page.xo.je/OIerZhang/Smart_HOJ_Background',
+    Source4: 'https://deeplearning.org.cn/api/public/img'
   }[config.imageSource]
+  if (config.imageSource === 'Source4') {
+    const file = SOURCE4_IMAGES[config.builtinBackground]
+    return file ? `body{background-image:url("${sourcePrefix}/${file}")!important}` : ''
+  }
   const imageIds = {
     Classic: '23bb9995eafe4e85972f2695afbc5b31', BigSur: '481e1fd621f642a0a300fda663a9d054',
     Monterey: '3ef260075f344ce4b9b64d82b7c04606', Ventura: '4bd963a39eb34576b243a81df4d501d5',
@@ -299,6 +390,18 @@ export function setCornerCss(selector, radius, smooth, forced) {
   return `${target}{border-radius:${value}${important}${corner}}\n${target}::before{border-radius:${value}${important}${corner}}`
 }
 
+const GLOBAL_LEGACY_SCOPE_IDS = new Set([
+  '045a00ba', '74461b8a', '4401646e', '51e8bf1a', '113ebaae', '548e2160'
+])
+
+function normalizeLegacyScopedSelectors(css) {
+  // Seven selectors with no source component are intentionally global. The 18
+  // component-owned selectors have been moved into their Vue <style scoped> blocks.
+  return String(css || '').replace(/\[data-v-([\da-f]+)\]/gi, (selector, rawHash) => (
+    GLOBAL_LEGACY_SCOPE_IDS.has(rawHash.toLowerCase()) ? '' : selector
+  ))
+}
+
 export function buildSmartHojCss(input, _hostname, pathname) {
   const config = normalizeSmartHojConfig(input)
   if (!config.enabled) return ''
@@ -307,9 +410,9 @@ export function buildSmartHojCss(input, _hostname, pathname) {
   const themeKey = `${config.builtinStyle.toLowerCase()}Light`
   const theme = SMART_HOJ_THEMES[themeKey] || SMART_HOJ_THEMES.defaultLight
   const currentPath = pathname || (typeof window !== 'undefined' ? window.location.pathname : '/')
-  const pageStyles = [theme.main]
-  if (currentPath === '/admin' || currentPath.indexOf('/admin/') === 0) pageStyles.push(theme.admin)
-  if (currentPath === '/new' || currentPath.indexOf('/new/') === 0) pageStyles.push(theme.new)
+  const pageStyles = [normalizeLegacyScopedSelectors(theme.main)]
+  if (currentPath === '/admin' || currentPath.indexOf('/admin/') === 0) pageStyles.push(normalizeLegacyScopedSelectors(theme.admin))
+  if (currentPath === '/new' || currentPath.indexOf('/new/') === 0) pageStyles.push(normalizeLegacyScopedSelectors(theme.new))
   // The translated Stylus helpers return CSS text, which is appended alongside the original compiled rules.
   const cardSelector = '.el-card,.glass-card,.el-tabs--border-card'
   const cardBackground = safeColor(config.colors.CardBackground) || '#FFFFFFB0'
@@ -326,24 +429,68 @@ export function buildSmartHojCss(input, _hostname, pathname) {
       ? setCornerCss(cardSelector, safeLength(config.colors.CardRadius) || '15px', true, false)
       : ''
   ].filter(Boolean).join('\n')
-  return pageStyles.concat([colorOverrides(config.colors), optionOverrides(config.options), backgroundOverride(config), customEffects]).filter(Boolean).join('\n')
+  const navigationHoverOverrides = [
+    '.hoj-navbar .el-menu-item:hover,.hoj-navbar .el-menu-item.is-active,.hoj-navbar .el-submenu__title:hover,.hoj-navbar .el-submenu.is-active>.el-submenu__title{background:transparent!important;background-image:none!important}',
+    '.hoj-navbar-dropdown .el-menu-item:hover,.hoj-navbar-dropdown .el-menu-item.is-active,.hoj-navbar-dropdown .el-dropdown-menu__item:hover{background:transparent!important;background-image:none!important}'
+  ].join('\n')
+  return pageStyles.concat([colorOverrides(config.colors), optionOverrides(config.options), backgroundOverride(config), customEffects, navigationHoverOverrides]).filter(Boolean).join('\n')
+}
+
+function setSmartHojScopeTheme(root, themeKey) {
+  if (!root || root.nodeType !== 1) return
+  if (root.matches('.smart-hoj-scoped')) root.setAttribute('data-smart-hoj-style', themeKey)
+  if (root.querySelectorAll) {
+    root.querySelectorAll('.smart-hoj-scoped').forEach((element) => {
+      element.setAttribute('data-smart-hoj-style', themeKey)
+    })
+  }
 }
 
 export function removeSmartHojStyles() {
   if (typeof document === 'undefined') return
   const existing = document.getElementById(SMART_HOJ_STYLE_ID)
   if (existing) existing.remove()
+  document.documentElement.removeAttribute('data-smart-hoj-style')
+  if (smartHojScopeObserver) {
+    smartHojScopeObserver.disconnect()
+    smartHojScopeObserver = null
+  }
+  document.querySelectorAll('.smart-hoj-scoped').forEach((element) => {
+    element.removeAttribute('data-smart-hoj-style')
+  })
 }
 
 export function refreshSmartHojStyles(origin) {
   if (typeof document === 'undefined') return
+  if (dynamicWallpaperTimer) {
+    clearTimeout(dynamicWallpaperTimer)
+    dynamicWallpaperTimer = null
+  }
   removeSmartHojStyles()
   const config = getSmartHojConfig(origin)
+  if (config.enabled) {
+    const themeKey = `${config.builtinStyle.toLowerCase()}Light`
+    document.documentElement.setAttribute('data-smart-hoj-style', themeKey)
+    setSmartHojScopeTheme(document.body, themeKey)
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      smartHojScopeObserver = new MutationObserver((records) => {
+        records.forEach((record) => {
+          record.addedNodes.forEach((node) => setSmartHojScopeTheme(node, themeKey))
+        })
+      })
+      smartHojScopeObserver.observe(document.body, { childList: true, subtree: true })
+    }
+  }
   const css = buildSmartHojCss(config)
-  if (!css) return
-  const style = document.createElement('style')
-  style.id = SMART_HOJ_STYLE_ID
-  style.type = 'text/css'
-  style.appendChild(document.createTextNode(css))
-  document.head.appendChild(style)
+  if (css) {
+    const style = document.createElement('style')
+    style.id = SMART_HOJ_STYLE_ID
+    style.type = 'text/css'
+    style.appendChild(document.createTextNode(css))
+    document.head.appendChild(style)
+  }
+  if (config.enabled && isDynamicWallpaper(config.builtinBackground)) {
+    const delay = getNextDynamicWallpaperDelay(config.builtinBackground)
+    if (delay > 0) dynamicWallpaperTimer = setTimeout(() => refreshSmartHojStyles(origin), delay)
+  }
 }

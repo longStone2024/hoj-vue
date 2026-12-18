@@ -2,7 +2,7 @@
   <section class="editor-settings">
     <div class="editor-intro">
       <div>
-        <h2>编辑器模块</h2>
+        <h2>编辑器</h2>
         <p>按 OJ 分别保存。切换代码编辑器后，新打开的编辑页面会使用所选模块。</p>
       </div>
       <el-tag size="mini" type="info" class="oj-tag">{{ ojOrigin || '尚未选择 OJ' }}</el-tag>

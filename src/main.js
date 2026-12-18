@@ -17,6 +17,7 @@ import 'xe-utils'
 import VXETable from 'vxe-table'
 import 'vxe-table/lib/style.css'
 import '@/assets/theme.css'
+import '@/assets/theme-dark-components.css'
 import { applyTheme } from '@/common/theme'
 
 import Katex from '@/common/katex'

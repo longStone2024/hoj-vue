@@ -1,5 +1,5 @@
 <template>
-  <el-card shadow>
+  <el-card shadow class="smart-hoj-scoped">
     <div slot="header">
       <span class="panel-title">{{ $t('m.Contest_Rank') }}（{{
           contest.oiRankScoreType == 'Recent'
@@ -698,4 +698,16 @@ a.emphasis:hover {
   padding-left: 5px !important;
   padding-right: 5px !important;
 }
+
+
+
+/* Smart HOJ component-owned rules; scoped automatically by Vue Loader. */
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] a.emphasis { color:#24292e !important; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] a.emphasis { color:#fff !important; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] a.emphasis { color:#24292e !important; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] a.emphasis { color:#fff !important; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] a.emphasis { color:#24292e !important; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] a.emphasis { color:#fff !important; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] a.emphasis { color:#24292e !important; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] a.emphasis { color:#fff !important; }
 </style>

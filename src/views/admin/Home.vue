@@ -1,5 +1,5 @@
 <template>
-  <div class="admin-container">
+  <div class="admin-container smart-hoj-scoped">
     <div v-if="!mobileNar">
       <el-menu
         class="vertical_menu"
@@ -756,4 +756,16 @@ img {
   vertical-align: middle;
   margin-right: 10px;
 }
+
+
+
+/* Smart HOJ component-owned rules; scoped automatically by Vue Loader. */
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .breadcrumb-container { background:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .breadcrumb-container { background:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .breadcrumb-container { background:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .breadcrumb-container { background:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .breadcrumb-container { background:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .breadcrumb-container { background:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .breadcrumb-container { background:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .breadcrumb-container { background:0 !important; }
 </style>

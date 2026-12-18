@@ -1,10 +1,6 @@
 <template>
   <div id="app">
-    <ConfigurationPanel
-      v-if="showOjSelector"
-      :previous-oj="previousOj"
-      @close="closeConfiguration"
-    />
+    <router-view v-if="!selectedOj && $route.name === 'Configuration'"></router-view>
     <div v-if="selectedOj">
     <el-backtop :right="10"></el-backtop>
     <div v-if="!isAdminView" class="full-height flex-column">
@@ -136,8 +132,7 @@
 
 <script>
 import NavBar from "@/components/oj/common/NavBar";
-import ConfigurationPanel from "@/components/oj/common/ConfigurationPanel";
-import { getSelectedOj, OJ_SELECTION_KEY } from '@/common/oj';
+import { getSelectedOj } from '@/common/oj';
 import { getDifficultyConfig } from '@/common/difficulty';
 import { refreshSmartHojStyles, removeSmartHojStyles } from '@/common/smartHoj';
 import { applyTheme } from '@/common/theme';
@@ -150,13 +145,10 @@ export default {
   name: "app-content",
   components: {
     NavBar,
-    ConfigurationPanel,
   },
   data() {
     return {
       selectedOj: getSelectedOj(),
-      previousOj: '',
-      showOjSelector: !getSelectedOj(),
       isAdminView: false,
       showFooter: true,
       languages:[],
@@ -164,30 +156,16 @@ export default {
   },
   methods: {
     ...mapActions(["changeDomTitle", "getWebsiteConfig"]),
-    openConfiguration() {
-      this.previousOj = this.selectedOj
-      localStorage.removeItem(OJ_SELECTION_KEY)
-      this.selectedOj = ''
-      this.showOjSelector = true
-      removeSmartHojStyles()
-    },
     syncSmartHojStyles() {
-      const activeOrigin = this.selectedOj || this.previousOj
+      const activeOrigin = this.selectedOj
       applyTheme(activeOrigin || undefined)
-      if (this.showOjSelector) removeSmartHojStyles()
-      else refreshSmartHojStyles(this.selectedOj)
+      if (activeOrigin) refreshSmartHojStyles(activeOrigin)
+      else removeSmartHojStyles()
     },
     onThemePreferenceChange(event) {
       if (event.key === 'hoj:theme-preference') {
-        applyTheme(this.selectedOj || this.previousOj || undefined)
+        applyTheme(this.selectedOj || undefined)
       }
-    },
-    closeConfiguration() {
-      if (!this.previousOj) return
-      localStorage.setItem(OJ_SELECTION_KEY, this.previousOj)
-      this.selectedOj = this.previousOj
-      this.previousOj = ''
-      this.showOjSelector = false
     },
     goRoute(path) {
       this.$router.push({
@@ -270,11 +248,12 @@ export default {
   watch: {
     $route(newVal, oldVal) {
       this.changeDomTitle();
-      if (newVal !== oldVal && newVal.path.split("/")[1] == "admin") {
+      if (newVal.path.split("/")[1] == "admin") {
         this.isAdminView = true;
       } else {
         this.isAdminView = false;
       }
+      this.$nextTick(() => this.syncSmartHojStyles())
       if(newVal.name == 'ProblemDetails' || utils.isFocusModePage(newVal.name)){
         this.showFooter = false;
       }else{
@@ -285,12 +264,6 @@ export default {
       this.changeDomTitle();
     },
     selectedOj() {
-      this.$nextTick(() => this.syncSmartHojStyles());
-    },
-    previousOj() {
-      this.$nextTick(() => this.syncSmartHojStyles());
-    },
-    showOjSelector() {
       this.$nextTick(() => this.syncSmartHojStyles());
     },
   },
@@ -311,7 +284,7 @@ export default {
       this.isAdminView = true;
     }
 
-    window.addEventListener('open-configuration', this.openConfiguration)
+    if (!this.selectedOj && this.$route.name !== 'Configuration') this.$router.replace('/configuration')
     window.addEventListener('storage', this.onThemePreferenceChange)
     if (this.selectedOj && this.isAuthenticated) {
       this.$store.dispatch("refreshUserAuthInfo");
@@ -332,7 +305,6 @@ export default {
     }
   },
   beforeDestroy() {
-    window.removeEventListener('open-configuration', this.openConfiguration)
     window.removeEventListener('storage', this.onThemePreferenceChange)
   },
 };

@@ -2,7 +2,7 @@
   <el-row
     type="flex"
     justify="space-around"
-  >
+   class="smart-hoj-scoped">
     <el-col
       :span="24"
       id="status"
@@ -633,4 +633,64 @@ export default {
 .subtask-title.active .text-color-purple.active {
   color: #676fc1 !important;
 }
+
+
+
+/* Smart HOJ component-owned rules; scoped automatically by Vue Loader. */
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .vxe-table { border:none !important; background:rgba(255,255,255,0.69); backdrop-filter:blur(20px) !important; border-radius:15px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .vxe-table { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .vxe-table::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .el-alert { border-radius:15px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .el-alert::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .vxe-table.border--default.show--head.t--animat.t--stripe { padding:0 !important; border:0; border-radius:15px; border-radius:15px !important; margin-top:13px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .vxe-table.border--default.show--head.t--animat.t--stripe::before { corner-shape:unset; border-radius:15px; border-radius:15px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .vxe-table { border:none !important; background:rgba(55,55,63,0.69); backdrop-filter:blur(20px) !important; border-radius:15px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .vxe-table { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .vxe-table::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .el-alert { border-radius:15px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .el-alert::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .vxe-table.border--default.show--head.t--animat.t--stripe { padding:0 !important; border:0; border-radius:15px; border-radius:15px !important; margin-top:13px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .vxe-table.border--default.show--head.t--animat.t--stripe::before { corner-shape:unset; border-radius:15px; border-radius:15px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .vxe-table { border:none !important; background:rgba(255,255,255,0.753); backdrop-filter:blur(20px) !important; border-radius:10px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .vxe-table { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .vxe-table::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .el-alert { border-radius:10px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .el-alert::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .vxe-table.border--default.show--head.t--animat.t--stripe { padding:0 !important; border:0; border-radius:10px; border-radius:10px !important; margin-top:13px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .vxe-table.border--default.show--head.t--animat.t--stripe::before { corner-shape:unset; border-radius:10px; border-radius:10px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .vxe-table { border:none !important; background:rgba(55,55,63,0.753); backdrop-filter:blur(20px) !important; border-radius:10px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .vxe-table { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .vxe-table::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .el-alert { border-radius:10px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .el-alert::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .vxe-table.border--default.show--head.t--animat.t--stripe { padding:0 !important; border:0; border-radius:10px; border-radius:10px !important; margin-top:13px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .vxe-table.border--default.show--head.t--animat.t--stripe::before { corner-shape:unset; border-radius:10px; border-radius:10px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .vxe-table { border:none !important; background:#fff; backdrop-filter:blur(0) !important; border-radius:6px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .vxe-table { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .vxe-table::before { corner-shape:unset; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .el-alert { border-radius:6px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .el-alert::before { corner-shape:unset; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .vxe-table.border--default.show--head.t--animat.t--stripe { padding:0 !important; border:0; border-radius:6px; border-radius:6px !important; margin-top:13px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .vxe-table.border--default.show--head.t--animat.t--stripe::before { corner-shape:unset; border-radius:6px; border-radius:6px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .vxe-table { border:none !important; background:#37373f; backdrop-filter:blur(0) !important; border-radius:6px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .vxe-table { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .vxe-table::before { corner-shape:unset; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .el-alert { border-radius:6px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .el-alert::before { corner-shape:unset; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .vxe-table.border--default.show--head.t--animat.t--stripe { padding:0 !important; border:0; border-radius:6px; border-radius:6px !important; margin-top:13px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .vxe-table.border--default.show--head.t--animat.t--stripe::before { corner-shape:unset; border-radius:6px; border-radius:6px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .vxe-table { border:none !important; background:linear-gradient(180deg,#f7f7f7,#ddd); backdrop-filter:blur(0) !important; border-radius:15px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .vxe-table { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .vxe-table::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .el-alert { border-radius:15px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .el-alert::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .vxe-table.border--default.show--head.t--animat.t--stripe { padding:0 !important; border:0; border-radius:15px; border-radius:15px !important; margin-top:13px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .vxe-table.border--default.show--head.t--animat.t--stripe::before { corner-shape:unset; border-radius:15px; border-radius:15px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .vxe-table { border:none !important; background:linear-gradient(180deg,#333340,#17172f); backdrop-filter:blur(0) !important; border-radius:15px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .vxe-table { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .vxe-table::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .el-alert { border-radius:15px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .el-alert::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .vxe-table.border--default.show--head.t--animat.t--stripe { padding:0 !important; border:0; border-radius:15px; border-radius:15px !important; margin-top:13px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .vxe-table.border--default.show--head.t--animat.t--stripe::before { corner-shape:unset; border-radius:15px; border-radius:15px !important; }
 </style>

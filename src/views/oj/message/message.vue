@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="smart-hoj-scoped">
     <el-alert
       type="success"
       :closable="false"
@@ -55,6 +55,12 @@
           <router-view v-if="route_name === 'LikeMsg'"></router-view>
         </transition>
       </el-tab-pane>
+      <el-tab-pane v-if="mentionFeatureEnabled" name="MentionMsg">
+        <span slot="label">@我的</span>
+        <transition name="fadeInUp" mode="out-in">
+          <router-view v-if="route_name === 'MentionMsg'"></router-view>
+        </transition>
+      </el-tab-pane>
       <el-tab-pane name="SysMsg">
         <span slot="label">
           <span>{{ $t('m.SysMsg') }}</span>
@@ -84,6 +90,8 @@
 <script>
 import { mapGetters } from 'vuex';
 import MsgSvg from '@/components/oj/msg/msgSvg';
+import { getSelectedOj } from '@/common/oj';
+import { isOjSpecialFeatureEnabled, OJ_SPECIAL_FEATURES_SETTINGS_EVENT } from '@/common/ojSpecialFeatures';
 export default {
   components: {
     MsgSvg,
@@ -91,7 +99,11 @@ export default {
   data() {
     return {
       route_name: 'DiscussMsg',
+      mentionFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'mentionMe'),
     };
+  },
+  created() {
+    window.addEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshMentionFeatureFlag);
   },
   mounted() {
     this.route_name = this.$route.name;
@@ -100,7 +112,13 @@ export default {
     }
     this.$router.push({ name: this.route_name });
   },
+  beforeDestroy() {
+    window.removeEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshMentionFeatureFlag);
+  },
   methods: {
+    refreshMentionFeatureFlag() {
+      this.mentionFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'mentionMe');
+    },
     handleRouter(tab) {
       let name = tab.name;
       if (name !== this.$route.name) {
@@ -144,4 +162,24 @@ export default {
     padding-left: 0px !important;
   }
 }
+
+
+
+/* Smart HOJ component-owned rules; scoped automatically by Vue Loader. */
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .msg-title { border-radius:15px; margin-bottom:10px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .msg-title::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .msg-title { border-radius:15px; margin-bottom:10px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .msg-title::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .msg-title { border-radius:10px; margin-bottom:10px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .msg-title::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .msg-title { border-radius:10px; margin-bottom:10px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .msg-title::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .msg-title { border-radius:6px; margin-bottom:10px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .msg-title::before { corner-shape:unset; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .msg-title { border-radius:6px; margin-bottom:10px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .msg-title::before { corner-shape:unset; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .msg-title { border-radius:15px; margin-bottom:10px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .msg-title::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .msg-title { border-radius:15px; margin-bottom:10px; box-shadow:0 2px 12px 0 rgba(0,0,0,0.1); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .msg-title::before { corner-shape:unset; border-radius:15px; }
 </style>

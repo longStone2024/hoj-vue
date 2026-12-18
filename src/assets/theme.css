@@ -10,6 +10,7 @@
   --hoj-border: #dcdfe6;
   --hoj-input-bg: #ffffff;
   --hoj-code-bg: #f8f8f9;
+  --hoj-accent: #409eff;
   --hoj-shadow: 0 2px 12px rgba(0, 0, 0, .12);
 }
 
@@ -25,6 +26,7 @@
   --hoj-border: #3b4350;
   --hoj-input-bg: #1d222b;
   --hoj-code-bg: #1b2028;
+  --hoj-accent: #75baff;
   --hoj-shadow: 0 2px 14px rgba(0, 0, 0, .3);
 }
 
@@ -32,6 +34,10 @@
 :root[data-theme='dark'] #app {
   background-color: var(--hoj-page-bg) !important;
   color: var(--hoj-text) !important;
+}
+
+:root[data-theme='dark'] #app *:not(pre, pre *, code, code *, textarea, i, .katex, .katex *, [class*=' el-icon-'], [class^='el-icon-'], [class^='example-'] pre, .tex-formula, .tex-span, a, .el-tag, .el-button, .el-link, .rank-tag, [class*='status-'], .title, .panel-title, .hljs, .hljs *) {
+  color: var(--hoj-text-secondary);
 }
 
 :root[data-theme='dark'] #admin-content {
@@ -48,14 +54,37 @@
   color: #a4d2ff !important;
 }
 
-:root[data-theme='dark'] footer,
-:root[data-theme='dark'] footer h1,
-:root[data-theme='dark'] footer a {
+:root[data-theme='dark'] footer {
   color: var(--hoj-text-secondary) !important;
+  background-color: var(--hoj-surface) !important;
+}
+
+:root[data-theme='dark'] footer h1,
+:root[data-theme='dark'] footer a,
+:root[data-theme='dark'] footer p,
+:root[data-theme='dark'] footer span {
+  color: var(--hoj-text-secondary) !important;
+}
+
+:root[data-theme='dark'] .mundb-footer {
+  color: var(--hoj-text-secondary) !important;
+  background-color: var(--hoj-surface) !important;
 }
 
 :root[data-theme='dark'] .el-card,
 :root[data-theme='dark'] .el-dialog,
+:root[data-theme='dark'] .el-upload-dragger,
+:root[data-theme='dark'] .discussion-header,
+:root[data-theme='dark'] .category-body,
+:root[data-theme='dark'] .container,
+:root[data-theme='dark'] .card,
+:root[data-theme='dark'] .problem-resize,
+:root[data-theme='dark'] .btn-prev,
+:root[data-theme='dark'] .btn-next,
+:root[data-theme='dark'] .el-message,
+:root[data-theme='dark'] .el-notification,
+:root[data-theme='dark'] .m-message,
+:root[data-theme='dark'] .vue-tooltip-theme.tooltip .tooltip-inner,
 :root[data-theme='dark'] .el-message-box,
 :root[data-theme='dark'] .el-popover,
 :root[data-theme='dark'] .el-dropdown-menu,
@@ -68,6 +97,10 @@
   background-color: var(--hoj-surface) !important;
   border-color: var(--hoj-border) !important;
   box-shadow: var(--hoj-shadow);
+}
+
+:root[data-theme='dark'] .el-dialog {
+  border-radius: 10px !important;
 }
 
 :root[data-theme='dark'] .el-card__header,
@@ -171,6 +204,37 @@
   color: var(--hoj-text) !important;
   background-color: var(--hoj-surface-hover) !important;
 }
+:root[data-theme='dark'] .hoj-navbar .el-menu-item,
+:root[data-theme='dark'] .hoj-navbar .el-submenu__title,
+:root[data-theme='dark'] .hoj-navbar .el-menu-item:hover,
+:root[data-theme='dark'] .hoj-navbar .el-menu-item.is-active,
+:root[data-theme='dark'] .hoj-navbar .el-submenu__title:hover,
+:root[data-theme='dark'] .hoj-navbar .el-submenu.is-active > .el-submenu__title,
+:root[data-theme='dark'] .hoj-navbar-dropdown .el-menu-item:hover,
+:root[data-theme='dark'] .hoj-navbar-dropdown .el-menu-item.is-active,
+:root[data-theme='dark'] .hoj-navbar-dropdown .el-dropdown-menu__item:hover {
+  background: transparent !important;
+  background-image: none !important;
+}
+:root[data-theme='dark'] .hoj-navbar .el-menu-item:not(.is-active),
+:root[data-theme='dark'] .hoj-navbar .el-submenu:not(.is-active) > .el-submenu__title {
+  color: var(--hoj-text-secondary) !important;
+}
+:root[data-theme='dark'] .hoj-navbar .el-menu-item.is-active,
+:root[data-theme='dark'] .hoj-navbar .el-submenu.is-active > .el-submenu__title {
+  color: var(--hoj-accent) !important;
+}
+
+.hoj-navbar .el-menu-item:hover,
+.hoj-navbar .el-menu-item.is-active,
+.hoj-navbar .el-submenu__title:hover,
+.hoj-navbar .el-submenu.is-active > .el-submenu__title,
+.hoj-navbar-dropdown .el-menu-item:hover,
+.hoj-navbar-dropdown .el-menu-item.is-active,
+.hoj-navbar-dropdown .el-dropdown-menu__item:hover {
+  background: transparent !important;
+  background-image: none !important;
+}
 
 :root[data-theme='dark'] .el-tabs__header,
 :root[data-theme='dark'] .el-tabs__nav,
@@ -241,7 +305,51 @@
   color: var(--hoj-text-secondary) !important;
 }
 
-:root[data-theme='dark'] .configuration-page {
+:root[data-theme='dark'] .question-intr {
+  color: var(--hoj-text-secondary) !important;
+  background-color: var(--hoj-surface-soft) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] #problem-content .title {
+  color: #75baff !important;
+}
+
+:root[data-theme='dark'] .el-tag--plain:not(.el-tag--dark):not(.judge-status-tag):not(.category-item):not(.filter-item):not([style*="background-color"]),
+:root[data-theme='dark'] .el-tag[style*="background-color: rgb(255"][style$="255);"]:not(.judge-status-tag):not(.category-item):not(.filter-item) {
+  background-color: var(--hoj-surface-soft) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .el-tag:not(.el-tag--dark):not(.el-tag--plain):not(.el-tag--primary):not(.el-tag--success):not(.el-tag--warning):not(.el-tag--danger):not(.el-tag--info):not(.judge-status-tag):not([class*="status-"]):not(.category-item):not(.filter-item):not([style*="background-color"]) {
+  color: var(--hoj-text-secondary) !important;
+  background-color: var(--hoj-surface-soft) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .problem-level-filter-tag:not(.is-selected):not(.el-tag--dark) {
+  color: #409eff !important;
+  background-color: #171a21 !important;
+  border-color: var(--hoj-border) !important;
+}
+
+/* Filter chips are excluded above to preserve their existing text/background colors. */
+:root[data-theme='dark'] .filter-item.el-tag--plain:not(.el-tag--dark) {
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .training-auth-filter-tag.el-tag--plain,
+:root[data-theme='dark'] .training-category-filter-tag:not(.is-selected),
+:root[data-theme='dark'] .training-category-row-tag {
+  background-color: #171a21 !important;
+}
+
+:root[data-theme='dark'] .el-tag--plain:not(.el-tag--dark) .el-icon,
+:root[data-theme='dark'] .el-tag:not(.el-tag--dark):not(.el-tag--primary):not(.el-tag--success):not(.el-tag--warning):not(.el-tag--danger):not(.el-tag--info) .el-icon {
+  color: inherit !important;
+}
+
+:root[data-theme='dark'] .configuration-page:not(.initial-setup-page) {
   color: var(--hoj-text) !important;
   background-color: var(--hoj-page-bg) !important;
 }
@@ -280,8 +388,49 @@
 :root[data-theme='dark'] .configuration-page .master-row p,
 :root[data-theme='dark'] .configuration-page .host-note,
 :root[data-theme='dark'] .configuration-page .field-label,
-:root[data-theme='dark'] .configuration-page .form-field > span {
+:root[data-theme='dark'] .configuration-page .form-field > span,
+:root[data-theme='dark'] .configuration-page .oj-special-feature-settings .settings-note,
+:root[data-theme='dark'] .configuration-page .oj-special-feature-settings .family-heading span {
   color: var(--hoj-text-muted) !important;
+}
+
+:root[data-theme='dark'] .configuration-page .oj-special-feature-settings,
+:root[data-theme='dark'] .configuration-page .oj-special-feature-settings .feature-row,
+:root[data-theme='dark'] .configuration-page .oj-special-feature-settings .family-heading {
+  color: var(--hoj-text) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .configuration-page .oj-special-feature-settings .feature-family {
+  background: var(--hoj-surface) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .configuration-page .oj-special-feature-settings .family-heading {
+  background: var(--hoj-surface-soft) !important;
+}
+
+:root[data-theme='dark'] .configuration-page .oj-special-feature-settings .family-heading strong {
+  color: var(--hoj-text) !important;
+}
+
+:root[data-theme='dark'] .configuration-page .problem-tools-settings,
+:root[data-theme='dark'] .configuration-page .problem-tools-settings .tool-card {
+  color: var(--hoj-text) !important;
+  background: var(--hoj-surface) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .configuration-page .problem-tools-settings .settings-intro p,
+:root[data-theme='dark'] .configuration-page .problem-tools-settings .tool-card-heading span,
+:root[data-theme='dark'] .configuration-page .problem-tools-settings .option-row p,
+:root[data-theme='dark'] .configuration-page .problem-tools-settings .connection-note {
+  color: var(--hoj-text-muted) !important;
+}
+
+:root[data-theme='dark'] .configuration-page .problem-tools-settings .tool-card-heading strong,
+:root[data-theme='dark'] .configuration-page .problem-tools-settings .option-row strong {
+  color: var(--hoj-text) !important;
 }
 
 :root[data-theme='dark'] .configuration-page .smart-hoj-settings,

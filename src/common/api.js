@@ -1296,6 +1296,10 @@ const ojApi = {
         return ajax("/api/msg/like", 'get', {
           params
         });
+      case "MentionMsg":
+        return ajax("/api/msg/mention", 'get', {
+          params
+        });
       case "SysMsg":
         return ajax("/api/msg/sys", 'get', {
           params
@@ -1321,6 +1325,9 @@ const ojApi = {
         break;
       case "LikeMsg":
         params.type = 'Like';
+        break;
+      case "MentionMsg":
+        params.type = 'Mention';
         break;
       case "SysMsg":
         params.type = 'Sys';

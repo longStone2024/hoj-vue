@@ -1,85 +1,137 @@
 <template>
-  <main class="configuration-page" aria-labelledby="configuration-title">
-    <section class="configuration-panel">
-      <header class="configuration-header">
+  <main :class="['configuration-page', { 'initial-setup-page': initialSetup }]" aria-labelledby="configuration-title">
+    <el-card shadow="never" class="configuration-card">
+      <div slot="header" class="configuration-card-header">
         <div>
-          <p class="eyebrow">HOJ · CONTROL CENTER</p>
-          <h1 id="configuration-title">{{ view === 'oj-switch' ? '切换 OJ' : '配置中心' }}</h1>
-          <p class="header-description">{{ view === 'oj-switch' ? '选择或添加要使用的 OJ 实例' : '设置按 OJ 实例分别保存' }}</p>
+          <h1 id="configuration-title">{{ initialSetup ? '连接 OJ' : '配置' }}</h1>
+          <p>{{ initialSetup ? '完成以下几步，即可进入你要使用的 OJ 站点' : '配置按 OJ 实例分别保存' }}</p>
         </div>
-        <button
-          v-if="previousOj"
-          type="button"
-          class="close-button"
-          aria-label="返回当前 OJ"
-          title="返回当前 OJ"
-          @click="$emit('close')"
-        >
-          <i class="el-icon-close"></i>
-        </button>
-      </header>
-
-      <div class="configuration-navigation">
-        <button v-if="view === 'oj-switch' && previousOj" type="button" class="back-to-settings" @click="view = 'settings'">
-          <i class="el-icon-arrow-left"></i> 返回配置
-        </button>
-        <span v-else class="navigation-note"><i class="el-icon-connection"></i> 当前 OJ：{{ previousOj || '尚未选择' }}</span>
       </div>
 
-      <div v-if="view === 'settings'" class="configuration-content configuration-home">
-        <ThemeSettings :oj-origin="previousOj" />
-        <el-card shadow="never" class="oj-switch-card">
-          <div class="oj-switch-copy">
-            <div class="oj-switch-icon"><i class="el-icon-connection"></i></div>
-            <div>
-              <strong>OJ 实例</strong>
-              <p>{{ previousOj || '选择一个 OJ 实例以开始使用站点设置' }}</p>
-            </div>
+      <section v-if="initialSetup" class="connection-guide" aria-label="首次连接指引">
+        <el-steps :active="setupStep - 1" finish-status="success" align-center class="setup-steps">
+          <el-step title="输入 OJ 地址"></el-step>
+          <el-step title="题目难度"></el-step>
+          <el-step title="OJ特殊功能"></el-step>
+        </el-steps>
+
+        <div v-show="setupStep === 1" class="setup-step-content">
+          <div class="step-intro">
+            <h2>第一步：输入 OJ 地址</h2>
+            <p>输入 OJ 的域名或完整网址，我们会先验证站点连接。</p>
           </div>
-          <el-button type="primary" icon="el-icon-right" @click="view = 'oj-switch'">{{ previousOj ? '切换 OJ' : '选择 OJ' }}</el-button>
-        </el-card>
+          <OJSelector
+            ref="ojSelector"
+            :previous-oj="previousOj"
+            :initial-setup="true"
+            @preview="setSetupOj"
+          />
+          <div class="step-actions step-actions-right">
+            <el-button type="primary" :disabled="!setupOjOrigin" @click="setupStep = 2">下一步：配置题目难度<i class="el-icon-arrow-right el-icon--right"></i></el-button>
+          </div>
+        </div>
 
-        <template v-if="previousOj">
-          <el-card shadow="never" class="settings-section-card">
-            <div slot="header" class="section-heading"><i class="el-icon-s-data"></i><strong>题目难度</strong><span>预设与自定义等级</span></div>
-            <DifficultySettings :oj-origin="previousOj" />
+        <div v-if="setupStep === 2" class="setup-step-content">
+          <div class="step-intro">
+            <h2>第二步：配置题目难度</h2>
+            <p>设置此 OJ 的题目难度显示方式；之后也可以随时修改。</p>
+            <el-tag size="mini" type="info">{{ setupOjOrigin }}</el-tag>
+          </div>
+          <DifficultySettings :oj-origin="setupOjOrigin" />
+          <div class="step-actions">
+            <el-button @click="setupStep = 1"><i class="el-icon-arrow-left el-icon--left"></i>上一步</el-button>
+            <el-button type="primary" @click="setupStep = 3">下一步：配置 OJ 特殊功能<i class="el-icon-arrow-right el-icon--right"></i></el-button>
+          </div>
+        </div>
+
+        <div v-if="setupStep === 3" class="setup-step-content">
+          <div class="step-intro">
+            <h2>第三步：配置 OJ 特殊功能</h2>
+            <p>按需启用与此 OJ 兼容的特殊功能；不确定时可以保持默认。</p>
+            <el-tag size="mini" type="info">{{ setupOjOrigin }}</el-tag>
+          </div>
+          <OjSpecialFeatureSettings :oj-origin="setupOjOrigin" />
+          <el-alert
+            class="reconfigure-alert"
+            type="info"
+            :closable="false"
+            show-icon
+            title="完成后进入 OJ。之后如需再次配置，可在 OJ 页面导航栏中打开「配置」，随时调整题目难度、OJ 特殊功能及其他选项。"
+          ></el-alert>
+          <div class="step-actions">
+            <el-button @click="setupStep = 2"><i class="el-icon-arrow-left el-icon--left"></i>上一步</el-button>
+            <el-button type="primary" icon="el-icon-right" :disabled="!setupOjOrigin" @click="enterSetupOj">进入 OJ</el-button>
+          </div>
+        </div>
+      </section>
+
+      <el-tabs v-else v-model="activeTab" type="card" class="configuration-tabs">
+        <el-tab-pane label="OJ 实例" name="oj">
+          <el-card shadow="never" class="tab-card">
+            <div slot="header" class="section-heading"><i class="el-icon-connection"></i><strong>切换或管理 OJ</strong></div>
+            <OJSelector :previous-oj="previousOj" @preview="setDifficultyOj" />
+            <el-divider v-if="difficultyOjOrigin"></el-divider>
+            <section v-if="difficultyOjOrigin" class="oj-difficulty-section">
+              <div class="section-heading difficulty-heading"><i class="el-icon-s-data"></i><strong>题目难度</strong><el-tag size="mini" type="info">{{ difficultyOjOrigin }}</el-tag></div>
+              <DifficultySettings :oj-origin="difficultyOjOrigin" />
+            </section>
+            <el-divider v-if="difficultyOjOrigin"></el-divider>
+            <section v-if="difficultyOjOrigin" class="oj-special-features-section">
+              <div class="section-heading difficulty-heading"><i class="el-icon-set-up"></i><strong>OJ特殊功能</strong><el-tag size="mini" type="info">{{ difficultyOjOrigin }}</el-tag></div>
+              <OjSpecialFeatureSettings :oj-origin="difficultyOjOrigin" />
+            </section>
           </el-card>
-          <SmartHojSettings :oj-origin="previousOj" />
+        </el-tab-pane>
+        <el-tab-pane label="外观主题" name="theme">
+          <ThemeSettings :oj-origin="previousOj" />
+        </el-tab-pane>
+        <el-tab-pane label="题目工具" name="problem-tools" :disabled="!previousOj">
+          <ProblemToolsSettings :oj-origin="previousOj" />
+        </el-tab-pane>
+        <el-tab-pane label="编辑器" name="editors" :disabled="!previousOj">
           <EditorSettings :oj-origin="previousOj" />
-        </template>
-        <el-card v-else shadow="never" class="empty-settings-card">
-          <i class="el-icon-info"></i>
-          <span>添加或选择一个 OJ 后，可在此管理题目难度、美化主题和编辑器模块。</span>
-        </el-card>
-      </div>
-
-      <div v-else class="configuration-content oj-switch-page">
-        <ThemeSettings :oj-origin="previousOj" />
-        <OJSelector :previous-oj="previousOj" />
-      </div>
-    </section>
+        </el-tab-pane>
+        <el-tab-pane label="页面修复" name="page-repair" :disabled="!previousOj">
+          <PageRepairSettings :oj-origin="previousOj" />
+        </el-tab-pane>
+      </el-tabs>
+    </el-card>
   </main>
 </template>
 
 <script>
 import OJSelector from '@/components/oj/common/OJSelector'
 import DifficultySettings from '@/components/oj/common/DifficultySettings'
-import SmartHojSettings from '@/components/oj/common/SmartHojSettings'
 import EditorSettings from '@/components/oj/common/EditorSettings'
 import ThemeSettings from '@/components/oj/common/ThemeSettings'
+import OjSpecialFeatureSettings from '@/components/oj/common/OjSpecialFeatureSettings'
+import ProblemToolsSettings from '@/components/oj/common/ProblemToolsSettings'
+import PageRepairSettings from '@/components/oj/common/PageRepairSettings'
 
 export default {
   name: 'ConfigurationPanel',
-  components: { OJSelector, DifficultySettings, SmartHojSettings, EditorSettings, ThemeSettings },
+  components: { OJSelector, DifficultySettings, OjSpecialFeatureSettings, ProblemToolsSettings, PageRepairSettings, EditorSettings, ThemeSettings },
   props: {
-    previousOj: {
-      type: String,
-      default: ''
-    }
+    previousOj: { type: String, default: '' },
+    initialSetup: { type: Boolean, default: false }
   },
   data() {
     return {
-      view: this.previousOj ? 'settings' : 'oj-switch'
+      activeTab: 'theme',
+      difficultyOjOrigin: this.previousOj,
+      setupOjOrigin: '',
+      setupStep: 1
+    }
+  },
+  methods: {
+    setDifficultyOj(origin) {
+      this.difficultyOjOrigin = origin
+    },
+    setSetupOj(origin) {
+      this.setupOjOrigin = origin
+    },
+    enterSetupOj() {
+      if (this.setupOjOrigin && this.$refs.ojSelector) this.$refs.ojSelector.enterOj()
     }
   }
 }
@@ -87,112 +139,58 @@ export default {
 
 <style scoped>
 .configuration-page {
-  position: relative;
-  min-height: 100vh;
-  overflow: visible;
-  padding: 28px 24px 48px;
-  background: #f4f6f8;
+  min-height: calc(100vh - 130px);
+  padding: 16px 0 32px;
   color: #26364a;
 }
-.configuration-panel {
-  width: min(1120px, 100%);
-  min-height: 100%;
-  margin: 0 auto;
-  overflow: visible;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  color: #26364a;
-}
-.configuration-header {
+.initial-setup-page {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 22px 0 20px;
-  border-bottom: 1px solid #e2e7ed;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
 }
-.eyebrow {
-  margin: 0 0 7px;
-  color: #4b91d7;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .14em;
-}
-h1 { margin: 0 0 6px; font-size: 23px; font-weight: 700; }
-.header-description { margin: 0; color: #7c8998; font-size: 13px; }
-.close-button {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
-  place-items: center;
-  border: 1px solid #e8edf3;
+.initial-setup-page .configuration-card { max-width: 980px; }
+.configuration-card {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  border-color: #e7edf4;
   border-radius: 10px;
-  background: #fff;
-  color: #718096;
-  cursor: pointer;
-  font-size: 16px;
 }
-.close-button:hover { background: #f3f7fb; color: #2e79bd; }
-.configuration-navigation {
+.configuration-card-header {
   display: flex;
   align-items: center;
-  gap: 13px;
-  margin: 0 -2px 21px;
-  border-bottom: 1px solid #e9eef4;
+  justify-content: space-between;
+  gap: 18px;
 }
-.configuration-tab {
-  position: relative;
-  padding: 11px 13px 13px;
-  border: 0;
-  background: transparent;
-  color: #78879a;
-  cursor: pointer;
-  font: inherit;
-  font-size: 14px;
-}
-.configuration-tab.active { color: #287dc1; font-weight: 650; }
-.configuration-tab:disabled { color: #b8c0ca; cursor: not-allowed; }
-.configuration-tab.active::after {
-  position: absolute;
-  right: 12px;
-  bottom: -1px;
-  left: 12px;
-  height: 2px;
-  background: #348fda;
-  content: '';
-}
-.navigation-note { color: #8291a3; font-size: 12px; }
-.back-to-settings { padding: 0; border: 0; background: transparent; color: #3986c3; cursor: pointer; font: inherit; font-size: 12px; }
-.configuration-content { min-height: 340px; }
-.configuration-home { display: flex; flex-direction: column; gap: 14px; }
-.oj-switch-card { border-color: #e7edf4; border-radius: 14px; background: linear-gradient(110deg, #f7fbff, #fff); }
-.oj-switch-card ::v-deep .el-card__body { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.oj-switch-copy { display: flex; min-width: 0; align-items: center; gap: 13px; }
-.oj-switch-icon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 12px; background: #e8f3ff; color: #4389c7; font-size: 20px; }
-.oj-switch-copy strong { color: #344256; font-size: 14px; }
-.oj-switch-copy p { max-width: 520px; overflow: hidden; margin: 5px 0 0; color: #7c8998; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.settings-section-card { border-color: #e7edf4; border-radius: 14px; }
-.settings-section-card ::v-deep .el-card__header { padding: 14px 18px; }
+.configuration-card-header h1 { margin: 0; font-size: 18px; font-weight: 600; }
+.configuration-card-header p { margin: 5px 0 0; color: #7c8998; font-size: 12px; }
+.configuration-tabs { min-height: 400px; }
+.configuration-tabs ::v-deep .el-tabs__content { padding: 14px 2px 2px; }
+.connection-guide { padding: 10px 8px 4px; }
+.setup-steps { max-width: 760px; margin: 0 auto 28px; }
+.setup-step-content { max-width: 900px; margin: 0 auto; }
+.step-intro { margin-bottom: 18px; }
+.step-intro h2 { margin: 0 0 7px; color: #344256; font-size: 17px; }
+.step-intro p { margin: 0 0 9px; color: #7c8998; font-size: 12px; line-height: 1.6; }
+.step-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; padding-top: 16px; border-top: 1px solid #edf1f5; }
+.step-actions-right { justify-content: flex-end; }
+.reconfigure-alert { margin-top: 20px; }
+.reconfigure-alert ::v-deep .el-alert__title { font-size: 12px; line-height: 1.65; }
+.tab-card { margin-bottom: 14px; border-color: #e7edf4; border-radius: 10px; }
+.oj-difficulty-section { padding: 0 2px 4px; }
+.difficulty-heading { margin-bottom: 12px; }
 .section-heading { display: flex; align-items: center; gap: 9px; color: #344256; }
 .section-heading i { color: #4389c7; font-size: 16px; }
-.section-heading strong { font-size: 13px; }
-.section-heading span { margin-left: auto; color: #9aa4b1; font-size: 11px; }
-.empty-settings-card { border-color: #e7edf4; border-radius: 14px; color: #8291a3; font-size: 12px; }
-.empty-settings-card i { margin-right: 8px; color: #4389c7; }
-.oj-switch-page { min-height: 340px; }
+.section-heading strong { font-size: 14px; }
+.section-heading .el-tag { margin-left: auto; max-width: 45%; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 680px) {
-  .configuration-page { padding: 12px 14px 32px; }
-  .configuration-panel { padding: 0; }
-  .configuration-header { padding-bottom: 17px; }
-  h1 { font-size: 20px; }
-  .header-description { max-width: 255px; font-size: 12px; line-height: 1.5; }
-  .configuration-navigation { flex-wrap: wrap; gap: 0; margin-bottom: 16px; }
-  .configuration-tab { padding-right: 8px; padding-left: 8px; font-size: 12px; }
-  .navigation-note { display: none; }
-  .configuration-content { min-height: 0; }
+  .configuration-page { padding: 10px 0 24px; }
+  .configuration-tabs ::v-deep .el-tabs__content { padding: 12px 0; }
+  .initial-setup-page { padding: 10px; }
+  .connection-guide { padding: 4px 0; }
+  .setup-steps { margin-bottom: 22px; }
+  .step-actions { flex-wrap: wrap; }
 }
 </style>

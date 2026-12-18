@@ -179,7 +179,7 @@
           :name="groupID?'GroupTrainingRank':'TrainingRank'"
           lazy
           :disabled="trainingMenuDisabled"
-          v-if="isPrivateTraining"
+          v-if="isPrivateTraining || showPublicTrainingLeaderboard"
         >
           <span slot="label"
             ><i class="fa fa-bar-chart" aria-hidden="true"></i>&nbsp;{{
@@ -201,6 +201,8 @@ import { mapState, mapGetters, mapActions } from 'vuex';
 import myMessage from '@/common/message';
 import api from '@/common/api';
 import Markdown from '@/components/oj/common/Markdown';
+import { getSelectedOj } from '@/common/oj';
+import { isOjSpecialFeatureEnabled } from '@/common/ojSpecialFeatures';
 export default {
   components: { 
     Markdown
@@ -293,6 +295,12 @@ export default {
       'isPrivateTraining',
       'isAuthenticated',
     ]),
+    showPublicTrainingLeaderboard() {
+      return !this.groupID &&
+        this.training &&
+        this.training.auth === TRAINING_TYPE.Public.name &&
+        isOjSpecialFeatureEnabled(getSelectedOj(), 'publicTrainingLeaderboard');
+    },
   },
   watch: {
     $route(newVal) {

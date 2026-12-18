@@ -1,8 +1,8 @@
 <template>
-  <div>
+  <div class="smart-hoj-scoped">
     <template v-if="!mobileNar">
-      <div id="header">
-        <el-menu
+      <div id="header" class="hoj-navbar">
+        <el-menu class="hoj-navbar__menu"
           :default-active="activeMenuName"
           mode="horizontal"
           router
@@ -43,7 +43,7 @@
               ><i class="el-icon-s-marketing"></i
               >{{ $t('m.NavBar_Status') }}</el-menu-item
             >
-            <el-submenu index="rank">
+            <el-submenu index="rank" popper-class="hoj-navbar-dropdown">
               <template slot="title"
                 ><i class="el-icon-s-data"></i>{{ $t('m.NavBar_Rank') }}</template
               >
@@ -65,7 +65,7 @@
               ></i
               >{{ $t('m.NavBar_Group') }}</el-menu-item
             >
-            <el-submenu index="about">
+            <el-submenu index="about" popper-class="hoj-navbar-dropdown">
               <template slot="title"
                 ><i class="el-icon-info"></i>{{ $t('m.NavBar_About') }}</template
               >
@@ -154,6 +154,7 @@
           <template v-else>
             <el-dropdown
               class="drop-menu"
+              popper-class="hoj-navbar-dropdown"
               @command="handleRoute"
               placement="bottom"
               trigger="hover"
@@ -190,6 +191,7 @@
             ></avatar>
             <el-dropdown
               class="drop-msg"
+              popper-class="hoj-navbar-dropdown"
               @command="handleRoute"
               placement="bottom"
             >
@@ -230,6 +232,9 @@
                     <MsgSvg :total="unreadMessage.like"></MsgSvg>
                   </span>
                 </el-dropdown-item>
+                <el-dropdown-item v-if="mentionFeatureEnabled" command="/message/mention">
+                  <span>@我的</span>
+                </el-dropdown-item>
                 <el-dropdown-item command="/message/sys">
                   <span>{{ $t('m.SysMsg') }}</span>
                   <span class="drop-msg-count" v-if="unreadMessage.sys > 0">
@@ -252,7 +257,7 @@
     </template>
     <template v-else>
       <div style="top:0px;left:0px;">
-      <mu-appbar class="mobile-nav" color="primary">
+      <mu-appbar class="mobile-nav hoj-navbar" color="primary">
         <mu-button icon slot="left" @click="opendrawer = !opendrawer">
           <i class="el-icon-s-unfold"></i>
         </mu-button>
@@ -334,6 +339,12 @@
               </mu-list-item-content>
             </mu-list-item>
             <mu-divider></mu-divider>
+            <mu-list-item v-if="mentionFeatureEnabled" button value="/message/mention">
+              <mu-list-item-content>
+                <mu-list-item-title>@我的</mu-list-item-title>
+              </mu-list-item-content>
+            </mu-list-item>
+            <mu-divider v-if="mentionFeatureEnabled"></mu-divider>
             <mu-list-item button value="/message/sys">
               <mu-list-item-content>
                 <mu-list-item-title>
@@ -622,6 +633,7 @@
       :visible.sync="modalVisible"
       width="370px"
       class="dialog"
+      custom-class="hoj-navbar-dialog"
       :title="title"
       :close-on-click-modal="false"
     >
@@ -638,6 +650,8 @@ import MsgSvg from '@/components/oj/msg/msgSvg';
 import { mapGetters, mapActions } from 'vuex';
 import Avatar from 'vue-avatar';
 import api from '@/common/api';
+import { getSelectedOj } from '@/common/oj';
+import { isOjSpecialFeatureEnabled, OJ_SPECIAL_FEATURES_SETTINGS_EVENT } from '@/common/ojSpecialFeatures';
 export default {
   components: {
     Login,
@@ -647,6 +661,7 @@ export default {
     MsgSvg,
   },
   created(){
+    window.addEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshMentionFeatureFlag);
     this.page_width();
     window.onresize = () => {
       this.page_width();
@@ -665,9 +680,11 @@ export default {
   },
   beforeDestroy() {
     clearInterval(this.msgTimer);
+    window.removeEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshMentionFeatureFlag);
   },
   data() {
     return {
+      mentionFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'mentionMe'),
       mode:'defalut',
       centerDialogVisible: false,
       mobileNar: false,
@@ -682,6 +699,9 @@ export default {
   },
   methods: {
     ...mapActions(['changeModalStatus']),
+    refreshMentionFeatureFlag() {
+      this.mentionFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'mentionMe');
+    },
     page_width() {
       let screenWidth = window.screen.width;
       if (screenWidth < 992) {
@@ -697,7 +717,7 @@ export default {
       });
     },
     openConfiguration() {
-      window.dispatchEvent(new Event('open-configuration'))
+      if (this.$route.path !== '/configuration') this.$router.push('/configuration')
     },
     handleRoute(route) {
       //电脑端导航栏路由跳转事件
@@ -863,7 +883,7 @@ export default {
   height: auto;
   width: 100%;
   z-index: 2000;
-  background-color: #fff;
+  /* background-color: #fff; */
   box-shadow: 0 1px 5px 0 rgba(0, 0, 0, 0.1);
 }
 .mobile-nav {
@@ -965,28 +985,21 @@ export default {
 .el-menu-item:hover, .el-menu .el-menu-item:hover{
   border-bottom: 2px solid #2474b5 !important;
 }
-.el-menu .el-menu-item:hover, 
-.el-menu .el-menu-item:hover i,
+.el-menu .el-menu-item:hover,
+.el-menu .el-menu-item.is-active,
 .el-submenu .el-submenu__title:hover,
-.el-submenu .el-submenu__title:hover i{
+.el-submenu.is-active > .el-submenu__title {
   outline: 0 !important;
   color: #2E95FB !important;
-  background: linear-gradient(270deg, #F2F7FC 0%, #FEFEFE 100%)!important;
+  background: transparent !important;
+  background-image: none !important;
   transition: all .2s ease;
 }
-.el-menu .el-menu-item.is-active, 
-.el-menu .el-menu-item.is-active i,
-.el-submenu.is-active,
-.el-submenu.is-active i
-{
+.el-menu--horizontal .el-menu .el-menu-item:hover,
+.el-submenu /deep/ .el-submenu__title:hover {
   color: #2E95FB !important;
-  background: linear-gradient(270deg, #F2F7FC 0%, #FEFEFE 100%)!important;
-  transition: all .2s ease;
-}
-.el-menu--horizontal .el-menu .el-menu-item:hover, 
-.el-submenu /deep/.el-submenu__title:hover {
-  color: #2E95FB !important;
-  background: linear-gradient(270deg, #F2F7FC 0%, #FEFEFE 100%)!important;
+  background: transparent !important;
+  background-image: none !important;
 }
 .el-menu-item i {
   color: #495060;

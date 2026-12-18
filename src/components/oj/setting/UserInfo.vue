@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="smart-hoj-scoped">
     <div class="section-title">{{ $t('m.Avatar_Setting') }}</div>
     <div class="section-main">
       <avatar
@@ -451,4 +451,16 @@ export default {
   left: 50%;
   border: 1px dashed #eee;
 }
+
+
+
+/* Smart HOJ component-owned rules; scoped automatically by Vue Loader. */
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"]  .upload-container { border:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"]  .upload-container { border:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"]  .upload-container { border:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"]  .upload-container { border:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"]  .upload-container { border:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"]  .upload-container { border:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"]  .upload-container { border:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"]  .upload-container { border:0 !important; }
 </style>

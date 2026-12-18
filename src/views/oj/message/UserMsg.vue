@@ -1,7 +1,7 @@
 <template>
   <div class="msg-wrap" v-loading="loading">
     <h3 class="msg-list-header">
-      <span class="ft">{{ $t('m.' + route_name) }}</span>
+      <span class="ft">{{ route_name === 'MentionMsg' ? '@我的' : $t('m.' + route_name) }}</span>
       <span class="fr"
         >{{ $t('m.Msg_Total') + ' ' + total + ' ' + $t('m.Msg_Messages') }}
         <span class="clear-all" @click="deleteMsg()">{{
@@ -53,7 +53,7 @@
                 >{{ item.senderUsername }}</span
               >
               <span class="msg-action">
-                {{ $t('m.Action_' + item.action) }}
+                {{ route_name === 'MentionMsg' ? '@了你' : $t('m.Action_' + item.action) }}
               </span>
             </div>
             <div @click="goMsgSourceUrl(item.url)" style="cursor: pointer;">
@@ -197,6 +197,7 @@ export default {
           countName = 'like';
           break;
       }
+      if (!countName) return;
       let needSubstractMsg = {
         name: countName,
         num: this.limit,

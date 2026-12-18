@@ -44,8 +44,20 @@ import GroupMemberList from '@/views/oj/group/children/GroupMemberList.vue'
 import GroupSetting from '@/views/oj/group/children/GroupSetting.vue'
 import GroupRank from '@/views/oj/group/children/GroupRank.vue'
 import NotFound from "@/views/404.vue"
+import ConfigurationPanel from '@/components/oj/common/ConfigurationPanel.vue'
+import { getSelectedOj } from '@/common/oj'
 
 const ojRoutes = [
+  {
+    path: '/configuration',
+    name: 'Configuration',
+    component: ConfigurationPanel,
+    props: () => {
+      const previousOj = getSelectedOj()
+      return { previousOj, initialSetup: !previousOj }
+    },
+    meta: { title: 'Configuration' }
+  },
   {
     path: '/',
     redirect: '/home',
@@ -441,6 +453,12 @@ const ojRoutes = [
         path: 'like',
         component: UserMsg,
         meta: { requireAuth: true,title: 'Like Message' }
+      },
+      {
+        name: 'MentionMsg',
+        path: 'mention',
+        component: UserMsg,
+        meta: { requireAuth: true,title: '@我的' }
       },
       {
         name: 'SysMsg',

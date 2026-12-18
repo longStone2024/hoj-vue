@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="smart-hoj-scoped">
     <el-row :gutter="20">
       <el-col :md="12" :sm="24">
         <el-card class="container">
@@ -197,4 +197,40 @@ li .title {
   list-style-type: none;
   margin-top: 8px;
 }
+
+
+
+/* Smart HOJ component-owned rules; scoped automatically by Vue Loader. */
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .markdown-body pre { background:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .markdown-body pre { background:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .markdown-body pre { background:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .markdown-body pre { background:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .markdown-body pre { background:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .markdown-body pre { background:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .markdown-body pre { background:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .markdown-body pre { background:0 !important; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .container .content pre { background:rgba(255,255,255,0.69); backdrop-filter:blur(20px) !important; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .container .content pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .container .content pre::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .container .content pre { background:rgba(55,55,63,0.69); backdrop-filter:blur(20px) !important; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .container .content pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .container .content pre::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .container .content pre { background:rgba(255,255,255,0.753); backdrop-filter:blur(20px) !important; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .container .content pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .container .content pre::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .container .content pre { background:rgba(55,55,63,0.753); backdrop-filter:blur(20px) !important; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .container .content pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .container .content pre::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .container .content pre { background:#fff; backdrop-filter:blur(0) !important; border-radius:3px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .container .content pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .container .content pre::before { corner-shape:unset; border-radius:3px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .container .content pre { background:#37373f; backdrop-filter:blur(0) !important; border-radius:3px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .container .content pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .container .content pre::before { corner-shape:unset; border-radius:3px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .container .content pre { background:linear-gradient(0deg,#f7f7f7,#ddd); backdrop-filter:blur(0) !important; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .container .content pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .container .content pre::before { corner-shape:unset; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .container .content pre { background:linear-gradient(180deg,#333340,#17172f); backdrop-filter:blur(0) !important; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .container .content pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .container .content pre::before { corner-shape:unset; border-radius:6px; }
 </style>
