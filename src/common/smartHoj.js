@@ -363,19 +363,24 @@ function backgroundOverride(config) {
   return image ? `body{background-image:url("${sourcePrefix}/${image}")!important}` : ''
 }
 
-export function liquidGlassCss(selector, background, pseudo, forced) {
+export function liquidGlassCss(selector, background, pseudo, forced, gpuRendering = true) {
   const target = selector || '.el-card,.glass-card,.el-tabs--border-card'
-  const base = `${target}{box-shadow:0 8px 16px rgba(32,38,136,.2),inset 0 0 8px rgba(255,255,255,.08),inset -3px 3px 3px rgba(255,255,255,.04),inset -1px 1px 0 rgba(255,255,255,.38),inset 1px -1px 0 rgba(255,255,255,.18)!important}`
-  const pseudoRule = `${target}::before{transform:translate3d(0,0,0);background:${background || 'rgba(255,255,255,.16)'}${forced ? '!important' : ''};backdrop-filter:blur(10px) saturate(1.35)!important;content:"";position:absolute;pointer-events:none;z-index:-1;inset:0}`
-  // A local stacking context keeps the glass pseudo-element behind card content,
-  // but above the page background, even when other theme rules apply transforms.
-  const glassSurface = `${target}{position:relative;isolation:isolate}`
-  if (pseudo === false) {
-    return `${target}{background:${background || 'rgba(255,255,255,.16)'}${forced ? '!important' : ''};backdrop-filter:blur(10px) saturate(1.35)!important}\n${glassSurface}\n${base}`
+  const glassShadow = '0 8px 16px #20268833,inset 0px 0px 8px #FFFFFF13,inset -3px 3px 3px #FFFFFF0A,inset -1px 1px 0px #FFFFFF60,inset 1px -1px 0px #FFFFFF30'
+  const fill = background || 'rgba(255,255,255,.16)'
+  const importantFill = forced ? '!important' : ''
+  if (pseudo !== false) {
+    // Mirror Smart HOJ's liquidglass(pseudo=true): the card is positioned in a
+    // cascade layer and the translucent surface is painted by a non-interactive
+    // ::before behind the card contents. Do not isolate/transform every card.
+    const positionLayer = `@layer{${target}{position:relative}}`
+    const transform = gpuRendering ? 'transform:translate3d(0,0,0);' : ''
+    const surface = `${target}{background:none!important;box-shadow:${glassShadow}!important}`
+    const before = `${target}::before{${transform}background:${fill}${importantFill};backdrop-filter:blur(10px) saturate(1.35)!important;content:"";position:absolute;pointer-events:none;z-index:-1;top:0;left:0;right:0;bottom:0}`
+    return `${surface}\n${positionLayer}\n${before}`
   }
-  return `${target}{background:none!important}\n${glassSurface}\n${base}\n${pseudoRule}`
+  const transformLayer = gpuRendering ? `@layer{${target}{transform:translateZ(0)}}\n` : ''
+  return `${transformLayer}${target}{background:${fill}${importantFill};backdrop-filter:blur(10px) saturate(1.35)!important;box-shadow:${glassShadow}!important}`
 }
-
 export function acrylicCss(selector, background, blurRadius, saturation, pseudo, forced, highPerformance) {
   const target = selector || '.el-card,.glass-card,.el-tabs--border-card'
   const fill = highPerformance ? (background || '#FFFFFFEE') : (background || 'transparent')
@@ -426,7 +431,7 @@ export function buildSmartHojCss(input, _hostname, pathname) {
   const performanceBackground = '#FFFFFFEE'
   const customEffects = [
     config.options.LiquidGlassUI && !config.options.HighPerformanceMode
-      ? liquidGlassCss(cardSelector, glassBackground, true, true)
+      ? liquidGlassCss(cardSelector, glassBackground, true, true, config.options.GPURendering)
       : '',
     config.options.HighPerformanceMode
       ? acrylicCss(cardSelector, performanceBackground, '', 1, true, true, true)
