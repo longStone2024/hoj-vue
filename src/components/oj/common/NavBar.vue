@@ -660,17 +660,28 @@ export default {
     Avatar,
     MsgSvg,
   },
+  beforeCreate() {
+    this._headerResizeObserver = null;
+    this._observedHeaderElement = null;
+    this._headerHeightFrame = null;
+    this._windowResizeHandler = null;
+    this._isNavBarDestroying = false;
+  },
   created(){
     window.addEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshMentionFeatureFlag);
     this.page_width();
-    window.onresize = () => {
-      this.page_width();
-      this.setHiddenHeaderHeight();
-    };
+    this._windowResizeHandler = this.handleWindowResize;
+    window.addEventListener('resize', this._windowResizeHandler);
   },
   mounted() {
     this.switchMode();
+    this.observeHeaderHeight();
     this.setHiddenHeaderHeight();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (!this._isNavBarDestroying) this.setHiddenHeaderHeight();
+      });
+    }
     if (this.isAuthenticated) {
       this.getUnreadMsgCount();
       this.msgTimer = setInterval(() => {
@@ -679,8 +690,19 @@ export default {
     }
   },
   beforeDestroy() {
+    this._isNavBarDestroying = true;
     clearInterval(this.msgTimer);
     window.removeEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshMentionFeatureFlag);
+    if (this._windowResizeHandler) window.removeEventListener('resize', this._windowResizeHandler);
+    if (this._headerResizeObserver) {
+      this._headerResizeObserver.disconnect();
+      this._headerResizeObserver = null;
+    }
+    this._observedHeaderElement = null;
+    if (this._headerHeightFrame !== null) {
+      window.cancelAnimationFrame(this._headerHeightFrame);
+      this._headerHeightFrame = null;
+    }
   },
   data() {
     return {
@@ -703,12 +725,33 @@ export default {
       this.mentionFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'mentionMe');
     },
     page_width() {
-      let screenWidth = window.screen.width;
-      if (screenWidth < 992) {
-        this.mobileNar = true;
-      } else {
-        this.mobileNar = false;
+      const screenWidth = window.innerWidth || window.screen.width;
+      const nextMobileMode = screenWidth < 992;
+      if (this.mobileNar !== nextMobileMode) {
+        this.mobileNar = nextMobileMode;
+        this.$nextTick(() => this.observeHeaderHeight());
       }
+    },
+    handleWindowResize() {
+      this.page_width();
+      this.setHiddenHeaderHeight();
+    },
+    observeHeaderHeight() {
+      const header = document.getElementById('header');
+      if (this._observedHeaderElement === header && this._headerResizeObserver) {
+        this.setHiddenHeaderHeight();
+        return;
+      }
+      if (this._headerResizeObserver) {
+        this._headerResizeObserver.disconnect();
+        this._headerResizeObserver = null;
+      }
+      this._observedHeaderElement = header;
+      if (header && typeof ResizeObserver !== 'undefined') {
+        this._headerResizeObserver = new ResizeObserver(this.setHiddenHeaderHeight);
+        this._headerResizeObserver.observe(header);
+      }
+      this.setHiddenHeaderHeight();
     },
     handleBtnClick(mode) {
       this.changeModalStatus({
@@ -775,13 +818,19 @@ export default {
     changeWebLanguage() {
       this.$store.commit('changeWebLanguage', { language: this.webLanguage == 'zh-CN' ? 'en-US' : 'zh-CN' });
     },
-    setHiddenHeaderHeight(){
-      if(!this.mobileNar){
-        try {
-          let headerHeight = document.getElementById('header').offsetHeight;
-          document.getElementById('header-hidden').setAttribute('style','height:'+ headerHeight + 'px')
-        } catch (e) {}
-      }
+    setHiddenHeaderHeight() {
+      if (this._isNavBarDestroying || this._headerHeightFrame !== null) return;
+      this._headerHeightFrame = window.requestAnimationFrame(() => {
+        this._headerHeightFrame = null;
+        if (this._isNavBarDestroying || this.mobileNar) return;
+        const header = document.getElementById('header');
+        const placeholder = document.getElementById('header-hidden');
+        if (!header || !placeholder) return;
+        const headerHeight = Math.ceil(header.getBoundingClientRect().height);
+        if (headerHeight > 0 && placeholder.style.height !== `${headerHeight}px`) {
+          placeholder.style.height = `${headerHeight}px`;
+        }
+      });
     },
     switchMode(){
       if(this.$route.meta.fullScreenSource){

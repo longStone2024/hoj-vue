@@ -8,13 +8,6 @@
       <el-tag size="mini" type="info">{{ ojOrigin || '尚未选择 OJ' }}</el-tag>
     </div>
     <el-card shadow="never" class="repair-card">
-      <div slot="header" class="card-heading"><strong>基本修复</strong><span>处理影响页面正常使用的问题</span></div>
-      <div class="repair-row">
-        <div><strong>评测列表页码过多时使用跳转组件</strong><p>隐藏直接选页的页码按钮，改用“跳转到第几页”，避免页码过多导致页面异常。</p><small>严重问题</small></div>
-        <el-switch v-model="config.submissionJump" :disabled="!ojOrigin" active-text="启用" inactive-text="关闭" aria-label="启用评测列表页码跳转修复"></el-switch>
-      </div>
-    </el-card>
-    <el-card shadow="never" class="repair-card">
       <div slot="header" class="card-heading"><strong>实用性修复</strong><span>为其他页面的分页器添加页码跳转输入框</span></div>
       <div class="repair-row">
         <div><strong>其他页面分页器支持跳转页码</strong><p>在题目、训练、排名、消息、讨论等分页器中显示“跳转到第几页”输入框。</p></div>

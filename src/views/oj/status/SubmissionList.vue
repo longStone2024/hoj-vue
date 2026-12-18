@@ -526,7 +526,7 @@ export default {
       loadingTable: false,
       submissions: [],
       needCheckSubmitIds: {}, // 当前状态为6和7的提交记录Id 需要重新检查更新
-      total: 30,
+      total: 0,
       limit: 15,
       currentPage: 1,
       contestID: null,
@@ -681,7 +681,14 @@ export default {
         : "getSubmissionList";
       api[func](this.limit, utils.filterEmptyValue(params))
         .then((res) => {
-          let data = res.data.data;
+          let data = res.data.data || {};
+          const hasPages = data.pages !== undefined && data.pages !== null && Number.isFinite(Number(data.pages));
+          const hasTotal = data.total !== undefined && data.total !== null && Number.isFinite(Number(data.total));
+          // Keep missing or invalid API counts normalized, but the Zzzsh page-jump feature
+          // deliberately does not trust these values for pagination controls.
+          data.pages = hasPages ? Number(data.pages) : 0;
+          data.total = hasTotal ? Number(data.total) : 0;
+          data.records = Array.isArray(data.records) ? data.records : [];
           let index = 0;
           for (let v of data.records) {
             if (

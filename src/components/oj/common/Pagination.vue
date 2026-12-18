@@ -3,7 +3,7 @@
     <el-pagination
       background
       :small="isMobile"
-      :total="total"
+      :total="paginationTotal"
       :pager-count="5"
       :page-size="pageSize"
       @current-change="onChange"
@@ -11,7 +11,7 @@
       :layout="resolvedLayout"
       :page-sizes="pageSizes"
       :current-page="current"
-      :hide-on-single-page="total == 0"
+      :hide-on-single-page="total === 0 && !useSubmissionPageJumpFeature"
     ></el-pagination>
   </div>
 </template>
@@ -19,6 +19,7 @@
 <script>
 import { getSelectedOj } from '@/common/oj'
 import { getPageRepairConfig, PAGE_REPAIR_SETTINGS_EVENT } from '@/common/pageRepair'
+import { isOjSpecialFeatureEnabled, OJ_SPECIAL_FEATURES_SETTINGS_EVENT } from '@/common/ojSpecialFeatures'
 
 export default {
   name: 'pagination',
@@ -60,12 +61,24 @@ export default {
     },
   },
   data() {
-    return { repairConfig: getPageRepairConfig(getSelectedOj()) }
+    return {
+      repairConfig: getPageRepairConfig(getSelectedOj()),
+      submissionPageJumpEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'submissionPageJump')
+    }
   },
   computed: {
+    useSubmissionPageJumpFeature() {
+      return this.pageMode === 'submission' && this.submissionPageJumpEnabled
+    },
+    paginationTotal() {
+      // The Zzzsh-compatible submission API may report zero or an unreliable total.
+      // Null leaves Element UI's jumper unbounded, while the page number is sent to the API.
+      return this.useSubmissionPageJumpFeature ? null : this.total
+    },
     resolvedLayout() {
       const parts = String(this.layout || '').split(',').map(part => part.trim()).filter(Boolean)
-      if (this.pageMode === 'submission' && this.repairConfig.submissionJump) {
+      if (this.useSubmissionPageJumpFeature) {
+        // This API does not provide dependable page-count data, so pager buttons are unusable.
         return 'jumper, prev, next, sizes'
       }
       if (this.pageMode !== 'submission' && this.repairConfig.otherPagerJump && !parts.includes('jumper')) {
@@ -76,6 +89,7 @@ export default {
   },
   created() {
     window.addEventListener(PAGE_REPAIR_SETTINGS_EVENT, this.refreshRepairConfig)
+    window.addEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshSpecialFeatures)
     let screenWidth = window.screen.width;
     if (screenWidth < 768) {
       this.isMobile = true;
@@ -85,10 +99,14 @@ export default {
   },
   beforeDestroy() {
     window.removeEventListener(PAGE_REPAIR_SETTINGS_EVENT, this.refreshRepairConfig)
+    window.removeEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshSpecialFeatures)
   },
   methods: {
     refreshRepairConfig() {
       this.repairConfig = getPageRepairConfig(getSelectedOj())
+    },
+    refreshSpecialFeatures() {
+      this.submissionPageJumpEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'submissionPageJump')
     },
     onChange(page) {
       if (page < 1) {

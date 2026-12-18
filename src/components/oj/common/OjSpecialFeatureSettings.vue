@@ -1,6 +1,6 @@
 <template>
   <section class="oj-special-feature-settings">
-    <p class="settings-note">按当前 OJ 实例单独保存。“公开训练榜单”会在普通公开训练详情中显示榜单；“@我的”会在消息中心加入提及消息列表。其余项目作为特殊功能标记。</p>
+    <p class="settings-note">按当前 OJ 实例单独保存。“公开训练榜单”会在普通公开训练详情中显示榜单；“@我的”会在消息中心加入提及消息列表。“评测列表 API 总页数不可信”启用后会隐藏页码按钮，改用不受总页数限制的跳转输入框。</p>
     <div class="feature-family">
       <header class="family-heading">
         <strong>{{ OJ_SPECIAL_FEATURES_GROUP }}</strong>
@@ -13,7 +13,7 @@
             v-model="config[OJ_SPECIAL_FEATURES_GROUP][feature.key]"
             :active-text="'启用'"
             :inactive-text="'关闭'"
-            :aria-label="`${feature.label}兼容标记`"
+            :aria-label="`${feature.label}特性`"
           />
         </div>
       </div>
