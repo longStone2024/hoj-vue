@@ -500,7 +500,6 @@ import api from "@/common/api";
 import myMessage from "@/common/message";
 import { codemirror, CodeMirror } from "vue-codemirror-lite";
 import { JUDGE_STATUS, JUDGE_STATUS_RESERVE } from "@/common/constants";
-import MonacoEditor from '@/components/oj/common/MonacoEditor.vue';
 import { getSelectedOj } from '@/common/oj';
 import { EDITOR_SETTINGS_EVENT, getEditorSettings } from '@/common/editorSettings';
 
@@ -561,7 +560,9 @@ export default {
   name: "CodeMirror",
   components: {
     codemirror,
-    MonacoEditor
+    // Keep the wrapper in its own build-time chunk; Vue fetches it only when
+    // the user selects Monaco. The Monaco AMD assets are then loaded by the wrapper.
+    MonacoEditor: () => import(/* webpackChunkName: "monaco-editor-wrapper" */ '@/components/oj/common/MonacoEditor.vue')
   },
   props: {
     value: {

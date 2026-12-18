@@ -367,7 +367,13 @@ export function liquidGlassCss(selector, background, pseudo, forced) {
   const target = selector || '.el-card,.glass-card,.el-tabs--border-card'
   const base = `${target}{box-shadow:0 8px 16px rgba(32,38,136,.2),inset 0 0 8px rgba(255,255,255,.08),inset -3px 3px 3px rgba(255,255,255,.04),inset -1px 1px 0 rgba(255,255,255,.38),inset 1px -1px 0 rgba(255,255,255,.18)!important}`
   const pseudoRule = `${target}::before{transform:translate3d(0,0,0);background:${background || 'rgba(255,255,255,.16)'}${forced ? '!important' : ''};backdrop-filter:blur(10px) saturate(1.35)!important;content:"";position:absolute;pointer-events:none;z-index:-1;inset:0}`
-  return pseudo === false ? `${target}{background:${background || 'rgba(255,255,255,.16)'}${forced ? '!important' : ''};backdrop-filter:blur(10px) saturate(1.35)!important}\n${base}` : `${target}{background:none!important}\n${base}\n${pseudoRule}`
+  // A local stacking context keeps the glass pseudo-element behind card content,
+  // but above the page background, even when other theme rules apply transforms.
+  const glassSurface = `${target}{position:relative;isolation:isolate}`
+  if (pseudo === false) {
+    return `${target}{background:${background || 'rgba(255,255,255,.16)'}${forced ? '!important' : ''};backdrop-filter:blur(10px) saturate(1.35)!important}\n${glassSurface}\n${base}`
+  }
+  return `${target}{background:none!important}\n${glassSurface}\n${base}\n${pseudoRule}`
 }
 
 export function acrylicCss(selector, background, blurRadius, saturation, pseudo, forced, highPerformance) {
