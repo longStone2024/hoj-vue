@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="smart-hoj-scoped">
     <div class="container" v-loading="loading">
       <div class="title-article" style="text-align: left">
         <h1 class="title" id="sharetitle">
@@ -455,4 +455,56 @@ export default {
   font-size: 14px;
   line-height: 1.6;
 }
+
+
+
+/* Smart HOJ component-owned rules; scoped automatically by Vue Loader. */
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .title-article .title-msg span a.c999 { color:#24292e !important; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .container { background:rgba(255,255,255,0.69); backdrop-filter:blur(20px) !important; border-radius:15px; border:0; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .container { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .container::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .title-article { background:transparent; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .body-article { background:transparent; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .title-article .title-msg span a.c999 { color:#fff !important; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .container { background:rgba(55,55,63,0.69); backdrop-filter:blur(20px) !important; border-radius:15px; border:0; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .container { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .container::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .title-article { background:transparent; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .body-article { background:transparent; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .title-article .title-msg span a.c999 { color:#24292e !important; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .container { background:rgba(255,255,255,0.753); backdrop-filter:blur(20px) !important; border-radius:10px; border:0; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .container { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .container::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .title-article { background:transparent; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .body-article { background:transparent; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .title-article .title-msg span a.c999 { color:#fff !important; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .container { background:rgba(55,55,63,0.753); backdrop-filter:blur(20px) !important; border-radius:10px; border:0; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .container { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .container::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .title-article { background:transparent; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .body-article { background:transparent; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .title-article .title-msg span a.c999 { color:#24292e !important; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .container { background:#fff; backdrop-filter:blur(0) !important; border-radius:6px; border:0; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .container { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .container::before { corner-shape:unset; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .title-article { background:transparent; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .body-article { background:transparent; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .title-article .title-msg span a.c999 { color:#fff !important; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .container { background:#37373f; backdrop-filter:blur(0) !important; border-radius:6px; border:0; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .container { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .container::before { corner-shape:unset; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .title-article { background:transparent; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .body-article { background:transparent; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .title-article .title-msg span a.c999 { color:#24292e !important; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .container { background:linear-gradient(180deg,#f7f7f7,#ddd); backdrop-filter:blur(0) !important; border-radius:15px; border:0; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .container { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .container::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .title-article { background:transparent; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .body-article { background:transparent; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .title-article .title-msg span a.c999 { color:#fff !important; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .container { background:linear-gradient(180deg,#333340,#17172f); backdrop-filter:blur(0) !important; border-radius:15px; border:0; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .container { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .container::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .title-article { background:transparent; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .body-article { background:transparent; }
 </style>

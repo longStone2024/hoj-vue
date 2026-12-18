@@ -441,6 +441,7 @@
         :current.sync="currentPage"
         @on-page-size-change="onPageSizeChange"
         :layout="'prev, pager, next, sizes'"
+        page-mode="submission"
       ></Pagination>
     </div>
     <el-dialog

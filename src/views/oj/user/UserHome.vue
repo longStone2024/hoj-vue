@@ -1,5 +1,5 @@
 <template>
-  <div class="container" v-loading="loading">
+  <div class="container smart-hoj-scoped" v-loading="loading">
     <div class="avatar-container">
       <avatar
         :username="profile.username"
@@ -581,4 +581,40 @@ export default {
   rx: 2;
   ry: 2;
 }
+
+
+
+/* Smart HOJ component-owned rules; scoped automatically by Vue Loader. */
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .level-card { width:calc(55% - 0.5em); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .level-card { width:calc(55% - 0.5em); }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .level-card { width:calc(55% - 0.5em); }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .level-card { width:calc(55% - 0.5em); }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .level-card { width:calc(55% - 0.5em); }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .level-card { width:calc(55% - 0.5em); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .level-card { width:calc(55% - 0.5em); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .level-card { width:calc(55% - 0.5em); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] svg.vch__wrapper .vch__days__labels__wrapper text.vch__day__label { fill:#24292e; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] svg.vch__wrapper .vch__legend__wrapper text { fill:#24292e; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] svg.vch__wrapper .vch__months__labels__wrapper text.vch__month__label { fill:#24292e; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] svg.vch__wrapper .vch__days__labels__wrapper text.vch__day__label { fill:#fff; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] svg.vch__wrapper .vch__legend__wrapper text { fill:#fff; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] svg.vch__wrapper .vch__months__labels__wrapper text.vch__month__label { fill:#fff; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] svg.vch__wrapper .vch__days__labels__wrapper text.vch__day__label { fill:#24292e; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] svg.vch__wrapper .vch__legend__wrapper text { fill:#24292e; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] svg.vch__wrapper .vch__months__labels__wrapper text.vch__month__label { fill:#24292e; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] svg.vch__wrapper .vch__days__labels__wrapper text.vch__day__label { fill:#fff; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] svg.vch__wrapper .vch__legend__wrapper text { fill:#fff; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] svg.vch__wrapper .vch__months__labels__wrapper text.vch__month__label { fill:#fff; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] svg.vch__wrapper .vch__days__labels__wrapper text.vch__day__label { fill:#24292e; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] svg.vch__wrapper .vch__legend__wrapper text { fill:#24292e; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] svg.vch__wrapper .vch__months__labels__wrapper text.vch__month__label { fill:#24292e; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] svg.vch__wrapper .vch__days__labels__wrapper text.vch__day__label { fill:#fff; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] svg.vch__wrapper .vch__legend__wrapper text { fill:#fff; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] svg.vch__wrapper .vch__months__labels__wrapper text.vch__month__label { fill:#fff; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] svg.vch__wrapper .vch__days__labels__wrapper text.vch__day__label { fill:#24292e; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] svg.vch__wrapper .vch__legend__wrapper text { fill:#24292e; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] svg.vch__wrapper .vch__months__labels__wrapper text.vch__month__label { fill:#24292e; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] svg.vch__wrapper .vch__days__labels__wrapper text.vch__day__label { fill:#fff; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] svg.vch__wrapper .vch__legend__wrapper text { fill:#fff; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] svg.vch__wrapper .vch__months__labels__wrapper text.vch__month__label { fill:#fff; }
 </style>

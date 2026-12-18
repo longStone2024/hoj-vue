@@ -125,6 +125,8 @@ import { mapState, mapGetters } from 'vuex';
 import utils from '@/common/utils';
 import { JUDGE_STATUS } from '@/common/constants';
 import api from '@/common/api';
+import { getSelectedOj } from '@/common/oj';
+import { getPageRepairConfig, PAGE_REPAIR_SETTINGS_EVENT } from '@/common/pageRepair';
 export default {
   name: 'TrainingProblemList',
   data() {
@@ -132,11 +134,12 @@ export default {
       JUDGE_STATUS: {},
       isGetStatusOk: false,
       testcolor: 'rgba(0, 206, 209, 1)',
-      showTags: false,
+      showTags: getPageRepairConfig(getSelectedOj()).defaultShowTags,
       groupID:null,
     };
   },
   created(){
+    window.addEventListener(PAGE_REPAIR_SETTINGS_EVENT, this.refreshDefaultTagVisibility);
     let gid = this.$route.params.groupID;
     if(gid){
       this.groupID = gid;
@@ -146,7 +149,13 @@ export default {
     this.JUDGE_STATUS = Object.assign({}, JUDGE_STATUS);
     this.getTrainingProblemList();
   },
+  beforeDestroy() {
+    window.removeEventListener(PAGE_REPAIR_SETTINGS_EVENT, this.refreshDefaultTagVisibility);
+  },
   methods: {
+    refreshDefaultTagVisibility() {
+      this.showTags = getPageRepairConfig(getSelectedOj()).defaultShowTags;
+    },
     getTrainingProblemList() {
       this.$store.dispatch('getTrainingProblemList').then((res) => {
         if (this.isAuthenticated) {

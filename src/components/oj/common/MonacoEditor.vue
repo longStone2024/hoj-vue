@@ -102,8 +102,23 @@ export default {
     tabSize: { type: Number, default: 4 },
     readOnly: { type: Boolean, default: false }
   },
+  beforeCreate() {
+    // Monaco instances and lifecycle guards stay off Vue 2's reactive data graph.
+    this._editor = null
+    this._model = null
+    this._contentSubscription = null
+    this._adapterSubscriptions = []
+    this._pendingAdapterCallbacks = []
+    this._resizeObserver = null
+    this._layoutFrame = null
+    this._initToken = 0
+    this._isDestroyed = false
+    this._isSettingValue = false
+    this._lastEmittedValue = ''
+    this._windowResizeHandler = null
+  },
   data() {
-    return { editor: null, loadError: false, destroyed: false }
+    return { loadError: false }
   },
   computed: {
     editorHeight() {
@@ -114,87 +129,166 @@ export default {
       const component = this
       return {
         setOption(name, value) {
-          if (!component.editor) return
-          if (name === 'mode' && window.monaco) window.monaco.editor.setModelLanguage(component.editor.getModel(), languageId(value))
+          if (!component._editor) return
+          if (name === 'mode' && window.monaco) window.monaco.editor.setModelLanguage(component._editor.getModel(), languageId(value))
           else if (name === 'theme' && window.monaco) window.monaco.editor.setTheme(monacoTheme(value))
-          else if (name === 'tabSize') component.editor.updateOptions({ tabSize: Number(value) || 4 })
-          else if (name === 'indentUnit') component.editor.updateOptions({ tabSize: Number(value) || 4 })
-          else component.editor.updateOptions({ [name]: value })
+          else if (name === 'tabSize') component._editor.updateOptions({ tabSize: Number(value) || 4 })
+          else if (name === 'indentUnit') component._editor.updateOptions({ tabSize: Number(value) || 4 })
+          else component._editor.updateOptions({ [name]: value })
         },
         setSize(width, height) {
-          if (!component.editor) return
+          if (!component._editor) return
           component.$el.style.width = width || '100%'
           if (height) component.$el.style.height = `${Number.parseInt(height, 10) || 550}px`
-          component.editor.layout()
+          component._editor.layout()
         },
         setValue(value) {
-          if (component.editor) component.editor.setValue(value || '')
+          component.syncEditorValue(value)
         },
         refresh() {
-          if (component.editor) component.editor.layout()
+          if (component._editor) component._editor.layout()
         },
         on(event, callback) {
-          if (!component.editor || event !== 'inputRead' || typeof callback !== 'function') return
-          component.editor.onDidChangeModelContent((change) => callback({ showHint() {} }, {
-            text: change.changes.map(item => item.text.split('\n'))
-          }))
+          if (event !== 'inputRead' || typeof callback !== 'function') return
+          const listener = { event, callback }
+          if (component._editor) component.bindAdapterCallback(listener)
+          else component._pendingAdapterCallbacks.push(listener)
         }
       }
     }
   },
   watch: {
     value(value) {
-      if (this.editor && value !== this.editor.getValue()) this.editor.setValue(value || '')
+      this.syncEditorValue(value)
     },
     language(value) {
-      if (this.editor && window.monaco) window.monaco.editor.setModelLanguage(this.editor.getModel(), languageId(value))
+      const model = this._editor && this._editor.getModel()
+      if (model && window.monaco) window.monaco.editor.setModelLanguage(model, languageId(value))
     },
     theme(value) {
-      if (this.editor && window.monaco) window.monaco.editor.setTheme(monacoTheme(value))
+      if (this._editor && window.monaco) window.monaco.editor.setTheme(monacoTheme(value))
     },
     fontSize(value) {
-      if (this.editor) this.editor.updateOptions({ fontSize: Number.parseInt(value, 10) || 14 })
+      if (this._editor) this._editor.updateOptions({ fontSize: Number.parseInt(value, 10) || 14 })
     },
     tabSize(value) {
-      if (this.editor) this.editor.updateOptions({ tabSize: Number(value) || 4 })
+      if (this._editor) this._editor.updateOptions({ tabSize: Number(value) || 4 })
     },
     readOnly(value) {
-      if (this.editor) this.editor.updateOptions({ readOnly: value })
+      if (this._editor) this._editor.updateOptions({ readOnly: value })
+    }
+  },
+  methods: {
+    syncEditorValue(value) {
+      const editor = this._editor
+      const nextValue = value || ''
+      if (!editor || editor.getValue() === nextValue) return
+      this._isSettingValue = true
+      try {
+        editor.setValue(nextValue)
+        this._lastEmittedValue = nextValue
+      } finally {
+        this._isSettingValue = false
+      }
+    },
+    scheduleLayout() {
+      if (!this._editor || this._layoutFrame !== null || this._isDestroyed) return
+      this._layoutFrame = window.requestAnimationFrame(() => {
+        this._layoutFrame = null
+        const container = this.$refs.container
+        if (!this._editor || !container || !container.clientWidth || !container.clientHeight) return
+        this._editor.layout()
+      })
+    },
+    bindAdapterCallback(listener) {
+      if (!this._editor || listener.event !== 'inputRead') return
+      const subscription = this._editor.onDidChangeModelContent((change) => {
+        listener.callback({ showHint() {} }, {
+          text: change.changes.map(item => item.text.split('\n'))
+        })
+      })
+      this._adapterSubscriptions.push(subscription)
     }
   },
   mounted() {
-    loadMonaco().then((monaco) => {
-      if (this.destroyed || !this.$refs.container) return
-      monaco.editor.setTheme(monacoTheme(this.theme))
-      this.editor = monaco.editor.create(this.$refs.container, {
-        value: this.value || '',
-        language: languageId(this.language),
-        theme: monacoTheme(this.theme),
-        readOnly: this.readOnly,
-        fontSize: Number.parseInt(this.fontSize, 10) || 14,
-        tabSize: this.tabSize || 4,
-        automaticLayout: true,
-        minimap: { enabled: false },
-        scrollBeyondLastLine: false,
-        wordWrap: 'on',
-        renderLineHighlight: this.readOnly ? 'none' : 'line',
-        lineNumbers: 'on',
-        padding: { top: 10, bottom: 10 }
+    this._isDestroyed = false
+    this._lastEmittedValue = this.value || ''
+    const initToken = ++this._initToken
+    this.$nextTick(() => {
+      loadMonaco().then((monaco) => {
+        if (this._isDestroyed || initToken !== this._initToken || !this.$refs.container || this._editor) return
+        monaco.editor.setTheme(monacoTheme(this.theme))
+        this._editor = monaco.editor.create(this.$refs.container, {
+          value: this.value || '',
+          language: languageId(this.language),
+          theme: monacoTheme(this.theme),
+          readOnly: this.readOnly,
+          fontSize: Number.parseInt(this.fontSize, 10) || 14,
+          tabSize: this.tabSize || 4,
+          automaticLayout: false,
+          minimap: { enabled: false },
+          scrollBeyondLastLine: false,
+          wordWrap: 'on',
+          renderLineHighlight: this.readOnly ? 'none' : 'line',
+          lineNumbers: 'on',
+          padding: { top: 10, bottom: 10 }
+        })
+        this._model = this._editor.getModel()
+        this._pendingAdapterCallbacks.forEach(listener => this.bindAdapterCallback(listener))
+        this._pendingAdapterCallbacks = []
+        this._contentSubscription = this._editor.onDidChangeModelContent(() => {
+          if (this._isDestroyed || this._isSettingValue || !this._editor) return
+          const value = this._editor.getValue()
+          if (value === this._lastEmittedValue) return
+          this._lastEmittedValue = value
+          if (value !== this.value) this.$emit('update:value', value)
+          this.$emit('change', value)
+        })
+        if (typeof ResizeObserver !== 'undefined') {
+          this._resizeObserver = new ResizeObserver(this.scheduleLayout)
+          this._resizeObserver.observe(this.$refs.container)
+        } else {
+          this._windowResizeHandler = this.scheduleLayout
+          window.addEventListener('resize', this._windowResizeHandler)
+        }
+        this.scheduleLayout()
+        this.$emit('ready', this._editor)
+      }).catch(() => {
+        if (!this._isDestroyed && initToken === this._initToken) this.loadError = true
       })
-      this.editor.onDidChangeModelContent(() => {
-        const value = this.editor.getValue()
-        if (value !== this.value) this.$emit('update:value', value)
-        this.$emit('change', value)
-      })
-      this.$emit('ready', this.editor)
-    }).catch(() => { this.loadError = true })
+    })
   },
   beforeDestroy() {
-    this.destroyed = true
-    if (this.editor) {
-      this.editor.dispose()
-      this.editor = null
+    this._isDestroyed = true
+    this._initToken += 1
+    this._pendingAdapterCallbacks = []
+    if (this._resizeObserver) {
+      this._resizeObserver.disconnect()
+      this._resizeObserver = null
     }
+    if (this._windowResizeHandler) {
+      window.removeEventListener('resize', this._windowResizeHandler)
+      this._windowResizeHandler = null
+    }
+    if (this._layoutFrame !== null) {
+      window.cancelAnimationFrame(this._layoutFrame)
+      this._layoutFrame = null
+    }
+    this._adapterSubscriptions.forEach(subscription => subscription && subscription.dispose())
+    this._adapterSubscriptions = []
+    if (this._contentSubscription) {
+      this._contentSubscription.dispose()
+      this._contentSubscription = null
+    }
+    const editor = this._editor
+    const model = editor && editor.getModel ? editor.getModel() : this._model
+    if (editor) {
+      console.log('[MonacoEditor] Disposing editor instance', model && model.uri ? model.uri.toString() : 'unknown model')
+      editor.dispose()
+    }
+    this._editor = null
+    this._model = null
+    if (model && (!model.isDisposed || !model.isDisposed())) model.dispose()
   }
 }
 </script>

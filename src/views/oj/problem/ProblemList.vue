@@ -342,6 +342,8 @@ import utils from '@/common/utils';
 import myMessage from '@/common/message';
 import 'element-ui/lib/theme-chalk/display.css';
 import Pagination from '@/components/oj/common/Pagination';
+import { getSelectedOj } from '@/common/oj';
+import { getPageRepairConfig, PAGE_REPAIR_SETTINGS_EVENT } from '@/common/pageRepair';
 export default {
   name: 'ProblemList',
   components: {
@@ -354,7 +356,7 @@ export default {
       JUDGE_STATUS_RESERVE: {},
       REMOTE_OJ: {},
       tagsAndClassificationList:[],
-      tagVisible: false,
+      tagVisible: getPageRepairConfig(getSelectedOj()).defaultShowTags,
       currentProblemTitle: '',
       problemRecord: [],
       problemList: [],
@@ -393,6 +395,7 @@ export default {
   },
 
   mounted() {
+    window.addEventListener(PAGE_REPAIR_SETTINGS_EVENT, this.refreshDefaultTagVisibility);
     this.PROBLEM_LEVEL = utils.getProblemLevels();
     this.JUDGE_STATUS_RESERVE = Object.assign({}, JUDGE_STATUS_RESERVE);
     this.JUDGE_STATUS = Object.assign({}, JUDGE_STATUS);
@@ -412,12 +415,15 @@ export default {
     this.getTagList(this.query.oj);
     this.loadings.table = true;
     setTimeout(() => {
-      // 将指定列设置为隐藏状态
-      this.$refs.problemList.getColumnByField('tag').visible = false;
+      // 根据页面修复设置决定是否默认展开题目标签列
+      this.$refs.problemList.getColumnByField('tag').visible = this.tagVisible;
       this.$refs.problemList.refreshColumn();
       this.loadings.table = false;
     }, 200);
     this.getData();
+  },
+  beforeDestroy() {
+    window.removeEventListener(PAGE_REPAIR_SETTINGS_EVENT, this.refreshDefaultTagVisibility);
   },
   methods: {
     init() {
@@ -609,9 +615,17 @@ export default {
         this.activeTagClassificationIdList = [];
       }
     },
+    refreshDefaultTagVisibility() {
+      this.tagVisible = getPageRepairConfig(getSelectedOj()).defaultShowTags;
+      this.changeTagVisible(this.tagVisible);
+    },
     changeTagVisible(visible) {
-      this.$refs.problemList.getColumnByField('tag').visible = visible;
-      this.$refs.problemList.refreshColumn();
+      const table = this.$refs.problemList;
+      if (!table) return;
+      const tagColumn = table.getColumnByField('tag');
+      if (!tagColumn) return;
+      tagColumn.visible = visible;
+      table.refreshColumn();
     },
     onReset() {
       this.filterTagList = [];

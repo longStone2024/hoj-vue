@@ -1,5 +1,5 @@
 <template>
-  <el-row :gutter="20">
+  <el-row :gutter="20" class="smart-hoj-scoped">
     <el-col :span="24" style="margin-top: 10px; margin-bottom: 10px;">
       <el-card>
         <section>
@@ -688,4 +688,40 @@ section {
 /deep/ .el-divider--horizontal {
   margin: 0;
 }
+
+
+
+/* Smart HOJ component-owned rules; scoped automatically by Vue Loader. */
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"]  .el-card { border-radius:15px; border-radius:15px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"]  .el-card::before { corner-shape:unset; border-radius:15px; border-radius:15px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .el-col.el-col-17 { padding-left:5px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] span { margin-right:5px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"]  .el-card { border-radius:15px; border-radius:15px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"]  .el-card::before { corner-shape:unset; border-radius:15px; border-radius:15px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .el-col.el-col-17 { padding-left:5px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] span { margin-right:5px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"]  .el-card { border-radius:10px; border-radius:10px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"]  .el-card::before { corner-shape:unset; border-radius:10px; border-radius:10px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .el-col.el-col-17 { padding-left:5px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] span { margin-right:5px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"]  .el-card { border-radius:10px; border-radius:10px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"]  .el-card::before { corner-shape:unset; border-radius:10px; border-radius:10px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .el-col.el-col-17 { padding-left:5px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] span { margin-right:5px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"]  .el-card { border-radius:6px; border-radius:6px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"]  .el-card::before { corner-shape:unset; border-radius:6px; border-radius:6px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .el-col.el-col-17 { padding-left:5px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] span { margin-right:5px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"]  .el-card { border-radius:6px; border-radius:6px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"]  .el-card::before { corner-shape:unset; border-radius:6px; border-radius:6px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .el-col.el-col-17 { padding-left:5px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] span { margin-right:5px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"]  .el-card { border-radius:15px; border-radius:15px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"]  .el-card::before { corner-shape:unset; border-radius:15px; border-radius:15px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .el-col.el-col-17 { padding-left:5px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] span { margin-right:5px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"]  .el-card { border-radius:15px; border-radius:15px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"]  .el-card::before { corner-shape:unset; border-radius:15px; border-radius:15px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .el-col.el-col-17 { padding-left:5px !important; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] span { margin-right:5px; }
 </style>

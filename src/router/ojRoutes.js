@@ -455,6 +455,12 @@ const ojRoutes = [
         meta: { requireAuth: true,title: 'Like Message' }
       },
       {
+        name: 'MentionMsg',
+        path: 'mention',
+        component: UserMsg,
+        meta: { requireAuth: true,title: '@我的' }
+      },
+      {
         name: 'SysMsg',
         path: 'sys',
         component: SysMsg,

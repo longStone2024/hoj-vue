@@ -1,9 +1,34 @@
 <template>
   <section class="oj-manager" aria-labelledby="oj-manager-title">
-    <header class="manager-heading">
-      <p id="oj-manager-title">添加并管理 OJ 站点。选择站点后，应用将直接使用该站点的 API 和图片资源。</p>
-    </header>
-    <div class="picker-body">
+    <template v-if="initialSetup">
+      <div class="setup-address-form">
+        <label for="setup-oj-address">OJ 地址</label>
+        <el-form @submit.native.prevent="addOj">
+          <el-input
+            id="setup-oj-address"
+            v-model.trim="domain"
+            placeholder="例如：https://oj.example.com"
+            prefix-icon="el-icon-link"
+            clearable
+            @keyup.enter.native="addOj"
+          >
+            <el-button slot="append" type="primary" :loading="checking" @click="addOj">验证地址</el-button>
+          </el-input>
+        </el-form>
+        <p>支持域名或完整的 HTTP(S) 地址。验证成功后即可继续设置。</p>
+      </div>
+      <div v-if="activeOj" class="setup-verified-site">
+        <img :src="activeOj.logo" :alt="activeOj.name" @error="useFallbackLogo($event, activeOj.origin)" />
+        <div><strong>{{ activeOj.name }}</strong><span>{{ activeOj.origin }}</span></div>
+        <el-tag size="mini" type="success">已验证</el-tag>
+      </div>
+      <p v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</p>
+    </template>
+    <template v-else>
+      <header class="manager-heading">
+        <p id="oj-manager-title">添加并管理 OJ 站点。选择站点后，应用将直接使用该站点的 API 和图片资源。</p>
+      </header>
+      <div class="picker-body">
         <div class="site-list">
           <div class="section-title">
             <span>已添加的 OJ</span>
@@ -68,7 +93,8 @@
         ></el-input>
         <el-button type="primary" :loading="checking" @click="addOj">验证并添加</el-button>
       </el-form>
-    <p v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</p>
+      <p v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</p>
+    </template>
   </section>
 </template>
 
@@ -106,6 +132,10 @@ export default {
     previousOj: {
       type: String,
       default: ''
+    },
+    initialSetup: {
+      type: Boolean,
+      default: false
     }
   },
   data() {
@@ -122,6 +152,7 @@ export default {
   created() {
     const selected = this.ojList.find(item => item.origin === this.selectedOj)
     this.activeOj = selected || this.ojList[0] || null
+    if (this.initialSetup && this.activeOj) this.$emit('preview', this.activeOj.origin)
   },
   methods: {
     previewOj(oj) {
@@ -202,6 +233,17 @@ export default {
 
 <style scoped>
 .oj-manager { color: #26364a; }
+.setup-address-form { max-width: 720px; margin: 0 auto; }
+.setup-address-form label { display: block; margin-bottom: 8px; color: #344256; font-size: 13px; font-weight: 600; }
+.setup-address-form p { margin: 8px 0 0; color: #8a98a9; font-size: 11px; line-height: 1.5; }
+.setup-address-form ::v-deep .el-input-group__append { padding: 0; border: 0; background: transparent; }
+.setup-address-form ::v-deep .el-input-group__append .el-button { margin: 0; border-radius: 0 4px 4px 0; }
+.setup-verified-site { display: flex; align-items: center; gap: 12px; max-width: 720px; margin: 18px auto 0; padding: 12px 14px; border: 1px solid #d9eee3; border-radius: 10px; background: #f7fcf9; }
+.setup-verified-site img { width: 36px; height: 36px; padding: 3px; object-fit: contain; border: 1px solid #e7edf0; border-radius: 8px; background: #fff; }
+.setup-verified-site div { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 4px; }
+.setup-verified-site strong, .setup-verified-site span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.setup-verified-site strong { color: #344256; font-size: 13px; }
+.setup-verified-site span { color: #8190a0; font-size: 11px; }
 .manager-heading { margin-bottom: 16px; }
 .manager-heading p { margin: 0; color: #718096; font-size: 12px; line-height: 1.6; }
 .picker-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(245px, .8fr); gap: 22px; min-height: 270px; }

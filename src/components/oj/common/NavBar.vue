@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="smart-hoj-scoped">
     <template v-if="!mobileNar">
       <div id="header" class="hoj-navbar">
         <el-menu class="hoj-navbar__menu"
@@ -232,6 +232,9 @@
                     <MsgSvg :total="unreadMessage.like"></MsgSvg>
                   </span>
                 </el-dropdown-item>
+                <el-dropdown-item v-if="mentionFeatureEnabled" command="/message/mention">
+                  <span>@我的</span>
+                </el-dropdown-item>
                 <el-dropdown-item command="/message/sys">
                   <span>{{ $t('m.SysMsg') }}</span>
                   <span class="drop-msg-count" v-if="unreadMessage.sys > 0">
@@ -336,6 +339,12 @@
               </mu-list-item-content>
             </mu-list-item>
             <mu-divider></mu-divider>
+            <mu-list-item v-if="mentionFeatureEnabled" button value="/message/mention">
+              <mu-list-item-content>
+                <mu-list-item-title>@我的</mu-list-item-title>
+              </mu-list-item-content>
+            </mu-list-item>
+            <mu-divider v-if="mentionFeatureEnabled"></mu-divider>
             <mu-list-item button value="/message/sys">
               <mu-list-item-content>
                 <mu-list-item-title>
@@ -641,6 +650,8 @@ import MsgSvg from '@/components/oj/msg/msgSvg';
 import { mapGetters, mapActions } from 'vuex';
 import Avatar from 'vue-avatar';
 import api from '@/common/api';
+import { getSelectedOj } from '@/common/oj';
+import { isOjSpecialFeatureEnabled, OJ_SPECIAL_FEATURES_SETTINGS_EVENT } from '@/common/ojSpecialFeatures';
 export default {
   components: {
     Login,
@@ -650,6 +661,7 @@ export default {
     MsgSvg,
   },
   created(){
+    window.addEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshMentionFeatureFlag);
     this.page_width();
     window.onresize = () => {
       this.page_width();
@@ -668,9 +680,11 @@ export default {
   },
   beforeDestroy() {
     clearInterval(this.msgTimer);
+    window.removeEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshMentionFeatureFlag);
   },
   data() {
     return {
+      mentionFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'mentionMe'),
       mode:'defalut',
       centerDialogVisible: false,
       mobileNar: false,
@@ -685,6 +699,9 @@ export default {
   },
   methods: {
     ...mapActions(['changeModalStatus']),
+    refreshMentionFeatureFlag() {
+      this.mentionFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'mentionMe');
+    },
     page_width() {
       let screenWidth = window.screen.width;
       if (screenWidth < 992) {

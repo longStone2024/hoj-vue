@@ -92,7 +92,11 @@ module.exports={
   assetsDir: "assets",
   devServer: {
     open: true,  // npm run serve后自动打开页面
-    host: '0.0.0.0',  // 匹配本机IP地址(默认是0.0.0.0)
+    host: '0.0.0.0',  // 绑定所有网卡，供预览代理访问
+    // Let the WDS client resolve 0.0.0.0 against the browser's current host.
+    // This keeps SockJS on the Arena preview hostname instead of localhost.
+    public: '0.0.0.0',
+    sockPort: 'location',
     port: 8066, // 开发服务器运行端口号
     proxy: {
       '/api': {                                //   以'/api'开头的请求会被代理进行转发

@@ -332,6 +332,12 @@
   background-color: #171a21 !important;
   border-color: var(--hoj-border) !important;
 }
+
+/* Filter chips are excluded above to preserve their existing text/background colors. */
+:root[data-theme='dark'] .filter-item.el-tag--plain:not(.el-tag--dark) {
+  border-color: var(--hoj-border) !important;
+}
+
 :root[data-theme='dark'] .training-auth-filter-tag.el-tag--plain,
 :root[data-theme='dark'] .training-category-filter-tag:not(.is-selected),
 :root[data-theme='dark'] .training-category-row-tag {
@@ -382,8 +388,49 @@
 :root[data-theme='dark'] .configuration-page .master-row p,
 :root[data-theme='dark'] .configuration-page .host-note,
 :root[data-theme='dark'] .configuration-page .field-label,
-:root[data-theme='dark'] .configuration-page .form-field > span {
+:root[data-theme='dark'] .configuration-page .form-field > span,
+:root[data-theme='dark'] .configuration-page .oj-special-feature-settings .settings-note,
+:root[data-theme='dark'] .configuration-page .oj-special-feature-settings .family-heading span {
   color: var(--hoj-text-muted) !important;
+}
+
+:root[data-theme='dark'] .configuration-page .oj-special-feature-settings,
+:root[data-theme='dark'] .configuration-page .oj-special-feature-settings .feature-row,
+:root[data-theme='dark'] .configuration-page .oj-special-feature-settings .family-heading {
+  color: var(--hoj-text) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .configuration-page .oj-special-feature-settings .feature-family {
+  background: var(--hoj-surface) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .configuration-page .oj-special-feature-settings .family-heading {
+  background: var(--hoj-surface-soft) !important;
+}
+
+:root[data-theme='dark'] .configuration-page .oj-special-feature-settings .family-heading strong {
+  color: var(--hoj-text) !important;
+}
+
+:root[data-theme='dark'] .configuration-page .problem-tools-settings,
+:root[data-theme='dark'] .configuration-page .problem-tools-settings .tool-card {
+  color: var(--hoj-text) !important;
+  background: var(--hoj-surface) !important;
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .configuration-page .problem-tools-settings .settings-intro p,
+:root[data-theme='dark'] .configuration-page .problem-tools-settings .tool-card-heading span,
+:root[data-theme='dark'] .configuration-page .problem-tools-settings .option-row p,
+:root[data-theme='dark'] .configuration-page .problem-tools-settings .connection-note {
+  color: var(--hoj-text-muted) !important;
+}
+
+:root[data-theme='dark'] .configuration-page .problem-tools-settings .tool-card-heading strong,
+:root[data-theme='dark'] .configuration-page .problem-tools-settings .option-row strong {
+  color: var(--hoj-text) !important;
 }
 
 :root[data-theme='dark'] .configuration-page .smart-hoj-settings,

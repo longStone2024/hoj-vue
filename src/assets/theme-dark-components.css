@@ -189,6 +189,10 @@
 
 :root[data-theme='dark'] .title-msg{color:var(--hoj-text)!important}
 
+:root[data-theme='dark'] .m-message .m-message--title{color:var(--hoj-text)!important}
+
+:root[data-theme='dark'] .m-message .m-message--description{color:var(--hoj-text-secondary)!important}
+
 :root[data-theme='dark'] .title-article .title-msg span a.c999{color:var(--hoj-text)!important}
 
 :root[data-theme='dark'] .container{background:var(--hoj-surface)!important}
@@ -225,7 +229,48 @@
 
 :root[data-theme='dark'] input.el-input__inner{background:var(--hoj-surface)!important}
 
-:root[data-theme='dark'] .v-note-wrapper{background:var(--hoj-surface)!important}
+:root[data-theme='dark'] .v-note-wrapper,
+:root[data-theme='dark'] .v-note-wrapper .v-note-op,
+:root[data-theme='dark'] .v-note-wrapper .v-note-panel,
+:root[data-theme='dark'] .v-note-wrapper .v-note-edit,
+:root[data-theme='dark'] .v-note-wrapper .content-input-wrapper,
+:root[data-theme='dark'] .v-note-wrapper .content-div,
+:root[data-theme='dark'] .v-note-wrapper .v-note-show,
+:root[data-theme='dark'] .v-note-wrapper .v-show-content,
+:root[data-theme='dark'] .v-note-wrapper .v-show-content-html,
+:root[data-theme='dark'] .v-note-wrapper .v-note-read-model,
+:root[data-theme='dark'] .v-note-wrapper .v-note-navigation-wrapper,
+:root[data-theme='dark'] .v-note-wrapper .v-note-navigation-content,
+:root[data-theme='dark'] .v-note-help-content,
+:root[data-theme='dark'] .v-note-help-show {
+  color: var(--hoj-text) !important;
+  background-color: var(--hoj-surface) !important;
+}
+
+:root[data-theme='dark'] .v-note-wrapper,
+:root[data-theme='dark'] .v-note-wrapper .v-note-op,
+:root[data-theme='dark'] .v-note-wrapper .v-note-panel {
+  border-color: var(--hoj-border) !important;
+}
+
+:root[data-theme='dark'] .v-note-wrapper .content-div {
+  caret-color: var(--hoj-text) !important;
+}
+
+:root[data-theme='dark'] .v-note-wrapper .v-note-op .op-icon:hover,
+:root[data-theme='dark'] .v-note-wrapper .v-note-op .op-icon:hover i,
+:root[data-theme='dark'] .v-note-wrapper .v-note-op .op-icon.selected,
+:root[data-theme='dark'] .v-note-wrapper .v-note-op .op-icon.selected i {
+  color: #111111 !important;
+  background-color: #e9e9eb !important;
+}
+
+:root[data-theme='dark'] textarea.auto-textarea-input {
+  color: var(--hoj-text) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
 
 :root[data-theme='dark'] .add-image-link{background:var(--hoj-surface)!important}
 

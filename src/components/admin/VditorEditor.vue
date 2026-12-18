@@ -57,9 +57,14 @@ export default {
       input: (markdown) => {
         if (markdown !== this.value) this.$emit('update:value', markdown)
       },
-      after: (editor) => {
-        this.editor = editor
-        if (this.value && editor.getValue() !== this.value) editor.setValue(this.value)
+      // Vditor's `after` hook does not receive the editor instance. The
+      // constructor instance is assigned in mounted() before asynchronous
+      // resource loading finishes and this callback runs.
+      after: () => {
+        const editor = this.editor
+        if (editor && this.value && editor.getValue() !== this.value) {
+          editor.setValue(this.value)
+        }
       }
     }
   },

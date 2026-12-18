@@ -2,22 +2,12 @@
   <section class="smart-hoj-settings">
     <div class="settings-intro">
       <div>
-        <h2>Smart HOJ 美化</h2>
-        <p>保留原版 HOJ 专用页面选择器与布局；设置独立保存在当前 OJ 浏览器配置中。</p>
+        <h2>Smart HOJ 设置</h2>
+        <p>当前主题已启用 Smart HOJ。设置独立保存在当前 OJ 浏览器配置中。</p>
       </div>
       <el-tag size="mini" type="info" class="oj-tag">{{ ojOrigin || '尚未选择 OJ' }}</el-tag>
     </div>
-
-    <el-card shadow="never" class="settings-card master-card">
-      <div class="master-row">
-        <div>
-          <strong>启用 Smart HOJ</strong>
-          <p>总开关关闭时，不会向页面注入任何美化样式。</p>
-        </div>
-        <el-switch v-model="config.enabled" active-color="#409EFF" inactive-color="#c0c4cc" :disabled="!ojOrigin" aria-label="启用 Smart HOJ 美化"></el-switch>
-      </div>
-      <p class="host-note"><i class="el-icon-info"></i> Smart HOJ 样式适用于所有 HOJ 实例（前端结构一致）；各 OJ 可独立启用和调整。</p>
-    </el-card>
+    <p class="host-note"><i class="el-icon-info"></i> Smart HOJ 样式适用于所有 HOJ 实例（前端结构一致）；各 OJ 可独立调整。</p>
 
     <template v-if="config.enabled">
       <el-card shadow="never" class="settings-card">
@@ -84,7 +74,7 @@
               size="small"
               class="length-input"
               :aria-label="field[1]"
-              placeholder="主题默认"
+              :placeholder="fieldPlaceholder(field[0])"
               @input="setLength(field[0], $event)"
             ></el-input>
           </div>
@@ -110,6 +100,7 @@ import {
   SMART_HOJ_OPTION_LABELS
 } from '@/common/smartHoj'
 import { applyTheme } from '@/common/theme'
+import { getSmartHojDefaultColor, getSmartHojDefaultLength } from '@/common/smartHojDefaultColors'
 
 export default {
   name: 'SmartHojSettings',
@@ -161,7 +152,14 @@ export default {
       if (this.isBackgroundUnavailable(this.config.builtinBackground)) this.config.builtinBackground = 'Custom'
     },
     fieldValue(key) {
-      return this.config.colors[key] === 'Default' ? '' : this.config.colors[key]
+      if (this.config.colors[key] !== 'Default') return this.config.colors[key]
+      const isLength = this.colorGroups.some((group) => group.fields.some((field) => field[0] === key && field[2] === 'length'))
+      return isLength
+        ? getSmartHojDefaultLength(key, this.config.builtinStyle)
+        : getSmartHojDefaultColor(key, this.config.builtinStyle)
+    },
+    fieldPlaceholder(key) {
+      return getSmartHojDefaultLength(key, this.config.builtinStyle) || '请输入长度'
     },
     setColor(key, value) {
       this.$set(this.config.colors, key, value || 'Default')
@@ -171,6 +169,7 @@ export default {
     },
     resetSettings() {
       this.config = JSON.parse(JSON.stringify(SMART_HOJ_DEFAULT_CONFIG))
+      this.config.enabled = true
       this.$message.success('Smart HOJ 设置已恢复默认')
     }
   }
@@ -184,9 +183,6 @@ export default {
 .settings-intro p { margin: 0; color: #7e8a99; font-size: 12px; line-height: 1.55; }
 .oj-tag { max-width: 44%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .settings-card { margin-bottom: 13px; border-color: #e8edf3; border-radius: 12px; }
-.master-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.master-row strong { font-size: 14px; }
-.master-row p { margin: 5px 0 0; color: #8491a1; font-size: 12px; }
 .host-note { margin: 13px 0 0; color: #8b96a5; font-size: 11px; line-height: 1.6; }
 .card-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .card-heading strong { color: #344256; font-size: 13px; }

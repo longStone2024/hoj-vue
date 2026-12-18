@@ -8,7 +8,7 @@
       :page-size="pageSize"
       @current-change="onChange"
       @size-change="onPageSizeChange"
-      :layout="layout"
+      :layout="resolvedLayout"
       :page-sizes="pageSizes"
       :current-page="current"
       :hide-on-single-page="total == 0"
@@ -17,6 +17,9 @@
 </template>
 
 <script>
+import { getSelectedOj } from '@/common/oj'
+import { getPageRepairConfig, PAGE_REPAIR_SETTINGS_EVENT } from '@/common/pageRepair'
+
 export default {
   name: 'pagination',
   props: {
@@ -51,8 +54,28 @@ export default {
       type: Boolean,
       default: false,
     },
+    pageMode: {
+      type: String,
+      default: 'other',
+    },
+  },
+  data() {
+    return { repairConfig: getPageRepairConfig(getSelectedOj()) }
+  },
+  computed: {
+    resolvedLayout() {
+      const parts = String(this.layout || '').split(',').map(part => part.trim()).filter(Boolean)
+      if (this.pageMode === 'submission' && this.repairConfig.submissionJump) {
+        return 'jumper, prev, next, sizes'
+      }
+      if (this.pageMode !== 'submission' && this.repairConfig.otherPagerJump && !parts.includes('jumper')) {
+        parts.push('jumper')
+      }
+      return parts.join(', ')
+    }
   },
   created() {
+    window.addEventListener(PAGE_REPAIR_SETTINGS_EVENT, this.refreshRepairConfig)
     let screenWidth = window.screen.width;
     if (screenWidth < 768) {
       this.isMobile = true;
@@ -60,7 +83,13 @@ export default {
       this.isMobile = false;
     }
   },
+  beforeDestroy() {
+    window.removeEventListener(PAGE_REPAIR_SETTINGS_EVENT, this.refreshRepairConfig)
+  },
   methods: {
+    refreshRepairConfig() {
+      this.repairConfig = getPageRepairConfig(getSelectedOj())
+    },
     onChange(page) {
       if (page < 1) {
         page = 1;

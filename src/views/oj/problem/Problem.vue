@@ -1,5 +1,5 @@
 <template>
-  <div :class="bodyClass">
+  <div :class="bodyClass" class="smart-hoj-scoped">
     <div id="problem-main">
       <!--problem main-->
       <el-row class="problem-box" 
@@ -74,6 +74,18 @@
                       >{{
                         $t('m.Contest_Problem')
                       }}</el-tag>
+                    </span>
+                    <span
+                      v-else-if="problemData.tags.length > 0 && defaultShowTags"
+                    >
+                      <el-tag
+                        v-for="(tag, index) in problemData.tags"
+                        :key="index"
+                        size="small"
+                        :color="tag.color ? tag.color : '#409eff'"
+                        effect="dark"
+                        style="margin-right:5px;margin-top:2px"
+                      >{{ tag.name }}</el-tag>
                     </span>
                     <span
                       v-else-if="problemData.tags.length > 0"
@@ -203,6 +215,17 @@
                           @click="goUserHome(problemData.problem.author)"
                         >{{ problemData.problem.author }}</el-link></span><br />
                     </template>
+                    <el-button
+                      v-if="problemToolsConfig.cphEnabled"
+                      size="small"
+                      type="primary"
+                      plain
+                      icon="el-icon-upload2"
+                      class="cph-import-button my-mini-button"
+                      :loading="cphImporting"
+                      :disabled="!cphTests.length"
+                      @click="importToCPH"
+                    >{{ cphImporting ? '正在导入…' : '导入到CPH' }}</el-button>
                   </div>
                 </div>
 
@@ -210,7 +233,7 @@
                   <template v-if="problemData.problem.description">
                     <p class="title section-title">
                       <span>{{ $t('m.Description') }}</span>
-                      <a class="copy" title="复制描述 Markdown" aria-label="复制描述 Markdown" v-clipboard:copy="problemData.problem.description" v-clipboard:success="onCopy" v-clipboard:error="onCopyError"><i class="el-icon-document-copy"></i></a>
+                      <a v-if="problemToolsConfig.copyMarkdownEnabled" class="copy" title="复制描述 Markdown" aria-label="复制描述 Markdown" v-clipboard:copy="problemData.problem.description" v-clipboard:success="onCopy" v-clipboard:error="onCopyError"><i class="el-icon-document-copy"></i></a>
                     </p>
                     <Markdown
                       class="md-content"
@@ -222,7 +245,7 @@
                   <template v-if="problemData.problem.input">
                     <p class="title section-title">
                       <span>{{ $t('m.Input') }}</span>
-                      <a class="copy" title="复制输入描述 Markdown" aria-label="复制输入描述 Markdown" v-clipboard:copy="problemData.problem.input" v-clipboard:success="onCopy" v-clipboard:error="onCopyError"><i class="el-icon-document-copy"></i></a>
+                      <a v-if="problemToolsConfig.copyMarkdownEnabled" class="copy" title="复制输入描述 Markdown" aria-label="复制输入描述 Markdown" v-clipboard:copy="problemData.problem.input" v-clipboard:success="onCopy" v-clipboard:error="onCopyError"><i class="el-icon-document-copy"></i></a>
                     </p>
                     <Markdown
                       class="md-content"
@@ -234,7 +257,7 @@
                   <template v-if="problemData.problem.output">
                     <p class="title section-title">
                       <span>{{ $t('m.Output') }}</span>
-                      <a class="copy" title="复制输出描述 Markdown" aria-label="复制输出描述 Markdown" v-clipboard:copy="problemData.problem.output" v-clipboard:success="onCopy" v-clipboard:error="onCopyError"><i class="el-icon-document-copy"></i></a>
+                      <a v-if="problemToolsConfig.copyMarkdownEnabled" class="copy" title="复制输出描述 Markdown" aria-label="复制输出描述 Markdown" v-clipboard:copy="problemData.problem.output" v-clipboard:success="onCopy" v-clipboard:error="onCopyError"><i class="el-icon-document-copy"></i></a>
                     </p>
                     <Markdown
                       class="md-content"
@@ -284,7 +307,7 @@
                   <template v-if="problemData.problem.hint">
                     <p class="title section-title">
                       <span>{{ $t('m.Hint') }}</span>
-                      <a class="copy" title="复制提示 Markdown" aria-label="复制提示 Markdown" v-clipboard:copy="problemData.problem.hint" v-clipboard:success="onCopy" v-clipboard:error="onCopyError"><i class="el-icon-document-copy"></i></a>
+                      <a v-if="problemToolsConfig.copyMarkdownEnabled" class="copy" title="复制提示 Markdown" aria-label="复制提示 Markdown" v-clipboard:copy="problemData.problem.hint" v-clipboard:success="onCopy" v-clipboard:error="onCopyError"><i class="el-icon-document-copy"></i></a>
                     </p>
                     <Markdown
                       class="hint-content"
@@ -857,7 +880,19 @@ import {
 } from "@/common/constants";
 import { pie, largePie } from "./chartData";
 import api from "@/common/api";
+import axios from "axios";
 import myMessage from "@/common/message";
+import { getSelectedOj } from "@/common/oj";
+import {
+  buildCphProblemPayload,
+  getProblemToolsConfig,
+  normalizeCphTests,
+  PROBLEM_TOOLS_SETTINGS_EVENT
+} from "@/common/problemTools";
+import { getPageRepairConfig, PAGE_REPAIR_SETTINGS_EVENT } from "@/common/pageRepair";
+
+const cphHttp = axios.create({ timeout: 10000 });
+const CPH_API_URL = "http://localhost:27121/";
 import { addCodeBtn } from "@/common/codeblock";
 import CodeMirror from "@/components/oj/common/CodeMirror.vue";
 import Pagination from "@/components/oj/common/Pagination";
@@ -938,6 +973,9 @@ export default {
       openTestCaseDrawer: false,
       openFocusMode: false,
       showProblemHorizontalMenu: false,
+      problemToolsConfig: getProblemToolsConfig(getSelectedOj()),
+      defaultShowTags: getPageRepairConfig(getSelectedOj()).defaultShowTags,
+      cphImporting: false,
     };
   },
   created() {
@@ -957,6 +995,8 @@ export default {
       this.trainingID = this.$route.params.trainingID;
       this.showProblemHorizontalMenu = true;
     }
+    window.addEventListener(PROBLEM_TOOLS_SETTINGS_EVENT, this.refreshProblemToolsConfig);
+    window.addEventListener(PAGE_REPAIR_SETTINGS_EVENT, this.refreshPageRepairConfig);
   },
 
   mounted() {
@@ -1762,6 +1802,47 @@ export default {
         fontSize: this.fontSize,
         tabSize: this.tabSize,
       });
+    },
+    refreshProblemToolsConfig() {
+      this.problemToolsConfig = getProblemToolsConfig(getSelectedOj());
+    },
+    refreshPageRepairConfig() {
+      this.defaultShowTags = getPageRepairConfig(getSelectedOj()).defaultShowTags;
+    },
+    async importToCPH() {
+      if (this.cphImporting) return;
+      const problem = this.problemData && this.problemData.problem;
+      const payload = buildCphProblemPayload(
+        problem,
+        this.problemID,
+        window.location.href,
+        this.problemToolsConfig.realCPHurl
+      );
+      if (!payload) {
+        myMessage.warning('当前题目没有可导入的样例数据');
+        return;
+      }
+
+      this.cphImporting = true;
+      try {
+        const response = await cphHttp.post(CPH_API_URL, payload, {
+          headers: { 'Content-Type': 'application/json' }
+        });
+        if (response.status === 200) {
+          myMessage.success('题目已成功导入到 CPH！');
+        } else {
+          myMessage.error(`导入失败：CPH 返回状态码 ${response.status}`);
+        }
+      } catch (error) {
+        const status = error && error.response && error.response.status;
+        if (status) {
+          myMessage.error(`导入失败：CPH 返回状态码 ${status}`);
+        } else {
+          myMessage.error('无法连接 CPH。请确认 CPH 正在运行并监听本机 27121 端口，且浏览器允许此页面访问本地服务。');
+        }
+      } finally {
+        this.cphImporting = false;
+      }
     }
   },
   computed: {
@@ -1774,6 +1855,10 @@ export default {
       "canSubmit",
       "websiteConfig"
     ]),
+    cphTests() {
+      const problem = this.problemData && this.problemData.problem
+      return normalizeCphTests(problem && problem.examples)
+    },
     contest() {
       return this.$store.state.contest.contest;
     },
@@ -1843,6 +1928,10 @@ export default {
       }
     },
   },
+  beforeDestroy() {
+    window.removeEventListener(PROBLEM_TOOLS_SETTINGS_EVENT, this.refreshProblemToolsConfig);
+    window.removeEventListener(PAGE_REPAIR_SETTINGS_EVENT, this.refreshPageRepairConfig);
+  },
   beforeRouteLeave(to, from, next) {
     this.beforeLeaveDo(from.params.contestID)
     if(this.$route.name === "ContestFullProblemDetails"){
@@ -1911,6 +2000,10 @@ a {
   line-height: 1.8;
   margin-bottom: 10px;
   font-size: 14px;
+}
+.cph-import-button.my-mini-button {
+  padding: 5px 10px;
+  font-size: 12px;
 }
 
 .extra-file {
@@ -2197,4 +2290,104 @@ a {
   border-color: #67c23a;
   color: #fff;
 }
+
+
+
+/* Smart HOJ component-owned rules; scoped automatically by Vue Loader. */
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .question-intr { background:rgba(255,255,255,0.69); border:0; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .question-intr { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .question-intr::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] pre { background:rgba(255,255,255,0.69); background:rgba(255,255,255,0.69) !important; border:0 !important; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] pre::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .question-intr { background:rgba(55,55,63,0.69); border:0; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .question-intr { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .question-intr::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] pre { background:rgba(55,55,63,0.69); background:rgba(55,55,63,0.69) !important; border:0 !important; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] pre::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .question-intr { background:rgba(255,255,255,0.753); border:0; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .question-intr { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .question-intr::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] pre { background:rgba(255,255,255,0.753); background:rgba(255,255,255,0.753) !important; border:0 !important; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] pre::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .question-intr { background:rgba(55,55,63,0.753); border:0; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .question-intr { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .question-intr::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] pre { background:rgba(55,55,63,0.753); background:rgba(55,55,63,0.753) !important; border:0 !important; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] pre::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .question-intr { background:#fff; border:0; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .question-intr { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .question-intr::before { corner-shape:unset; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] pre { background:#fff; background:#fff !important; border:0 !important; border-radius:3px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] pre::before { corner-shape:unset; border-radius:3px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .question-intr { background:#37373f; border:0; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .question-intr { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .question-intr::before { corner-shape:unset; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] pre { background:#37373f; background:#37373f !important; border:0 !important; border-radius:3px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] pre::before { corner-shape:unset; border-radius:3px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .question-intr { background:linear-gradient(180deg,#f7f7f7,#ddd); border:0; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .question-intr { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .question-intr::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] pre { background:linear-gradient(0deg,#f7f7f7,#ddd); background:linear-gradient(0deg,#f7f7f7,#ddd) !important; border:0 !important; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] pre::before { corner-shape:unset; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .question-intr { background:linear-gradient(180deg,#333340,#17172f); border:0; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .question-intr { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .question-intr::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] pre { background:linear-gradient(180deg,#333340,#17172f); background:linear-gradient(180deg,#333340,#17172f) !important; border:0 !important; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] pre::before { corner-shape:unset; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .question-intr { background:rgba(255,255,255,0.69); border:0; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .question-intr { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .question-intr::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] pre { background:rgba(255,255,255,0.69); background:rgba(255,255,255,0.69) !important; border:0 !important; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultLight"] pre::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .question-intr { background:rgba(55,55,63,0.69); border:0; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .question-intr { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .question-intr::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] pre { background:rgba(55,55,63,0.69); background:rgba(55,55,63,0.69) !important; border:0 !important; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="defaultDark"] pre::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .question-intr { background:rgba(255,255,255,0.753); border:0; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .question-intr { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] .question-intr::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] pre { background:rgba(255,255,255,0.753); background:rgba(255,255,255,0.753) !important; border:0 !important; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="classicLight"] pre::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .question-intr { background:rgba(55,55,63,0.753); border:0; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .question-intr { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] .question-intr::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] pre { background:rgba(55,55,63,0.753); background:rgba(55,55,63,0.753) !important; border:0 !important; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="classicDark"] pre::before { corner-shape:unset; border-radius:10px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .question-intr { background:#fff; border:0; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .question-intr { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] .question-intr::before { corner-shape:unset; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] pre { background:#fff; background:#fff !important; border:0 !important; border-radius:3px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="materialLight"] pre::before { corner-shape:unset; border-radius:3px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .question-intr { background:#37373f; border:0; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .question-intr { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] .question-intr::before { corner-shape:unset; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] pre { background:#37373f; background:#37373f !important; border:0 !important; border-radius:3px; }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="materialDark"] pre::before { corner-shape:unset; border-radius:3px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .question-intr { background:linear-gradient(180deg,#f7f7f7,#ddd); border:0; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .question-intr { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] .question-intr::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] pre { background:linear-gradient(0deg,#f7f7f7,#ddd); background:linear-gradient(0deg,#f7f7f7,#ddd) !important; border:0 !important; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismLight"] pre::before { corner-shape:unset; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .question-intr { background:linear-gradient(180deg,#333340,#17172f); border:0; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .question-intr { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] .question-intr::before { corner-shape:unset; border-radius:15px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] pre { background:linear-gradient(180deg,#333340,#17172f); background:linear-gradient(180deg,#333340,#17172f) !important; border:0 !important; border-radius:6px; }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] pre { transform:translateZ(0); }
+.smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] pre::before { corner-shape:unset; border-radius:6px; }
 </style>
