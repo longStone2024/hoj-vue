@@ -276,13 +276,16 @@ function safeLength(value) {
   return /^(?:0|\d+(?:\.\d+)?)(?:px|rem|em|%)$/i.test(candidate) ? candidate : ''
 }
 
-function colorOverrides(colors) {
+function colorOverrides(colors, liquidGlassCards = false) {
   const rules = []
   Object.keys(CSS_COLOR_SELECTORS).forEach((key) => {
     const color = safeColor(colors[key])
     if (!color) return
     const property = ['TextDark', 'TextDarkDisabled', 'TextLight', 'TextBlue', 'TextLink'].includes(key) ? 'color' : 'background-color'
-    rules.push(`${CSS_COLOR_SELECTORS[key]}{${property}:${color}!important}`)
+    const selectors = key === 'CardBackground' && liquidGlassCards
+      ? CSS_COLOR_SELECTORS[key].split(',').filter(selector => !['.el-card::before', '.glass-card::before', '.el-tabs--border-card::before'].includes(selector)).join(',')
+      : CSS_COLOR_SELECTORS[key]
+    rules.push(`${selectors}{${property}:${color}!important}`)
   })
   const text = safeColor(colors.TextDark)
   const link = safeColor(colors.TextLink)
@@ -319,7 +322,6 @@ function optionOverrides(options) {
   if (!options.GPURendering) rules.push('.el-card::before,.glass-card::before,.el-tabs--border-card::before{transform:none!important}')
   if (!options.SmoothCorner) rules.push('.el-card,.glass-card,.el-tabs--border-card{corner-shape:unset!important}')
   else rules.push('.el-card,.glass-card,.el-tabs--border-card{corner-shape:squircle}')
-  if (options.LiquidGlassUI && !options.HighPerformanceMode) rules.push('.el-card::before,.glass-card::before,.el-tabs--border-card::before{background:rgba(255,255,255,.18)!important;backdrop-filter:blur(14px) saturate(1.35)!important;box-shadow:0 8px 16px rgba(32,38,136,.2),inset 0 0 8px rgba(255,255,255,.08)!important}')
   if (options.HighPerformanceMode) rules.push('.el-card::before,.glass-card::before,.el-tabs--border-card::before{backdrop-filter:none!important;background:rgba(255,255,255,.93)!important}')
   if (options.MemorizingFont) rules.push('body,*:not(pre,pre *,code,code *,textarea,.CodeMirror *){font-family:"Sans Forgetica Regular","Noto Sans SC",sans-serif!important}')
   if (!options.BetterIDE) rules.push('.CodeMirror,.CodeMirror *{font-family:monospace!important;box-shadow:none!important}')
@@ -425,13 +427,12 @@ export function buildSmartHojCss(input, _hostname, pathname) {
   if (currentPath === '/admin' || currentPath.indexOf('/admin/') === 0) pageStyles.push(normalizeLegacyScopedSelectors(theme.admin))
   if (currentPath === '/new' || currentPath.indexOf('/new/') === 0) pageStyles.push(normalizeLegacyScopedSelectors(theme.new))
   // The translated Stylus helpers return CSS text, which is appended alongside the original compiled rules.
-  const cardSelector = '.el-card,.glass-card,.el-tabs--border-card'
-  const cardBackground = safeColor(config.colors.CardBackground) || '#FFFFFFB0'
+  const cardSelector = 'div.el-card,.el-tabs--border-card,.glass-card'
   const glassBackground = '#FFFFFF2A'
   const performanceBackground = '#FFFFFFEE'
   const customEffects = [
     config.options.LiquidGlassUI && !config.options.HighPerformanceMode
-      ? liquidGlassCss(cardSelector, glassBackground, true, true, config.options.GPURendering)
+      ? liquidGlassCss(cardSelector, glassBackground, true, false, config.options.GPURendering)
       : '',
     config.options.HighPerformanceMode
       ? acrylicCss(cardSelector, performanceBackground, '', 1, true, true, true)
@@ -444,7 +445,8 @@ export function buildSmartHojCss(input, _hostname, pathname) {
     '.hoj-navbar .el-menu-item:hover,.hoj-navbar .el-menu-item.is-active,.hoj-navbar .el-submenu__title:hover,.hoj-navbar .el-submenu.is-active>.el-submenu__title{background:transparent!important;background-image:none!important}',
     '.hoj-navbar-dropdown .el-menu-item:hover,.hoj-navbar-dropdown .el-menu-item.is-active,.hoj-navbar-dropdown .el-dropdown-menu__item:hover{background:transparent!important;background-image:none!important}'
   ].join('\n')
-  return pageStyles.concat([colorOverrides(config.colors), optionOverrides(config.options), backgroundOverride(config), customEffects, navigationHoverOverrides]).filter(Boolean).join('\n')
+  const liquidGlassCards = config.options.LiquidGlassUI && !config.options.HighPerformanceMode
+  return pageStyles.concat([colorOverrides(config.colors, liquidGlassCards), optionOverrides(config.options), backgroundOverride(config), customEffects, navigationHoverOverrides]).filter(Boolean).join('\n')
 }
 
 function setSmartHojScopeTheme(root, themeKey) {

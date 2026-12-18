@@ -351,7 +351,6 @@
 
 :root[data-theme='dark'] .configuration-page:not(.initial-setup-page) {
   color: var(--hoj-text) !important;
-  background-color: var(--hoj-page-bg) !important;
 }
 
 :root[data-theme='dark'] .configuration-panel,

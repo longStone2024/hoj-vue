@@ -13,7 +13,7 @@ export const OJ_SPECIAL_FEATURES = [
   { key: 'backgroundImageHost', label: '背景图床' },
   { key: 'publicTrainingLeaderboard', label: '公开训练榜单' },
   { key: 'mentionMe', label: '@我的' },
-  { key: 'submissionPageJump', label: '评测列表 API 总页数不可信（禁用 pager）' }
+  { key: 'submissionPageJump', label: '评测分页修复' }
 ]
 
 function createDefaultFeatures() {
