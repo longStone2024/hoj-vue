@@ -267,6 +267,7 @@
         :font-size="fontSize"
         :tab-size="tabSize"
         @update:value="onEditorCodeChange"
+        @ready="onMonacoReady"
       />
       <codemirror
         v-else
@@ -627,6 +628,7 @@ export default {
   data() {
     return {
       editorSettings: getEditorSettings(getSelectedOj()),
+      monacoReady: false,
       options: {
         // codemirror options
         tabSize: this.tabSize,
@@ -686,21 +688,50 @@ export default {
   },
   mounted() {
     utils.getLanguages().then((languages) => {
-      let mode = {};
+      const mode = {};
       languages.forEach((lang) => {
         mode[lang.name] = lang.contentType;
       });
       this.mode = mode;
-      this.editor.setOption("mode", this.mode[this.language]);
+      if ((this.editorSettings.submissionEditor !== 'monaco' || this.monacoReady) && this.mode[this.language]) {
+        this.editor.setOption('mode', this.mode[this.language]);
+      }
     });
-    this.editor.setOption("theme", this.theme);
-    this.editor.setSize('100%', this.height);
-    this.editor.on("inputRead", (instance, changeObj) => {
-      if (changeObj.text && changeObj.text.length > 0) {
-      let c = changeObj.text[0].charAt(changeObj.text[0].length - 1)
-        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) {
-          instance.showHint({ completeSingle:false });
-        }
+    // CodeMirror is synchronous; Monaco is created asynchronously by its child.
+    // Wait for that child’s ready event before calling the adapter API.
+    if (this.editorSettings.submissionEditor !== 'monaco') this.initializeEditorControls();
+  },
+  methods: {
+    reloadEditorSettings() {
+      const previousEditor = this.editorSettings.submissionEditor
+      this.editorSettings = getEditorSettings(getSelectedOj())
+      if (previousEditor === this.editorSettings.submissionEditor) return
+      this.monacoReady = false
+      this.$nextTick(() => {
+        if (this.editorSettings.submissionEditor !== 'monaco') this.initializeEditorControls()
+      })
+    },
+    onMonacoReady() {
+      this.monacoReady = true
+      this.initializeEditorControls()
+    },
+    initializeEditorControls() {
+      const editor = this.editor
+      if (!editor) return
+      if (this.mode[this.language]) editor.setOption('mode', this.mode[this.language])
+      editor.setOption('theme', this.theme)
+      editor.setSize('100%', this.height)
+      editor.on('inputRead', this.handleInputRead)
+      this.$nextTick(() => {
+        if (this.editor) this.editor.refresh()
+      })
+    },
+    handleInputRead(instance, changeObj) {
+      if (!changeObj.text || !changeObj.text.length) return
+      const text = changeObj.text[0]
+      const lastCharacter = text.charAt(text.length - 1)
+      if ((lastCharacter >= 'a' && lastCharacter <= 'z') || (lastCharacter >= 'A' && lastCharacter <= 'Z')) {
+        instance.showHint({ completeSingle: false })
       }
       // if (/\w|\./g.test(changeObj.text) && changeObj.origin !== "complete") {
       //   instance.showHint({
@@ -709,14 +740,6 @@ export default {
       //     range: 1000, // 附近多少行代码匹配
       //   });
       // }
-    });
-    this.$nextTick(() => {
-      this.editor.refresh();
-    })
-  },
-  methods: {
-    reloadEditorSettings() {
-      this.editorSettings = getEditorSettings(getSelectedOj())
     },
     onEditorCodeChange(newCode) {
       this.$emit("update:value", newCode);

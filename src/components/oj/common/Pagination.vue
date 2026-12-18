@@ -3,7 +3,7 @@
     <el-pagination
       background
       :small="isMobile"
-      :total="total"
+      :total="paginationTotal"
       :pager-count="5"
       :page-size="pageSize"
       @current-change="onChange"
@@ -11,7 +11,7 @@
       :layout="resolvedLayout"
       :page-sizes="pageSizes"
       :current-page="current"
-      :hide-on-single-page="total == 0"
+      :hide-on-single-page="total === 0 && !showUnknownSubmissionJumper"
     ></el-pagination>
   </div>
 </template>
@@ -58,11 +58,23 @@ export default {
       type: String,
       default: 'other',
     },
+    unknownPageCount: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return { repairConfig: getPageRepairConfig(getSelectedOj()) }
   },
   computed: {
+    showUnknownSubmissionJumper() {
+      return this.pageMode === 'submission' && this.unknownPageCount && this.repairConfig.submissionJump
+    },
+    paginationTotal() {
+      // Element UI caps the jumper at page 1 when total=0. Null marks the page count
+      // as unknown, allowing a manual page jump without pretending an API total exists.
+      return this.showUnknownSubmissionJumper ? null : this.total
+    },
     resolvedLayout() {
       const parts = String(this.layout || '').split(',').map(part => part.trim()).filter(Boolean)
       if (this.pageMode === 'submission' && this.repairConfig.submissionJump) {
