@@ -33,6 +33,21 @@
       type="file"
       @change="uploadFileChange"
     />
+    <input
+      ref="vditorImageInput"
+      style="display: none"
+      type="file"
+      accept="image/*"
+      multiple
+      @change="onVditorImageChange"
+    />
+    <input
+      ref="vditorFileInput"
+      style="display: none"
+      type="file"
+      multiple
+      @change="onVditorFileChange"
+    />
   </div>
 </template>
 
@@ -43,8 +58,9 @@ import 'vditor/dist/index.css'
 import { addCodeBtn } from '@/common/codeblock'
 import { getSelectedOj } from '@/common/oj'
 import { EDITOR_SETTINGS_EVENT, getEditorSettings } from '@/common/editorSettings'
-// to check DarkMode, Smart HOJ DarkMode is delete now
 import { getThemePreference } from '@/common/theme'
+
+const MAX_VDITOR_IMAGE_SIZE = 4 * 1024 * 1024
 
 export default {
   name: 'Editor',
@@ -96,11 +112,18 @@ export default {
   },
   computed: {
     ...mapGetters(['isAdminRole', 'isGroupAdmin']),
+    hasVditorUploadRole() {
+      return (this.editorSettings.uploadMode === 'group' && Boolean(this.editorSettings.uploadGroupId)) ||
+        this.editorSettings.uploadMode === 'admin'
+    },
+    canUploadVditorImage() {
+      return this.hasVditorUploadRole && Boolean(this.editorSettings.enableImageUpload)
+    },
+    canUploadVditorFile() {
+      return this.hasVditorUploadRole && Boolean(this.editorSettings.enableFileUpload)
+    },
     canUploadVditor() {
-      const hasUploadRole = this.editorSettings.uploadMode === 'group'
-        ? this.isGroupAdmin && Boolean(this.editorSettings.uploadGroupId)
-        : this.isAdminRole
-      return hasUploadRole && (this.editorSettings.enableImageUpload || this.editorSettings.enableFileUpload)
+      return this.canUploadVditorImage || this.canUploadVditorFile
     }
   },
   created() {
@@ -127,7 +150,6 @@ export default {
       }
       return getThemePreference() === 'dark'
     },
-
     applyVditorTheme(isDark) {
       if (!this.vditorInstance || !this.vditorReady) return
       this.vditorInstance.setTheme(
@@ -136,14 +158,12 @@ export default {
         isDark ? 'dracula' : 'arduino-light'
       )
     },
-
     onThemeChange(event) {
       const nextDark = this.resolveIsDarkTheme(event && event.detail)
       if (nextDark === this.isDarkTheme) return
       this.isDarkTheme = nextDark
       this.applyVditorTheme(nextDark)
     },
-
     onThemeStorageChange(event) {
       if (event.key !== 'hoj:theme-preference') return
       const nextDark = this.resolveIsDarkTheme()
@@ -154,7 +174,12 @@ export default {
     reloadEditorSettings() {
       this.editorSettings = getEditorSettings(getSelectedOj())
     },
-        syncVditor() {
+    getVditorGroupId() {
+      return this.editorSettings.uploadMode === 'group'
+        ? this.editorSettings.uploadGroupId
+        : ''
+    },
+    syncVditor() {
       if (this.editorSettings.markdownEditor !== 'vditor') {
         this.destroyVditor()
         return
@@ -172,11 +197,33 @@ export default {
         'line', 'code', 'inline-code', 'table', 'undo', 'redo',
         'edit-mode', 'both', 'preview', 'outline', 'fullscreen', 'help'
       ]
-      if (this.canUploadVditor) toolbar.splice(toolbar.indexOf('undo'), 0, 'upload')
+
+      const customUploadTools = []
+      if (this.canUploadVditorImage) {
+        customUploadTools.push({
+          name: 'upload-image',
+          tipPosition: 'n',
+          tip: '上传图片 (≤4MB)',
+          icon: '<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><path d="M928 160H96c-17.7 0-32 14.3-32 32v640c0 17.7 14.3 32 32 32h832c17.7 0 32-14.3 32-32V192c0-17.7-14.3-32-32-32zM338 304c35.3 0 64 28.7 64 64s-28.7 64-64 64-64-28.7-64-64 28.7-64 64-64zm513.9 437.1l-165.4-212c-3.1-4-8.8-4.7-12.8-1.6-0.6 0.5-1.1 1-1.6 1.6l-110 141-68.6-87.9c-3.1-4-8.8-4.7-12.8-1.6-0.6 0.5-1.1 1-1.6 1.6L172.1 741.1c-2.5 3.2-1.9 7.8 1.3 10.3 1.3 1 2.9 1.6 4.5 1.6h668.2c4.1 0 7.4-3.3 7.4-7.4 0-1.6-0.5-3.2-1.6-4.5z"/></svg>',
+          click: () => this.triggerVditorImageUpload()
+        })
+      }
+      if (this.canUploadVditorFile) {
+        customUploadTools.push({
+          name: 'upload-file',
+          tipPosition: 'n',
+          tip: this.$t('m.Upload_file'),
+          icon: '<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><path d="M518.3 459a8 8 0 0 0-12.6 0l-112 141.7a7.98 7.98 0 0 0 6.3 12.9h73.9V856c0 4.4 3.6 8 8 8h60c4.4 0 8-3.6 8-8V613.7H624c6.7 0 10.4-7.7 6.3-12.9L518.3 459z"/><path d="M811.4 366.7C765.6 245.9 648.9 160 512.2 160S258.8 245.8 213 366.6C127.3 389.1 64 467.2 64 560c0 110.5 89.5 200 199.9 200H304c4.4 0 8-3.6 8-8v-60c0-4.4-3.6-8-8-8h-40.1c-33.7 0-65.4-13.4-89-37.7-23.5-24.2-36-56.8-34.9-90.6 0.9-26.4 9.9-51.2 26.2-72.1 16.7-21.3 40.1-36.8 66.1-43.7l37.9-9.9 13.9-36.6c8.6-22.8 20.6-44.1 35.7-63.4a245.6 245.6 0 0 1 52.4-49.9c41.1-28.9 89.5-44.2 140-44.2s98.9 15.3 140 44.2c19.9 14 37.5 30.8 52.4 49.9 15.1 19.3 27.1 40.7 35.7 63.4l13.8 36.5 37.8 10C846.1 454.5 884 503.8 884 560c0 33.1-12.9 64.3-36.3 87.7a123.07 123.07 0 0 1-87.6 36.3H720c-4.4 0-8 3.6-8 8v60c0 4.4 3.6 8 8 8h40.1C870.5 760 960 670.5 960 560c0-92.7-63.1-170.7-148.6-193.3z"/></svg>',
+          click: () => this.triggerVditorFileUpload()
+        })
+      }
+      if (customUploadTools.length) {
+        toolbar.splice(toolbar.indexOf('undo'), 0, ...customUploadTools)
+      }
 
       const accept = []
-      if (this.editorSettings.enableImageUpload) accept.push('image/*')
-      if (this.editorSettings.enableFileUpload) accept.push('.pdf', '.zip', '.txt', '.md')
+      if (this.canUploadVditorImage) accept.push('image/*')
+      if (this.canUploadVditorFile) accept.push('.pdf', '.zip', '.txt', '.md')
 
       const locale = String((this.$i18n && this.$i18n.locale) || 'zh-CN').toLowerCase()
       const lang = locale.indexOf('ja') === 0 ? 'ja_JP'
@@ -247,42 +294,105 @@ export default {
         this.$refs.vditorContainer.innerHTML = ''
       }
     },
+    triggerVditorImageUpload() {
+      if (!this.canUploadVditorImage) return
+      if (this.$refs.vditorImageInput) this.$refs.vditorImageInput.click()
+    },
+    triggerVditorFileUpload() {
+      if (!this.canUploadVditorFile) return
+      if (this.$refs.vditorFileInput) this.$refs.vditorFileInput.click()
+    },
+    async onVditorImageChange(event) {
+      const files = Array.from((event.target && event.target.files) || [])
+      try {
+        for (const file of files) {
+          await this.uploadSingleVditorImage(file)
+        }
+      } finally {
+        if (event.target) event.target.value = ''
+      }
+    },
+    async onVditorFileChange(event) {
+      const files = Array.from((event.target && event.target.files) || [])
+      try {
+        for (const file of files) {
+          await this.uploadSingleVditorFile(file)
+        }
+      } finally {
+        if (event.target) event.target.value = ''
+      }
+    },
+    async uploadSingleVditorImage(file) {
+      const oj = getSelectedOj()
+      if (!this.canUploadVditorImage) return false
+      if (file.size > MAX_VDITOR_IMAGE_SIZE) {
+        this.$message.error(`${file.name} 大小超过 4MB 限制`)
+        return false
+      }
+      try {
+        const formData = new FormData()
+        formData.append('image', file)
+        const groupId = this.getVditorGroupId()
+        if (groupId) formData.append('gid', groupId)
+
+        const response = await this.$http({
+          url: '/api/file/upload-md-img',
+          method: 'post',
+          data: formData,
+          headers: { 'Content-Type': 'multipart/form-data' }
+        })
+        const result = response && response.data && response.data.data
+        if (!result || !result.link || !this.vditorInstance || !this.vditorReady) {
+          throw new Error('upload failed')
+        }
+        if (result.fileId != null) {
+          this.img_file[result.link] = result.fileId
+        }
+        this.vditorInstance.insertValue(`\n![${file.name}](${oj + result.link})\n`)
+        return true
+      } catch (error) {
+        this.$message.error(this.$t('m.Editor_UploadFailed'))
+        return false
+      }
+    },
+    async uploadSingleVditorFile(file) {
+      const oj = getSelectedOj()
+      if (!this.canUploadVditorFile) return false
+      try {
+        const formData = new FormData()
+        formData.append('file', file)
+        const groupId = this.getVditorGroupId()
+        if (groupId) formData.append('gid', groupId)
+
+        const response = await this.$http({
+          url: '/api/file/upload-md-file',
+          method: 'post',
+          data: formData,
+          headers: { 'Content-Type': 'multipart/form-data' }
+        })
+        const result = response && response.data && response.data.data
+        if (!result || !result.link || !this.vditorInstance || !this.vditorReady) {
+          throw new Error('upload failed')
+        }
+        this.vditorInstance.insertValue(`\n[${file.name}](${oj + result.link})\n`)
+        return true
+      } catch (error) {
+        this.$message.error(this.$t('m.Editor_UploadFailed'))
+        return false
+      }
+    },
     async uploadVditorFiles(files) {
       if (!this.canUploadVditor) return this.$t('m.Editor_UploadFailed')
-      const groupId = this.editorSettings.uploadMode === 'group'
-        ? this.editorSettings.uploadGroupId
-        : ''
-
       for (const file of files) {
         const isImage = /^image\//i.test(file.type) || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(file.name || '')
-        if (isImage && !this.editorSettings.enableImageUpload) continue
-        if (!isImage && !this.editorSettings.enableFileUpload) continue
-
-        try {
-          const formData = new FormData()
-          formData.append(isImage ? 'image' : 'file', file)
-          if (groupId) formData.append('gid', groupId)
-
-          const response = await this.$http({
-            url: isImage ? '/api/file/upload-md-img' : '/api/file/upload-md-file',
-            method: 'post',
-            data: formData,
-            headers: { 'Content-Type': 'multipart/form-data' }
-          })
-          const result = response && response.data && response.data.data
-          if (!result || !result.link || !this.vditorInstance || !this.vditorReady) {
-            throw new Error('upload failed')
-          }
-          if (isImage && result.fileId != null) {
-            this.img_file[result.link] = result.fileId
-          }
-          const markdown = isImage
-            ? `![${file.name}](${result.link})`
-            : `[${file.name}](${result.link})`
-          this.vditorInstance.insertValue(`\n${markdown}\n`)
-        } catch (error) {
-          this.$message.error(this.$t('m.Editor_UploadFailed'))
-          return this.$t('m.Editor_UploadFailed')
+        if (isImage) {
+          if (!this.canUploadVditorImage) continue
+          const ok = await this.uploadSingleVditorImage(file)
+          if (!ok) return this.$t('m.Editor_UploadFailed')
+        } else {
+          if (!this.canUploadVditorFile) continue
+          const ok = await this.uploadSingleVditorFile(file)
+          if (!ok) return this.$t('m.Editor_UploadFailed')
         }
       }
       return null
