@@ -1,10 +1,10 @@
 <template>
   <section class="difficulty-settings">
     <el-radio-group v-model="config.mode" class="preset-options" :aria-label="$t('m.Difficulty_Presets')">
-      <el-radio-button :label="1">{{ $t('m.Difficulty_Builtin') }}</el-radio-button>
-      <el-radio-button :label="2">{{ $t('m.Difficulty_Classic') }}</el-radio-button>
-      <el-radio-button :label="3">{{ $t('m.Difficulty_AllBlue') }}</el-radio-button>
-      <el-radio-button :label="4">{{ $t('m.Difficulty_Custom') }}</el-radio-button>
+      <el-radio :label="1">{{ $t('m.Difficulty_Builtin') }}</el-radio>
+      <el-radio :label="2">{{ $t('m.Difficulty_Classic') }}</el-radio>
+      <el-radio :label="3">{{ $t('m.Difficulty_AllBlue') }}</el-radio>
+      <el-radio :label="4">{{ $t('m.Difficulty_Custom') }}</el-radio>
     </el-radio-group>
 
     <div class="preset-summary">
@@ -26,41 +26,87 @@
         <el-button size="small" type="primary" plain :disabled="config.customLevels.length >= 20" @click="addLevel">{{ $t('m.Difficulty_AddLevel') }}</el-button>
       </div>
     </div>
+        <el-card>
+      <vxe-table
+        ref="levelsTable"
+        class="levels-table"
+        :data="displayLevels"
+        auto-resize
+        border="inner"
+        :empty-text="config.mode === 4 ? $t('m.Difficulty_EmptyCustom') : $t('m.Difficulty_Empty')"
+      >
+        <vxe-table-column field="name" :title="$t('m.Difficulty_LevelLabel')" min-width="145">
+          <template v-slot="{ row, rowIndex }">
+            <el-input
+              v-if="config.mode === 4 && config.customLevels[rowIndex]"
+              v-model.trim="config.customLevels[rowIndex].name"
+              size="mini"
+              maxlength="24"
+              :placeholder="$t('m.Difficulty_LevelName')"
+            />
+            <span v-else>{{ row.name }}</span>
+          </template>
+        </vxe-table-column>
 
-    <el-table :data="displayLevels" size="small" class="levels-table" :empty-text="config.mode === 4 ? $t('m.Difficulty_EmptyCustom') : $t('m.Difficulty_Empty')">
-      <el-table-column prop="name"  :label="$t('m.Difficulty_LevelLabel')" min-width="145">
-        <template slot-scope="scope">
-          <el-input v-if="config.mode === 4" v-model.trim="config.customLevels[scope.$index].name" size="mini" maxlength="24" :placeholder="$t('m.Difficulty_LevelName')"></el-input>
-          <span v-else>{{ scope.row.name }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column :label="$t('m.Difficulty_ColorName')" width="115">
-        <template slot-scope="scope">
-          <el-input v-if="config.mode === 4" v-model.trim="config.customLevels[scope.$index].colorName" size="mini" maxlength="12" :placeholder="$t('m.Optional')"></el-input>
-          <span v-else>{{ scope.row.colorName || '—' }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column :label="$t('m.Color')" width="92" align="center">
-        <template slot-scope="scope">
-          <el-color-picker v-if="config.mode === 4" v-model="config.customLevels[scope.$index].color" size="mini" :predefine="predefinedColors"></el-color-picker>
-          <span v-else class="color-swatch" :style="{ backgroundColor: scope.row.color }"></span>
-        </template>
-      </el-table-column>
-      <el-table-column :label="$t('m.Difficulty_CssHex')" width="125">
-        <template slot-scope="scope">
-          <el-input v-if="config.mode === 4" v-model.trim="config.customLevels[scope.$index].color" size="mini" maxlength="7" placeholder="#RRGGBB"></el-input>
-          <code v-else>{{ scope.row.color }}</code>
-        </template>
-      </el-table-column>
-      <el-table-column :label="$t('m.Difficulty_CssRgb')" min-width="150">
-        <template slot-scope="scope"><code>{{ toRgb(scope.row.color) }}</code></template>
-      </el-table-column>
-      <el-table-column v-if="config.mode === 4" :label="$t('m.Operation')" width="65" align="center">
-        <template slot-scope="scope">
-          <el-button type="text" class="remove-level" @click="removeLevel(scope.$index)">{{ $t('m.Remove') }}</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+        <vxe-table-column field="colorName" :title="$t('m.Difficulty_ColorName')" width="115">
+          <template v-slot="{ row, rowIndex }">
+            <el-input
+              v-if="config.mode === 4 && config.customLevels[rowIndex]"
+              v-model.trim="config.customLevels[rowIndex].colorName"
+              size="mini"
+              maxlength="12"
+              :placeholder="$t('m.Optional')"
+            />
+            <span v-else>{{ row.colorName || '—' }}</span>
+          </template>
+        </vxe-table-column>
+
+        <vxe-table-column field="color" :title="$t('m.Color')" width="92" align="center">
+          <template v-slot="{ row, rowIndex }">
+            <el-color-picker
+              v-if="config.mode === 4 && config.customLevels[rowIndex]"
+              v-model="config.customLevels[rowIndex].color"
+              size="mini"
+              :predefine="predefinedColors"
+            />
+            <span v-else class="color-swatch" :style="{ backgroundColor: row.color }"></span>
+          </template>
+        </vxe-table-column>
+
+        <vxe-table-column field="hex" :title="$t('m.Difficulty_CssHex')" width="125">
+          <template v-slot="{ row, rowIndex }">
+            <el-input
+              v-if="config.mode === 4 && config.customLevels[rowIndex]"
+              v-model.trim="config.customLevels[rowIndex].color"
+              size="mini"
+              maxlength="7"
+              placeholder="#RRGGBB"
+            />
+            <code v-else>{{ row.color }}</code>
+          </template>
+        </vxe-table-column>
+
+        <vxe-table-column field="rgb" :title="$t('m.Difficulty_CssRgb')" min-width="150">
+          <template v-slot="{ row }">
+            <code>{{ toRgb(row.color) }}</code>
+          </template>
+        </vxe-table-column>
+
+        <vxe-table-column
+          field="operation"
+          :visible="config.mode === 4"
+          :title="$t('m.Operation')"
+          width="65"
+          align="center"
+        >
+          <template v-slot="{ rowIndex }">
+            <el-button type="text" class="remove-level" @click="removeLevel(rowIndex)">
+              {{ $t('m.Remove') }}
+            </el-button>
+          </template>
+        </vxe-table-column>
+      </vxe-table>
+    </el-card>
 
     <p v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</p>
     <p class="storage-note"><i class="el-icon-info"></i> {{ $t('m.Difficulty_StorageNote') }}</p>
@@ -100,6 +146,13 @@ export default {
     }
   },
   watch: {
+    'config.mode'() {
+      this.$nextTick(() => {
+        if (this.$refs.levelsTable) {
+          this.$refs.levelsTable.refreshColumn()
+        }
+      })
+    },
     ojOrigin() {
       this.config = getDifficultyConfig(this.ojOrigin)
       this.errorMessage = ''

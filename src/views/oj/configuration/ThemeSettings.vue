@@ -9,9 +9,9 @@
         </div>
       </div>
       <el-radio-group :value="mode" class="theme-options" :aria-label="$t('m.Theme_SettingsTitle')" @input="changeMode">
-        <el-radio-button label="light">{{ $t('m.Theme_Light') }}</el-radio-button>
-        <el-radio-button label="dark">{{ $t('m.Theme_Dark') }}</el-radio-button>
-        <el-radio-button label="smart-hoj" :disabled="!ojOrigin">{{ $t('m.Theme_SmartHoj') }}</el-radio-button>
+        <el-radio label="light">{{ $t('m.Theme_Light') }}</el-radio>
+        <el-radio label="dark">{{ $t('m.Theme_Dark') }}</el-radio>
+        <el-radio label="smart-hoj" :disabled="!ojOrigin">{{ $t('m.Theme_SmartHoj') }}</el-radio>
       </el-radio-group>
       <p v-if="!ojOrigin" class="mode-note">{{ $t('m.Theme_SelectOjFirst') }}</p>
       <p v-else-if="mode === 'smart-hoj'" class="mode-note">{{ $t('m.Theme_SmartHojEnabled') }}</p>

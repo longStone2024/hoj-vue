@@ -68,7 +68,7 @@
       </div>
     </section>
 
-    <el-tabs v-else v-model="activeTab" type="card" class="configuration-tabs">
+    <el-tabs v-else v-model="activeTab" class="configuration-tabs" type="card">
       <el-tab-pane  :label="$t('m.Config_OJInstances')" name="oj">
         <el-card shadow="never" class="tab-card">
           <div slot="header" class="section-heading"><i class="el-icon-connection"></i><strong>{{ $t('m.Config_ManageOJ') }}</strong></div>
@@ -119,7 +119,7 @@ export default {
   },
   data() {
     return {
-      activeTab: 'theme',
+      activeTab: 'oj',
       difficultyOjOrigin: this.previousOj,
       setupOjOrigin: '',
       setupStep: 1

@@ -103,7 +103,7 @@
   border-radius: 10px !important;
 }
 
-:root[data-theme='dark'] .el-card__header,
+:root[data-theme='dark'] :where(:not(.el-card.Protected, .el-card.Private, .el-card.Public)) > .el-card__header,/* no group */
 :root[data-theme='dark'] .el-dialog__header,
 :root[data-theme='dark'] .el-dialog__body,
 :root[data-theme='dark'] .el-dialog__footer,
@@ -180,7 +180,8 @@
 }
 
 :root[data-theme='dark'] .el-menu,
-:root[data-theme='dark'] .el-menu--horizontal,
+:root[data-theme='dark'] .el-menu--horizontal .el-menu .el-menu-item,
+:root[data-theme='dark'] .el-menu--horizontal .el-menu .el-menu-item:hover,
 :root[data-theme='dark'] .el-menu--popup,
 :root[data-theme='dark'] #header,
 :root[data-theme='dark'] #drawer,
@@ -455,7 +456,7 @@
   color: var(--hoj-text-muted) !important;
 }
 
-:root[data-theme='dark'] .vditor,
+/* :root[data-theme='dark'] .vditor,
 :root[data-theme='dark'] .vditor-toolbar,
 :root[data-theme='dark'] .vditor-reset,
 :root[data-theme='dark'] .vditor-content,
@@ -465,7 +466,7 @@
   color: var(--hoj-text-secondary) !important;
   background-color: var(--hoj-surface) !important;
   border-color: var(--hoj-border) !important;
-}
+} */
 
 :root[data-theme='dark'] .CodeMirror,
 :root[data-theme='dark'] .CodeMirror-gutters,
@@ -473,11 +474,11 @@
   background-color: var(--hoj-code-bg) !important;
 }
 
-:root[data-theme='dark'] .monaco-editor,
+/* :root[data-theme='dark'] .monaco-editor,
 :root[data-theme='dark'] .monaco-editor-background,
 :root[data-theme='dark'] .monaco-editor .margin {
   background-color: var(--hoj-code-bg) !important;
-}
+} */
 
 :root[data-theme='dark'] .contest-rank-container,
 :root[data-theme='dark'] .problem-content,

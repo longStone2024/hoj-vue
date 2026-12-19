@@ -139,6 +139,7 @@
               <el-card
                 :body-style="{ padding: '0px' }"
                 style="border-radius: 10px; height: 170px"
+                :class="GROUP_TYPE_REVERSE[group.auth].name"
               >
                 <div slot="header" style="height: 24px">
                   <a class="group-name" @click="toGroup(group.id)">
@@ -689,9 +690,6 @@ section {
   margin: 0;
 }
 
-
-
-/* Smart HOJ component-owned rules; scoped automatically by Vue Loader. */
 .smart-hoj-scoped[data-smart-hoj-style="defaultLight"]  .el-card { border-radius:15px; border-radius:15px !important; }
 .smart-hoj-scoped[data-smart-hoj-style="defaultLight"]  .el-card::before { corner-shape:unset; border-radius:15px; border-radius:15px !important; }
 .smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .el-col.el-col-17 { padding-left:5px !important; }

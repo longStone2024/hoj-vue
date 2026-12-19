@@ -43,8 +43,8 @@ import 'vditor/dist/index.css'
 import { addCodeBtn } from '@/common/codeblock'
 import { getSelectedOj } from '@/common/oj'
 import { EDITOR_SETTINGS_EVENT, getEditorSettings } from '@/common/editorSettings'
-
-const PUBLIC_BASE = process.env.BASE_URL || '/'
+// to check DarkMode, Smart HOJ DarkMode is delete now
+import { getThemePreference } from '@/common/theme'
 
 export default {
   name: 'Editor',
@@ -57,6 +57,8 @@ export default {
       currentValue: this.value,
       editorSettings: getEditorSettings(getSelectedOj()),
       vditorInstance: null,
+      vditorReady: false,
+      vditorInitId: 0,
       img_file: {},
       toolbars: {
         bold: true,
@@ -88,7 +90,8 @@ export default {
         alignright: true,
         subfield: true,
         preview: true
-      }
+      },
+      isDarkTheme: this.resolveIsDarkTheme()
     }
   },
   computed: {
@@ -106,16 +109,52 @@ export default {
   },
   mounted() {
     this.$nextTick(this.syncVditor)
+    window.addEventListener('hoj-theme-change', this.onThemeChange)
+    window.addEventListener('storage', this.onThemeStorageChange)
   },
   beforeDestroy() {
     window.removeEventListener(EDITOR_SETTINGS_EVENT, this.reloadEditorSettings)
+    window.removeEventListener('hoj-theme-change', this.onThemeChange)
+    window.removeEventListener('storage', this.onThemeStorageChange)
     this.destroyVditor()
   },
   methods: {
+    resolveIsDarkTheme(state) {
+      if (state) {
+        if (typeof state.isDark === 'boolean') return state.isDark
+        if (state.theme) return state.theme === 'dark'
+        if (state.preference) return state.preference === 'dark'
+      }
+      return getThemePreference() === 'dark'
+    },
+
+    applyVditorTheme(isDark) {
+      if (!this.vditorInstance || !this.vditorReady) return
+      this.vditorInstance.setTheme(
+        isDark ? 'dark' : 'classic',
+        isDark ? 'dark' : 'light',
+        isDark ? 'dracula' : 'arduino-light'
+      )
+    },
+
+    onThemeChange(event) {
+      const nextDark = this.resolveIsDarkTheme(event && event.detail)
+      if (nextDark === this.isDarkTheme) return
+      this.isDarkTheme = nextDark
+      this.applyVditorTheme(nextDark)
+    },
+
+    onThemeStorageChange(event) {
+      if (event.key !== 'hoj:theme-preference') return
+      const nextDark = this.resolveIsDarkTheme()
+      if (nextDark === this.isDarkTheme) return
+      this.isDarkTheme = nextDark
+      this.applyVditorTheme(nextDark)
+    },
     reloadEditorSettings() {
       this.editorSettings = getEditorSettings(getSelectedOj())
     },
-    syncVditor() {
+        syncVditor() {
       if (this.editorSettings.markdownEditor !== 'vditor') {
         this.destroyVditor()
         return
@@ -123,6 +162,10 @@ export default {
       if (!this.$refs.vditorContainer) return
       this.destroyVditor()
 
+      this.isDarkTheme = this.resolveIsDarkTheme()
+      const isDark = this.isDarkTheme
+
+      const initId = ++this.vditorInitId
       const toolbar = [
         'emoji', 'headings', 'bold', 'italic', 'strike', 'link',
         'list', 'ordered-list', 'check', 'outdent', 'indent', 'quote',
@@ -134,61 +177,92 @@ export default {
       const accept = []
       if (this.editorSettings.enableImageUpload) accept.push('image/*')
       if (this.editorSettings.enableFileUpload) accept.push('.pdf', '.zip', '.txt', '.md')
-      const uploadOptions = this.canUploadVditor ? {
-        accept: accept.join(','),
-        multiple: true,
-        handler: this.uploadVditorFiles
-      } : undefined
-      const locale = String(this.$i18n && this.$i18n.locale || 'zh-CN').toLowerCase()
+
+      const locale = String((this.$i18n && this.$i18n.locale) || 'zh-CN').toLowerCase()
       const lang = locale.indexOf('ja') === 0 ? 'ja_JP'
         : locale.indexOf('ko') === 0 ? 'ko_KR'
           : locale.indexOf('zh-tw') === 0 ? 'zh_TW'
             : locale.indexOf('en') === 0 ? 'en_US' : 'zh_CN'
 
-      this.vditorInstance = new Vditor(this.$refs.vditorContainer, {
+      const options = {
         height: 420,
         minHeight: 260,
         mode: 'sv',
         lang,
+        theme: isDark ? 'dark' : 'classic',
         cache: { enable: false },
-        cdn: `${PUBLIC_BASE.replace(/\/?$/, '/')}vditor`,
         value: this.currentValue || '',
         toolbar,
         preview: {
-          hljs: { style: 'arduino-light', lineNumber: true },
+          theme: {
+            current: isDark ? 'dark' : 'light'
+          },
+          hljs: {
+            style: isDark ? 'dracula' : 'arduino-light',
+            lineNumber: true
+          },
           math: { inlineDigit: true },
           markdown: { mathBlockPreview: true, codeBlockPreview: true, sanitize: true }
         },
-        upload: uploadOptions,
         input: (markdown) => {
           if (markdown !== this.currentValue) this.currentValue = markdown
         },
         after: () => {
-          if (this.vditorInstance && this.currentValue && this.vditorInstance.getValue() !== this.currentValue) {
-            this.vditorInstance.setValue(this.currentValue)
+          if (initId !== this.vditorInitId || this._isDestroyed) {
+            try { instance.destroy() } catch (e) {}
+            return
+          }
+          this.vditorReady = true
+          if (this.isDarkTheme !== isDark) {
+            this.applyVditorTheme(this.isDarkTheme)
+          }
+          const nextValue = this.currentValue || ''
+          if (instance.getValue() !== nextValue) {
+            instance.setValue(nextValue)
           }
         }
-      })
+      }
+
+      if (this.canUploadVditor) {
+        options.upload = {
+          accept: accept.join(','),
+          multiple: true,
+          handler: this.uploadVditorFiles
+        }
+      }
+
+      const instance = new Vditor(this.$refs.vditorContainer, options)
+      this.vditorInstance = instance
     },
     destroyVditor() {
+      this.vditorInitId += 1
+      this.vditorReady = false
       if (this.vditorInstance) {
-        this.vditorInstance.destroy()
+        try {
+          this.vditorInstance.destroy()
+        } catch (e) {}
         this.vditorInstance = null
+      }
+      if (this.$refs.vditorContainer) {
+        this.$refs.vditorContainer.innerHTML = ''
       }
     },
     async uploadVditorFiles(files) {
       if (!this.canUploadVditor) return this.$t('m.Editor_UploadFailed')
+      const groupId = this.editorSettings.uploadMode === 'group'
+        ? this.editorSettings.uploadGroupId
+        : ''
+
       for (const file of files) {
         const isImage = /^image\//i.test(file.type) || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(file.name || '')
         if (isImage && !this.editorSettings.enableImageUpload) continue
         if (!isImage && !this.editorSettings.enableFileUpload) continue
+
         try {
           const formData = new FormData()
           formData.append(isImage ? 'image' : 'file', file)
-          const groupId = this.editorSettings.uploadMode === 'group'
-            ? this.editorSettings.uploadGroupId
-            : ''
           if (groupId) formData.append('gid', groupId)
+
           const response = await this.$http({
             url: isImage ? '/api/file/upload-md-img' : '/api/file/upload-md-file',
             method: 'post',
@@ -196,8 +270,12 @@ export default {
             headers: { 'Content-Type': 'multipart/form-data' }
           })
           const result = response && response.data && response.data.data
-          if (!result || !result.link || !this.vditorInstance) throw new Error('upload failed')
-          if (isImage && result.fileId != null) this.img_file[result.link] = result.fileId
+          if (!result || !result.link || !this.vditorInstance || !this.vditorReady) {
+            throw new Error('upload failed')
+          }
+          if (isImage && result.fileId != null) {
+            this.img_file[result.link] = result.fileId
+          }
           const markdown = isImage
             ? `![${file.name}](${result.link})`
             : `[${file.name}](${result.link})`
@@ -267,8 +345,9 @@ export default {
   watch: {
     value(value) {
       if (this.currentValue !== value) this.currentValue = value
-      if (this.vditorInstance && this.vditorInstance.getValue() !== (value || '')) {
-        this.vditorInstance.setValue(value || '')
+      const nextValue = value || ''
+      if (this.vditorInstance && this.vditorReady && this.vditorInstance.getValue() !== nextValue) {
+        this.vditorInstance.setValue(nextValue)
       }
     },
     currentValue(value, oldValue) {
