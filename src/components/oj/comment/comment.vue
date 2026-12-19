@@ -1,6 +1,6 @@
 <!--评论模块-->
 <template>
-  <div class="smart-hoj-scoped">
+  <div class="smart-hoj-scoped smart-hoj-comment">
     <div
       v-if="cid"
       class="comment-top container"

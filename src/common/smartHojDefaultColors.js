@@ -65,6 +65,23 @@ export function getSmartHojDefaultLength(key, builtinStyle) {
   return ''
 }
 
+export function getSmartHojDefaultBackground(builtinStyle) {
+  const styleKey = `${String(builtinStyle || 'Default').toLowerCase()}Light`
+  const theme = SMART_HOJ_THEMES[styleKey] || SMART_HOJ_THEMES.defaultLight
+  const marker = THEME_COLOR_RULES.CardBackground[0]
+  for (const part of [theme.main, theme.admin, theme.new]) {
+    const css = String(part || '')
+    const rulePattern = /([^{}]+)\{([^{}]*)\}/g
+    let match
+    while ((match = rulePattern.exec(css))) {
+      if (!match[1].includes(marker)) continue
+      const declaration = /(?:^|;)\s*background\s*:\s*([^;]+?)(?:\s*!important)?\s*(?:;|$)/i.exec(match[2])
+      if (declaration && declaration[1]) return declaration[1].trim()
+    }
+  }
+  return ''
+}
+
 export function getSmartHojDefaultColor(key, builtinStyle) {
   const rule = THEME_COLOR_RULES[key]
   if (!rule) return ''
