@@ -6,22 +6,22 @@
   >
     <div slot="header" class="configuration-card-header">
       <div>
-        <h1 id="configuration-title">{{ initialSetup ? '连接 OJ' : '配置' }}</h1>
-        <p>{{ initialSetup ? '完成以下几步，即可进入你要使用的 OJ 站点' : '配置按 OJ 实例分别保存' }}</p>
+        <h1 id="configuration-title">{{ initialSetup ? $t('m.Config_ConnectOJ') : $t('m.Configuration_Title') }}</h1>
+        <p>{{ initialSetup ? $t('m.Config_ConnectDesc') : $t('m.Configuration_ByOJ') }}</p>
       </div>
     </div>
 
-    <section v-if="initialSetup" class="connection-guide" aria-label="首次连接指引">
+    <section v-if="initialSetup" class="connection-guide" :aria-label="$t('m.Config_FirstTimeGuide')">
       <el-steps :active="setupStep - 1" finish-status="success" align-center class="setup-steps">
-        <el-step title="输入 OJ 地址"></el-step>
-        <el-step title="题目难度"></el-step>
-        <el-step title="OJ特殊功能"></el-step>
+        <el-step :title="$t('m.Config_StepAddress')"></el-step>
+        <el-step :title="$t('m.Config_StepDifficulty')"></el-step>
+        <el-step :title="$t('m.Config_StepFeatures')"></el-step>
       </el-steps>
 
       <div v-show="setupStep === 1" class="setup-step-content">
         <div class="step-intro">
-          <h2>第一步：输入 OJ 地址</h2>
-          <p>输入 OJ 的域名或完整网址，我们会先验证站点连接。</p>
+          <h2>{{ $t('m.Config_Step1Title') }}</h2>
+          <p>{{ $t('m.Config_Step1Desc') }}</p>
         </div>
         <OJSelector
           ref="ojSelector"
@@ -30,27 +30,27 @@
           @preview="setSetupOj"
         />
         <div class="step-actions step-actions-right">
-          <el-button type="primary" :disabled="!setupOjOrigin" @click="setupStep = 2">下一步：配置题目难度<i class="el-icon-arrow-right el-icon--right"></i></el-button>
+          <el-button type="primary" :disabled="!setupOjOrigin" @click="setupStep = 2">{{ $t('m.Config_NextDifficulty') }}<i class="el-icon-arrow-right el-icon--right"></i></el-button>
         </div>
       </div>
 
       <div v-if="setupStep === 2" class="setup-step-content">
         <div class="step-intro">
-          <h2>第二步：配置题目难度</h2>
-          <p>设置此 OJ 的题目难度显示方式；之后也可以随时修改。</p>
+          <h2>{{ $t('m.Config_Step2Title') }}</h2>
+          <p>{{ $t('m.Config_Step2Desc') }}</p>
           <el-tag size="mini" type="info">{{ setupOjOrigin }}</el-tag>
         </div>
         <DifficultySettings :oj-origin="setupOjOrigin" />
         <div class="step-actions">
-          <el-button @click="setupStep = 1"><i class="el-icon-arrow-left el-icon--left"></i>上一步</el-button>
-          <el-button type="primary" @click="setupStep = 3">下一步：配置 OJ 特殊功能<i class="el-icon-arrow-right el-icon--right"></i></el-button>
+          <el-button @click="setupStep = 1"><i class="el-icon-arrow-left el-icon--left"></i>{{ $t('m.Previous_Step') }}</el-button>
+          <el-button type="primary" @click="setupStep = 3">{{ $t('m.Config_NextFeatures') }}<i class="el-icon-arrow-right el-icon--right"></i></el-button>
         </div>
       </div>
 
       <div v-if="setupStep === 3" class="setup-step-content">
         <div class="step-intro">
-          <h2>第三步：配置 OJ 特殊功能</h2>
-          <p>按需启用与此 OJ 兼容的特殊功能；不确定时可以保持默认。</p>
+          <h2>{{ $t('m.Config_Step3Title') }}</h2>
+          <p>{{ $t('m.Config_Step3Desc') }}</p>
           <el-tag size="mini" type="info">{{ setupOjOrigin }}</el-tag>
         </div>
         <OjSpecialFeatureSettings :oj-origin="setupOjOrigin" />
@@ -59,42 +59,42 @@
           type="info"
           :closable="false"
           show-icon
-          title="完成后进入 OJ。之后如需再次配置，可在 OJ 页面导航栏中打开「配置」，随时调整题目难度、OJ 特殊功能及其他选项。"
+          :title="$t('m.Config_FinishNotice')"
         ></el-alert>
         <div class="step-actions">
-          <el-button @click="setupStep = 2"><i class="el-icon-arrow-left el-icon--left"></i>上一步</el-button>
-          <el-button type="primary" icon="el-icon-right" :disabled="!setupOjOrigin" @click="enterSetupOj">进入 OJ</el-button>
+          <el-button @click="setupStep = 2"><i class="el-icon-arrow-left el-icon--left"></i>{{ $t('m.Previous_Step') }}</el-button>
+          <el-button type="primary" icon="el-icon-right" :disabled="!setupOjOrigin" @click="enterSetupOj">{{ $t('m.Config_EnterOJ') }}</el-button>
         </div>
       </div>
     </section>
 
     <el-tabs v-else v-model="activeTab" type="card" class="configuration-tabs">
-      <el-tab-pane label="OJ 实例" name="oj">
+      <el-tab-pane  :label="$t('m.Config_OJInstances')" name="oj">
         <el-card shadow="never" class="tab-card">
-          <div slot="header" class="section-heading"><i class="el-icon-connection"></i><strong>切换或管理 OJ</strong></div>
+          <div slot="header" class="section-heading"><i class="el-icon-connection"></i><strong>{{ $t('m.Config_ManageOJ') }}</strong></div>
           <OJSelector :previous-oj="previousOj" @preview="setDifficultyOj" />
           <el-divider v-if="difficultyOjOrigin"></el-divider>
           <section v-if="difficultyOjOrigin" class="oj-difficulty-section">
-            <div class="section-heading difficulty-heading"><i class="el-icon-s-data"></i><strong>题目难度</strong><el-tag size="mini" type="info">{{ difficultyOjOrigin }}</el-tag></div>
+            <div class="section-heading difficulty-heading"><i class="el-icon-s-data"></i><strong>{{ $t('m.Difficulty_Title') }}</strong><el-tag size="mini" type="info">{{ difficultyOjOrigin }}</el-tag></div>
             <DifficultySettings :oj-origin="difficultyOjOrigin" />
           </section>
           <el-divider v-if="difficultyOjOrigin"></el-divider>
           <section v-if="difficultyOjOrigin" class="oj-special-features-section">
-            <div class="section-heading difficulty-heading"><i class="el-icon-set-up"></i><strong>OJ特殊功能</strong><el-tag size="mini" type="info">{{ difficultyOjOrigin }}</el-tag></div>
+            <div class="section-heading difficulty-heading"><i class="el-icon-set-up"></i><strong>{{ $t('m.OJ_SpecialFeatures') }}</strong><el-tag size="mini" type="info">{{ difficultyOjOrigin }}</el-tag></div>
             <OjSpecialFeatureSettings :oj-origin="difficultyOjOrigin" />
           </section>
         </el-card>
       </el-tab-pane>
-      <el-tab-pane label="外观主题" name="theme">
+      <el-tab-pane  :label="$t('m.Config_Theme')" name="theme">
         <ThemeSettings :oj-origin="previousOj" />
       </el-tab-pane>
-      <el-tab-pane label="题目工具" name="problem-tools" :disabled="!previousOj">
+      <el-tab-pane  :label="$t('m.Config_ProblemTools')" name="problem-tools" :disabled="!previousOj">
         <ProblemToolsSettings :oj-origin="previousOj" />
       </el-tab-pane>
-      <el-tab-pane label="编辑器" name="editors" :disabled="!previousOj">
+      <el-tab-pane  :label="$t('m.Editor_SettingsTitle')" name="editors" :disabled="!previousOj">
         <EditorSettings :oj-origin="previousOj" />
       </el-tab-pane>
-      <el-tab-pane label="页面修复" name="page-repair" :disabled="!previousOj">
+      <el-tab-pane  :label="$t('m.PageRepair_Title')" name="page-repair" :disabled="!previousOj">
         <PageRepairSettings :oj-origin="previousOj" />
       </el-tab-pane>
     </el-tabs>
@@ -102,13 +102,13 @@
 </template>
 
 <script>
-import OJSelector from '@/components/oj/common/OJSelector'
-import DifficultySettings from '@/components/oj/common/DifficultySettings'
-import EditorSettings from '@/components/oj/common/EditorSettings'
-import ThemeSettings from '@/components/oj/common/ThemeSettings'
-import OjSpecialFeatureSettings from '@/components/oj/common/OjSpecialFeatureSettings'
-import ProblemToolsSettings from '@/components/oj/common/ProblemToolsSettings'
-import PageRepairSettings from '@/components/oj/common/PageRepairSettings'
+import OJSelector from '@/views/oj/configuration/OJSelector'
+import DifficultySettings from '@/views/oj/configuration/DifficultySettings'
+import EditorSettings from '@/views/oj/configuration/EditorSettings'
+import ThemeSettings from '@/views/oj/configuration/ThemeSettings'
+import OjSpecialFeatureSettings from '@/views/oj/configuration/OjSpecialFeatureSettings'
+import ProblemToolsSettings from '@/views/oj/configuration/ProblemToolsSettings'
+import PageRepairSettings from '@/views/oj/configuration/PageRepairSettings'
 
 export default {
   name: 'ConfigurationPanel',

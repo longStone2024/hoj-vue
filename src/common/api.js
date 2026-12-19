@@ -679,13 +679,27 @@ const ojApi = {
       }
     })
   },
+  // Codeforces cfSession cookie settings
+  updateCfSession(cfSession) {
+    return ajax('/api/update-cfSession', 'post', {
+      data: { cfSession }
+    })
+  },
+  deleteCfSession() {
+    return ajax('/api/delete-cfSession', 'delete')
+  },
+
   // userhome页的请求
   getUserInfo(uid, username) {
     return ajax("/api/get-user-home-info", 'get', {
       params: { uid, username }
     })
   },
-
+  getUserHomeProblems(uid, type, offset) {
+    return ajax('/api/get-user-home-problems', 'get', {
+      params: { uid, type, offset }
+    })
+  },
   getUserCalendarHeatmap(uid, username) {
     return ajax("/api/get-user-calendar-heatmap", 'get', {
       params: { uid, username }

@@ -2,30 +2,30 @@
   <section class="smart-hoj-settings">
     <div class="settings-intro">
       <div>
-        <h2>Smart HOJ 设置</h2>
-        <p>当前主题已启用 Smart HOJ。设置独立保存在当前 OJ 浏览器配置中。</p>
+        <h2>{{ $t('m.SmartHoj_SettingsTitle') }}</h2>
+        <p>{{ $t('m.SmartHoj_Intro') }}</p>
       </div>
-      <el-tag size="mini" type="info" class="oj-tag">{{ ojOrigin || '尚未选择 OJ' }}</el-tag>
+      <el-tag size="mini" type="info" class="oj-tag">{{ ojOrigin || $t('m.OJ_NotSelected') }}</el-tag>
     </div>
-    <p class="host-note"><i class="el-icon-info"></i> Smart HOJ 样式适用于所有 HOJ 实例（前端结构一致）；各 OJ 可独立调整。</p>
+    <p class="host-note"><i class="el-icon-info"></i> {{ $t('m.SmartHoj_HostNote') }}</p>
 
     <template v-if="config.enabled">
       <el-card shadow="never" class="settings-card">
-        <div slot="header" class="card-heading"><strong>基础效果</strong><span>沿用原 UserCSS 的选项名称与用途</span></div>
+        <div slot="header" class="card-heading"><strong>{{ $t('m.SmartHoj_BaseEffects') }}</strong><span>{{ $t('m.SmartHoj_OriginalOptionsNote') }}</span></div>
         <div class="switch-grid">
           <div v-for="item in optionLabels" :key="item[0]" class="switch-item">
-            <span>{{ item[1] }}</span>
-            <el-switch v-model="config.options[item[0]]" size="mini" :aria-label="item[1]"></el-switch>
+            <span>{{ $t('m.' + item[1]) }}</span>
+            <el-switch v-model="config.options[item[0]]" size="mini" :aria-label="$t('m.' + item[1])"></el-switch>
           </div>
         </div>
       </el-card>
 
       <el-card shadow="never" class="settings-card">
-        <div slot="header" class="card-heading"><strong>内置主题与背景</strong><span>主题保留原版四种风格</span></div>
+        <div slot="header" class="card-heading"><strong>{{ $t('m.SmartHoj_ThemeBackground') }}</strong><span>{{ $t('m.SmartHoj_ThemeBackgroundNote') }}</span></div>
         <div class="theme-grid">
           <label class="form-field">
-            <span>内置风格</span>
-            <el-select v-model="config.builtinStyle" size="small" aria-label="内置风格">
+            <span>{{ $t('m.SmartHoj_BuiltinStyle') }}</span>
+            <el-select v-model="config.builtinStyle" size="small" :aria-label="$t('m.SmartHoj_BuiltinStyle')">
               <el-option label="Default" value="Default"></el-option>
               <el-option label="Classic" value="Classic"></el-option>
               <el-option label="Material" value="Material"></el-option>
@@ -33,14 +33,14 @@
             </el-select>
           </label>
           <label class="form-field">
-            <span>内置背景</span>
-            <el-select v-model="config.builtinBackground" size="small" aria-label="内置背景">
+            <span>{{ $t('m.SmartHoj_BuiltinBackground') }}</span>
+            <el-select v-model="config.builtinBackground" size="small" :aria-label="$t('m.SmartHoj_BuiltinBackground')">
               <el-option v-for="background in backgrounds" :key="background" :label="background" :value="background" :disabled="isBackgroundUnavailable(background)"></el-option>
             </el-select>
           </label>
           <label class="form-field">
-            <span>背景图片来源</span>
-            <el-select v-model="config.imageSource" size="small" aria-label="背景图片来源" @change="handleImageSourceChange">
+            <span>{{ $t('m.SmartHoj_ImageSource') }}</span>
+            <el-select v-model="config.imageSource" size="small" :aria-label="$t('m.SmartHoj_ImageSource')" @change="handleImageSourceChange">
               <el-option label="Source 1" value="Source1"></el-option>
               <el-option label="Source 2" value="Source2"></el-option>
               <el-option label="Source 3" value="Source3" :disabled="isDynamicWallpaper(config.builtinBackground)"></el-option>
@@ -48,24 +48,24 @@
             </el-select>
           </label>
           <label class="form-field custom-background">
-            <span>自定义背景 URL（留空使用所选背景）</span>
+            <span>{{ $t('m.SmartHoj_CustomBackground') }}</span>
             <el-input v-model.trim="config.customBackground" size="small" clearable placeholder="https://example.com/background.jpg"></el-input>
           </label>
         </div>
       </el-card>
 
-      <el-card v-for="group in colorGroups" :key="group.title" shadow="never" class="settings-card">
-        <div slot="header" class="card-heading"><strong>{{ group.title }}</strong><span>颜色可用取色器调整</span></div>
+      <el-card v-for="group in colorGroups" :key="group.titleKey" shadow="never" class="settings-card">
+        <div slot="header" class="card-heading"><strong>{{ $t('m.' + group.titleKey) }}</strong><span>{{ $t('m.SmartHoj_ColorAdjustNote') }}</span></div>
         <div class="color-grid">
           <div v-for="field in group.fields" :key="field[0]" class="color-item">
-            <span class="field-label">{{ field[1] }}</span>
+            <span class="field-label">{{ $t('m.' + field[1]) }}</span>
             <el-color-picker
               v-if="field[2] === 'color'"
               :value="fieldValue(field[0])"
               size="small"
               show-alpha
               :predefine="predefinedColors"
-              :aria-label="field[1]"
+              :aria-label="$t('m.' + field[1])"
               @change="setColor(field[0], $event)"
             ></el-color-picker>
             <el-input
@@ -73,7 +73,7 @@
               :value="fieldValue(field[0])"
               size="small"
               class="length-input"
-              :aria-label="field[1]"
+              :aria-label="$t('m.' + field[1])"
               :placeholder="fieldPlaceholder(field[0])"
               @input="setLength(field[0], $event)"
             ></el-input>
@@ -84,7 +84,7 @@
 
     <div v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</div>
     <div class="settings-footer">
-      <el-button size="mini" :disabled="!ojOrigin" @click="resetSettings">恢复默认</el-button>
+      <el-button size="mini" :disabled="!ojOrigin" @click="resetSettings">{{ $t('m.Restore_Default') }}</el-button>
     </div>
   </section>
 </template>
@@ -133,7 +133,7 @@ export default {
           applyTheme(this.ojOrigin)
           refreshSmartHojStyles(this.ojOrigin)
         } catch (error) {
-          this.errorMessage = error.message || '设置保存失败'
+          this.errorMessage = error.message && error.message.startsWith('m.') ? this.$t(error.message) : this.$t('m.SmartHoj_SaveFailed')
         }
       }
     }
@@ -158,7 +158,7 @@ export default {
         : getSmartHojDefaultColor(key, this.config.builtinStyle)
     },
     fieldPlaceholder(key) {
-      return getSmartHojDefaultLength(key, this.config.builtinStyle) || '请输入长度'
+      return getSmartHojDefaultLength(key, this.config.builtinStyle) || this.$t('m.SmartHoj_LengthPlaceholder')
     },
     setColor(key, value) {
       this.$set(this.config.colors, key, value || 'Default')
@@ -169,7 +169,7 @@ export default {
     resetSettings() {
       this.config = JSON.parse(JSON.stringify(SMART_HOJ_DEFAULT_CONFIG))
       this.config.enabled = true
-      this.$message.success('Smart HOJ 设置已恢复默认')
+      this.$message.success(this.$t('m.SmartHoj_Restored'))
     }
   }
 }

@@ -236,7 +236,7 @@
                   </span>
                 </el-dropdown-item>
                 <el-dropdown-item v-if="mentionFeatureEnabled" command="/message/mention">
-                  <span>@我的</span>
+                  <span>{{ $t('m.Mention_Me') }}</span>
                   <span class="drop-msg-count" v-if="unreadMessage.mention > 0">
                     <MsgSvg :total="unreadMessage.mention"></MsgSvg>
                   </span>
@@ -349,7 +349,7 @@
             <mu-list-item v-if="mentionFeatureEnabled" button value="/message/mention">
               <mu-list-item-content>
                 <mu-list-item-title>
-                  @我的
+                  {{ $t('m.Mention_Me') }}
                   <span class="drop-msg-count" v-if="unreadMessage.mention > 0">
                     <MsgSvg :total="unreadMessage.mention"></MsgSvg>
                   </span>
@@ -630,6 +630,18 @@
             </mu-list-item>
           </mu-list-item>
 
+          <mu-list-item
+            button
+            to="/configuration"
+            @click="opendrawer = !opendrawer"
+            active-class="mobile-menu-active"
+          >
+            <mu-list-item-action>
+              <mu-icon value=":el-icon-setting" size="24"></mu-icon>
+            </mu-list-item-action>
+            <mu-list-item-title>{{ $t('m.NavBar_Configuration') }}</mu-list-item-title>
+          </mu-list-item>
+
         </mu-list>
       </mu-drawer>
     </div>  
@@ -803,25 +815,21 @@ export default {
         if (sumMsg > 0) {
           if (this.webLanguage == 'zh-CN') {
             this.$notify.info({
-              title: '未读消息',
-              message:
-                '亲爱的【' +
-                this.userInfo.username +
-                '】，您有最新的' +
-                sumMsg +
-                '条未读消息，请注意查看！',
+              title: this.$t('m.Unread_Message_Title'),
+              message: this.$t('m.Unread_Message_Notice', {
+                username: this.userInfo.username,
+                count: sumMsg
+              }),
               position: 'bottom-right',
               duration: 5000,
             });
           } else {
             this.$notify.info({
-              title: 'Unread Message',
-              message:
-                'Dear【' +
-                this.userInfo.username +
-                '】, you have the latest ' +
-                sumMsg +
-                ' unread messages. Please check them!',
+              title: this.$t('m.Unread_Message_Title'),
+              message: this.$t('m.Unread_Message_Notice', {
+                username: this.userInfo.username,
+                count: sumMsg
+              }),
               position: 'bottom-right',
               duration: 5000,
             });

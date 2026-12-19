@@ -1,21 +1,22 @@
 import { PROBLEM_LEVEL } from '@/common/constants'
+import i18n from '@/i18n'
 import { getOjProfileField, setOjProfileField } from '@/common/ojProfiles'
 
 export const DEFAULT_DIFFICULTY_MODE = 1
 export const DIFFICULTY_STORAGE_PREFIX = 'hoj:difficulty-config:'
 
 const CLASSIC_LEVELS = [
-  { name: '入门', colorName: '红', color: '#FE4C61' },
-  { name: '普及-', colorName: '橙', color: '#F39C11' },
-  { name: '普及/提高-', colorName: '黄', color: '#FFC116' },
-  { name: '普及+/提高', colorName: '绿', color: '#52C41A' },
-  { name: '提高+/省选-', colorName: '蓝', color: '#3498DB' },
-  { name: '省选/NOI-', colorName: '紫', color: '#9D3DCF' }
+  { nameKey: 'm.Difficulty_Classic_Entry', colorKey: 'm.Difficulty_ColorRed', color: '#FE4C61' },
+  { nameKey: 'm.Difficulty_Classic_ImproveMinus', colorKey: 'm.Difficulty_ColorOrange', color: '#F39C11' },
+  { nameKey: 'm.Difficulty_Classic_Improve', colorKey: 'm.Difficulty_ColorYellow', color: '#FFC116' },
+  { nameKey: 'm.Difficulty_Classic_ImprovePlus', colorKey: 'm.Difficulty_ColorGreen', color: '#52C41A' },
+  { nameKey: 'm.Difficulty_Classic_Provincial', colorKey: 'm.Difficulty_ColorBlue', color: '#3498DB' },
+  { nameKey: 'm.Difficulty_Classic_NOI', colorKey: 'm.Difficulty_ColorPurple', color: '#9D3DCF' }
 ]
 
 const BLUE_LEVELS = Array.from({ length: 10 }, (_, index) => ({
   name: String(index + 1),
-  colorName: '蓝',
+  colorKey: 'm.Difficulty_ColorBlue',
   color: '#3498DB'
 }))
 
@@ -39,13 +40,13 @@ function getStoredConfig(origin) {
 }
 
 export function normalizeCustomLevels(levels) {
-  if (!Array.isArray(levels)) throw new Error('难度列表必须是数组')
-  if (levels.length > 20) throw new Error('自定义难度最多支持 20 个等级')
+  if (!Array.isArray(levels)) throw new Error('m.Difficulty_Error_Array')
+  if (levels.length > 20) throw new Error('m.Difficulty_Error_MaxLevels')
   return levels.map((level, index) => {
     const name = String((level && (level.name || level.label)) || '').trim()
     const color = String((level && (level.color || level.hex || level.colorHex)) || '').trim().toUpperCase()
-    if (!name) throw new Error(`第 ${index + 1} 项缺少难度名称`)
-    if (!/^#[0-9A-F]{6}$/.test(color)) throw new Error(`第 ${index + 1} 项颜色需使用 #RRGGBB 格式`)
+    if (!name) throw new Error('m.Difficulty_Error_MissingName')
+    if (!/^#[0-9A-F]{6}$/.test(color)) throw new Error('m.Difficulty_Error_InvalidColor')
     return {
       name,
       colorName: String((level && level.colorName) || '').trim(),
@@ -66,13 +67,26 @@ export function getDifficultyConfig(origin) {
 }
 
 export function saveDifficultyConfig(origin, config) {
-  if (!origin) throw new Error('请先选择 OJ 站点后再保存题目难度配置')
+  if (!origin) throw new Error('m.SelectOjBeforeSavingDifficulty')
   const mode = Number(config && config.mode)
-  if (![1, 2, 3, 4].includes(mode)) throw new Error('未知的难度预设')
+  if (![1, 2, 3, 4].includes(mode)) throw new Error('m.Difficulty_Error_UnknownPreset')
   const customLevels = normalizeCustomLevels((config && config.customLevels) || [])
   const value = { version: 1, mode, customLevels }
   setOjProfileField(origin, 'difficultyConfig', value)
   return value
+}
+
+function localizedLevelName(level) {
+  if (level && level.nameKey) return i18n.t(level.nameKey)
+  if (level && level.name && typeof level.name === 'object') {
+    return level.name[i18n.locale] || level.name['en-US'] || level.name['zh-CN'] || ''
+  }
+  return (level && level.name) || ''
+}
+
+function localizedColorName(level) {
+  if (level && level.colorKey) return i18n.t(level.colorKey)
+  return (level && level.colorName) || ''
 }
 
 export function getProblemLevelMap(origin) {
@@ -87,13 +101,13 @@ export function getProblemLevelMap(origin) {
   }))
   else levels = Object.keys(PROBLEM_LEVEL).map(key => {
     const level = PROBLEM_LEVEL[key]
-    return { name: level.name, colorName: '', color: level.color }
+    return { name: localizedLevelName(level), colorName: '', color: level.color }
   })
 
   return levels.reduce((map, level, index) => {
     map[index] = {
-      name: level.name,
-      colorName: level.colorName || '',
+      name: localizedLevelName(level),
+      colorName: localizedColorName(level),
       color: level.color
     }
     return map
@@ -108,11 +122,11 @@ export function getColorRgb(hex) {
 }
 
 export function getDifficultyPresetLevels(mode, customLevels) {
-  if (Number(mode) === 2) return CLASSIC_LEVELS.map(level => ({ ...level }))
-  if (Number(mode) === 3) return BLUE_LEVELS.map(level => ({ ...level }))
+  if (Number(mode) === 2) return CLASSIC_LEVELS.map(level => ({ ...level, name: localizedLevelName(level), colorName: localizedColorName(level) }))
+  if (Number(mode) === 3) return BLUE_LEVELS.map(level => ({ ...level, colorName: localizedColorName(level) }))
   if (Number(mode) === 4) return normalizeCustomLevels(customLevels || [])
   return Object.keys(PROBLEM_LEVEL).map(key => ({
-    name: PROBLEM_LEVEL[key].name['zh-CN'] || PROBLEM_LEVEL[key].name['en-US'],
+    name: localizedLevelName(PROBLEM_LEVEL[key]),
     colorName: '',
     color: PROBLEM_LEVEL[key].color
   }))

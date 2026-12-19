@@ -1,25 +1,25 @@
 <template>
   <section class="oj-special-feature-settings">
-    <p class="settings-note">按当前 OJ 实例单独保存。</p>
+    <p class="settings-note">{{ $t('m.OJ_FeaturesSavedPerInstance') }}</p>
     <div class="feature-family">
       <header class="family-heading">
         <strong>{{ OJ_SPECIAL_FEATURES_GROUP }}</strong>
-        <span>这是由 Zzzsh 开发的 HOJ 变种，在实用性和功能上都有一定提升</span>
+        <span>{{ $t('m.Zzzsh_Description') }}</span>
         <el-checkbox
           class="select-all-features"
           :value="allFeaturesChecked"
           :indeterminate="someFeaturesEnabled && !allFeaturesChecked"
           @change="setAllFeatures"
-        >全选所有 OJ 特性</el-checkbox>
+        >{{ $t('m.Select_All_OJFeatures') }}</el-checkbox>
       </header>
       <div class="feature-list">
         <div v-for="feature in OJ_SPECIAL_FEATURES" :key="feature.key" class="feature-row">
-          <span>{{ feature.label }}</span>
+          <span>{{ $t('m.' + feature.labelKey) }}</span>
           <el-switch
             v-model="config[OJ_SPECIAL_FEATURES_GROUP][feature.key]"
-            :active-text="'启用'"
-            :inactive-text="'关闭'"
-            :aria-label="`${feature.label}特性`"
+            :active-text="$t('m.Enabled')"
+            :inactive-text="$t('m.Disabled')"
+            :aria-label="$t('m.OJ_FeatureSwitchAria', { feature: $t('m.' + feature.labelKey) })"
           />
         </div>
       </div>
@@ -81,7 +81,7 @@ export default {
         try {
           saveOjSpecialFeatures(this.ojOrigin, config)
         } catch (error) {
-          this.errorMessage = error.message || '特殊功能配置保存失败'
+          this.errorMessage = error.message && error.message.startsWith('m.') ? this.$t(error.message) : this.$t('m.OJ_FeaturesSaveFailed')
         }
       }
     }

@@ -2,7 +2,7 @@
   <div class="monaco-editor-wrapper">
     <div class="monaco-editor-host" :style="{ height: editorHeight }">
       <div v-if="loadError" class="monaco-error">
-        Monaco npm bundle 加载失败；可以在“配置 → 编辑器”切回 CodeMirror。
+        {{ $t('m.Monaco_LoadFailed') }}
       </div>
       <div ref="container" class="monaco-editor-container"></div>
     </div>

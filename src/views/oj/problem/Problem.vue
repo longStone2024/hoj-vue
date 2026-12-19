@@ -225,7 +225,7 @@
                       :loading="cphImporting"
                       :disabled="!cphTests.length"
                       @click="importToCPH"
-                    >{{ cphImporting ? '正在导入…' : '导入到CPH' }}</el-button>
+                    >{{ cphImporting ? $t('m.ProblemTools_Importing') : $t('m.ProblemTools_CphImport') }}</el-button>
                   </div>
                 </div>
 
@@ -233,7 +233,7 @@
                   <template v-if="problemData.problem.description">
                     <p class="title section-title">
                       <span>{{ $t('m.Description') }}</span>
-                      <a v-if="problemToolsConfig.copyMarkdownEnabled" class="copy" title="复制描述 Markdown" aria-label="复制描述 Markdown" v-clipboard:copy="problemData.problem.description" v-clipboard:success="onCopy" v-clipboard:error="onCopyError"><i class="el-icon-document-copy"></i></a>
+                      <a v-if="problemToolsConfig.copyMarkdownEnabled" class="copy" :title="$t('m.ProblemTools_CopyDescription')" :aria-label="$t('m.ProblemTools_CopyDescription')" v-clipboard:copy="problemData.problem.description" v-clipboard:success="onCopy" v-clipboard:error="onCopyError"><i class="el-icon-document-copy"></i></a>
                     </p>
                     <Markdown
                       class="md-content"
@@ -245,7 +245,7 @@
                   <template v-if="problemData.problem.input">
                     <p class="title section-title">
                       <span>{{ $t('m.Input') }}</span>
-                      <a v-if="problemToolsConfig.copyMarkdownEnabled" class="copy" title="复制输入描述 Markdown" aria-label="复制输入描述 Markdown" v-clipboard:copy="problemData.problem.input" v-clipboard:success="onCopy" v-clipboard:error="onCopyError"><i class="el-icon-document-copy"></i></a>
+                      <a v-if="problemToolsConfig.copyMarkdownEnabled" class="copy" :title="$t('m.ProblemTools_CopyInput')" :aria-label="$t('m.ProblemTools_CopyInput')" v-clipboard:copy="problemData.problem.input" v-clipboard:success="onCopy" v-clipboard:error="onCopyError"><i class="el-icon-document-copy"></i></a>
                     </p>
                     <Markdown
                       class="md-content"
@@ -257,7 +257,7 @@
                   <template v-if="problemData.problem.output">
                     <p class="title section-title">
                       <span>{{ $t('m.Output') }}</span>
-                      <a v-if="problemToolsConfig.copyMarkdownEnabled" class="copy" title="复制输出描述 Markdown" aria-label="复制输出描述 Markdown" v-clipboard:copy="problemData.problem.output" v-clipboard:success="onCopy" v-clipboard:error="onCopyError"><i class="el-icon-document-copy"></i></a>
+                      <a v-if="problemToolsConfig.copyMarkdownEnabled" class="copy" :title="$t('m.ProblemTools_CopyOutput')" :aria-label="$t('m.ProblemTools_CopyOutput')" v-clipboard:copy="problemData.problem.output" v-clipboard:success="onCopy" v-clipboard:error="onCopyError"><i class="el-icon-document-copy"></i></a>
                     </p>
                     <Markdown
                       class="md-content"
@@ -307,7 +307,7 @@
                   <template v-if="problemData.problem.hint">
                     <p class="title section-title">
                       <span>{{ $t('m.Hint') }}</span>
-                      <a v-if="problemToolsConfig.copyMarkdownEnabled" class="copy" title="复制提示 Markdown" aria-label="复制提示 Markdown" v-clipboard:copy="problemData.problem.hint" v-clipboard:success="onCopy" v-clipboard:error="onCopyError"><i class="el-icon-document-copy"></i></a>
+                      <a v-if="problemToolsConfig.copyMarkdownEnabled" class="copy" :title="$t('m.ProblemTools_CopyHint')" :aria-label="$t('m.ProblemTools_CopyHint')" v-clipboard:copy="problemData.problem.hint" v-clipboard:success="onCopy" v-clipboard:error="onCopyError"><i class="el-icon-document-copy"></i></a>
                     </p>
                     <Markdown
                       class="hint-content"
@@ -495,6 +495,50 @@
             </el-tab-pane>
 
             <el-tab-pane
+              v-if="isAuthenticated && cfSessionFeatureEnabled && isCfSessionProblem"
+              name="cfSession"
+            >
+              <span slot="label"><i class="el-icon-key"></i> {{ $t('m.CfSession_Title') }}</span>
+              <div class="cf-session-panel">
+                <p class="cf-session-description">{{ $t('m.CfSession_Description') }}</p>
+                <el-alert
+                  :title="cfSessionConfigured ? $t('m.CfSession_Configured') : $t('m.CfSession_NotConfigured')"
+                  :type="cfSessionConfigured ? 'success' : 'info'"
+                  :closable="false"
+                  show-icon
+                />
+                <el-form class="cf-session-form" @submit.native.prevent="saveCfSession">
+                  <el-form-item :label="$t('m.CfSession_CookieLabel')" required>
+                    <el-input
+                      v-model="cfSessionInput"
+                      type="password"
+                      show-password
+                      autocomplete="new-password"
+                      :placeholder="$t('m.CfSession_CookiePlaceholder')"
+                      @keyup.enter.native="saveCfSession"
+                    />
+                  </el-form-item>
+                  <div class="cf-session-actions">
+                    <el-button
+                      v-if="cfSessionConfigured"
+                      type="danger"
+                      plain
+                      :loading="cfSessionDeleting"
+                      :disabled="cfSessionSaving"
+                      @click="deleteCfSession"
+                    >{{ $t('m.CfSession_Delete') }}</el-button>
+                    <el-button
+                      type="primary"
+                      :loading="cfSessionSaving"
+                      :disabled="cfSessionDeleting || !cfSessionInput.trim()"
+                      @click="saveCfSession"
+                    >{{ $t('m.CfSession_Save') }}</el-button>
+                  </div>
+                </el-form>
+              </div>
+            </el-tab-pane>
+
+            <el-tab-pane
               name="extraFile"
               v-if="userExtraFile"
             >
@@ -589,6 +633,8 @@
             class="submit-detail"
           >
             <CodeMirror
+              :render-code-editor="!isMonacoSubmissionEditor"
+              :external-editor="monacoEditorAdapter"
               :value.sync="code"
               :languages="problemData.languages"
               :language.sync="language"
@@ -610,6 +656,18 @@
               :isRemoteJudge="problemData.problem.isRemote"
               :submitDisabled="submitDisabled"
             ></CodeMirror>
+            <div v-if="isMonacoSubmissionEditor" :style="'line-height: 1.5;font-size:'+fontSize">
+              <MonacoEditor
+                ref="problemMonacoEditor"
+                :value.sync="code"
+                :language="language"
+                :theme="theme"
+                :height="height"
+                :font-size="fontSize"
+                :tab-size="tabSize"
+                @ready="onProblemMonacoReady"
+              />
+            </div>
             <div id="js-right-bottom">
               <el-row>
                 <el-col
@@ -890,11 +948,13 @@ import {
   PROBLEM_TOOLS_SETTINGS_EVENT
 } from "@/common/problemTools";
 import { getPageRepairConfig, PAGE_REPAIR_SETTINGS_EVENT } from "@/common/pageRepair";
+import { isOjSpecialFeatureEnabled, OJ_SPECIAL_FEATURES_SETTINGS_EVENT } from '@/common/ojSpecialFeatures';
 
 const cphHttp = axios.create({ timeout: 10000 });
 const CPH_API_URL = "http://localhost:27121/";
 import { addCodeBtn } from "@/common/codeblock";
 import CodeMirror from "@/components/oj/common/CodeMirror.vue";
+import { EDITOR_SETTINGS_EVENT, getEditorSettings } from '@/common/editorSettings';
 import Pagination from "@/components/oj/common/Pagination";
 import ProblemHorizontalMenu from "@/components/oj/common/ProblemHorizontalMenu";
 import Markdown from "@/components/oj/common/Markdown";
@@ -905,6 +965,7 @@ export default {
   name: "ProblemDetails",
   components: {
     CodeMirror,
+    MonacoEditor: () => import(/* webpackChunkName: "monaco-editor-wrapper" */ '@/components/oj/common/MonacoEditor.vue'),
     Pagination,
     ProblemHorizontalMenu,
     Markdown
@@ -973,8 +1034,15 @@ export default {
       openTestCaseDrawer: false,
       openFocusMode: false,
       showProblemHorizontalMenu: false,
+      editorSettings: getEditorSettings(getSelectedOj()),
+      monacoEditorAdapter: null,
       problemToolsConfig: getProblemToolsConfig(getSelectedOj()),
       defaultShowTags: getPageRepairConfig(getSelectedOj()).defaultShowTags,
+      cfSessionInput: '',
+      cfSessionFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'cfSession'),
+      cfSessionConfigured: !!(this.$store.getters.userInfo && this.$store.getters.userInfo.cfSession),
+      cfSessionSaving: false,
+      cfSessionDeleting: false,
       cphImporting: false,
     };
   },
@@ -995,8 +1063,10 @@ export default {
       this.trainingID = this.$route.params.trainingID;
       this.showProblemHorizontalMenu = true;
     }
+    window.addEventListener(EDITOR_SETTINGS_EVENT, this.refreshEditorSettings);
     window.addEventListener(PROBLEM_TOOLS_SETTINGS_EVENT, this.refreshProblemToolsConfig);
     window.addEventListener(PAGE_REPAIR_SETTINGS_EVENT, this.refreshPageRepairConfig);
+    window.addEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshCfSessionFeature);
   },
 
   mounted() {
@@ -1009,6 +1079,15 @@ export default {
   },
   methods: {
     ...mapActions(["changeDomTitle"]),
+    refreshEditorSettings() {
+      const previous = this.editorSettings.submissionEditor
+      this.editorSettings = getEditorSettings(getSelectedOj())
+      if (previous !== this.editorSettings.submissionEditor) this.monacoEditorAdapter = null
+    },
+    onProblemMonacoReady() {
+      const editorComponent = this.$refs.problemMonacoEditor
+      this.monacoEditorAdapter = editorComponent && editorComponent.editorAdapter
+    },
     initProblemCodeAndSetting() {
       this.code = "";
       // 获取缓存中的该题的做题代码，代码语言，代码风格
@@ -1809,6 +1888,64 @@ export default {
     refreshPageRepairConfig() {
       this.defaultShowTags = getPageRepairConfig(getSelectedOj()).defaultShowTags;
     },
+    refreshCfSessionFeature() {
+      this.cfSessionFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'cfSession');
+      if (!this.cfSessionFeatureEnabled && this.activeName === 'cfSession') this.activeName = 'problemDetail';
+    },
+    setCfSessionConfigured(configured) {
+      this.cfSessionConfigured = configured;
+    },
+    async saveCfSession() {
+      const cfSession = this.cfSessionInput.trim();
+      if (!cfSession || this.cfSessionSaving || this.cfSessionDeleting) return;
+      this.cfSessionSaving = true;
+      try {
+        const response = await api.updateCfSession(cfSession);
+        const result = response && response.data;
+        const userData = result && result.data;
+        if (Number(result && result.status) === 200 && userData && userData.cfSession) {
+          this.setCfSessionConfigured(true);
+          this.cfSessionInput = '';
+          myMessage.success(this.$t('m.CfSession_SaveSuccess'));
+        } else {
+          myMessage.error(this.$t('m.CfSession_SaveFailed'));
+        }
+      } catch (error) {
+        myMessage.error(this.$t('m.CfSession_SaveFailed'));
+      } finally {
+        this.cfSessionSaving = false;
+      }
+    },
+    async deleteCfSession() {
+      if (this.cfSessionDeleting || this.cfSessionSaving) return;
+      try {
+        await this.$confirm(this.$t('m.CfSession_DeleteConfirm'), this.$t('m.CfSession_Title'), {
+          confirmButtonText: this.$t('m.CfSession_Delete'),
+          cancelButtonText: this.$t('m.Cancel'),
+          type: 'warning'
+        });
+      } catch (error) {
+        return;
+      }
+      this.cfSessionDeleting = true;
+      try {
+        const response = await api.deleteCfSession();
+        const result = response && response.data;
+        const userData = result && result.data;
+        const hasSessionField = userData && Object.prototype.hasOwnProperty.call(userData, 'cfSession');
+        if (Number(result && result.status) === 200 && hasSessionField && !userData.cfSession) {
+          this.setCfSessionConfigured(false);
+          this.cfSessionInput = '';
+          myMessage.success(this.$t('m.CfSession_DeleteSuccess'));
+        } else {
+          myMessage.error(this.$t('m.CfSession_DeleteFailed'));
+        }
+      } catch (error) {
+        myMessage.error(this.$t('m.CfSession_DeleteFailed'));
+      } finally {
+        this.cfSessionDeleting = false;
+      }
+    },
     async importToCPH() {
       if (this.cphImporting) return;
       const problem = this.problemData && this.problemData.problem;
@@ -1819,7 +1956,7 @@ export default {
         this.problemToolsConfig.realCPHurl
       );
       if (!payload) {
-        myMessage.warning('当前题目没有可导入的样例数据');
+        myMessage.warning(this.$t('m.ProblemTools_NoExamples'));
         return;
       }
 
@@ -1829,16 +1966,16 @@ export default {
           headers: { 'Content-Type': 'application/json' }
         });
         if (response.status === 200) {
-          myMessage.success('题目已成功导入到 CPH！');
+          myMessage.success(this.$t('m.ProblemTools_Imported'));
         } else {
-          myMessage.error(`导入失败：CPH 返回状态码 ${response.status}`);
+          myMessage.error(this.$t('m.ProblemTools_ImportFailedStatus', { status: response.status }));
         }
       } catch (error) {
         const status = error && error.response && error.response.status;
         if (status) {
-          myMessage.error(`导入失败：CPH 返回状态码 ${status}`);
+          myMessage.error(this.$t('m.ProblemTools_ImportFailedStatus', { status }));
         } else {
-          myMessage.error('无法连接 CPH。请确认 CPH 正在运行并监听本机 27121 端口，且浏览器允许此页面访问本地服务。');
+          myMessage.error(this.$t('m.ProblemTools_CphConnectionFailed'));
         }
       } finally {
         this.cphImporting = false;
@@ -1853,7 +1990,8 @@ export default {
       "contestStatus",
       "isAuthenticated",
       "canSubmit",
-      "websiteConfig"
+      "websiteConfig",
+      "userInfo"
     ]),
     cphTests() {
       const problem = this.problemData && this.problemData.problem
@@ -1918,6 +2056,12 @@ export default {
       }
       return false;
     },
+    isMonacoSubmissionEditor() {
+      return this.editorSettings.submissionEditor === 'monaco'
+    },
+    isCfSessionProblem() {
+      return this.problemID.indexOf('CF-') === 0 && this.isRemote === true;
+    },
     problemType() {
       if (this.contestID) {
         return "contest";
@@ -1929,8 +2073,10 @@ export default {
     },
   },
   beforeDestroy() {
+    window.removeEventListener(EDITOR_SETTINGS_EVENT, this.refreshEditorSettings);
     window.removeEventListener(PROBLEM_TOOLS_SETTINGS_EVENT, this.refreshProblemToolsConfig);
     window.removeEventListener(PAGE_REPAIR_SETTINGS_EVENT, this.refreshPageRepairConfig);
+    window.removeEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshCfSessionFeature);
   },
   beforeRouteLeave(to, from, next) {
     this.beforeLeaveDo(from.params.contestID)
@@ -1959,7 +2105,12 @@ export default {
         this.submitting = false;
         this.statusVisible = false;
         this.init();
+      } else if (this.activeName === 'cfSession') {
+        this.activeName = 'problemDetail';
       }
+    },
+    userInfo(newVal) {
+      this.cfSessionConfigured = !!(newVal && newVal.cfSession);
     },
     activeName() {
       this.resizeWatchHeight();
@@ -2253,6 +2404,22 @@ a {
 
 .fl-right {
   float: right;
+}
+.cf-session-panel {
+  max-width: 680px;
+  padding: 8px 12px 20px;
+}
+.cf-session-description {
+  margin: 8px 0 18px;
+  line-height: 1.6;
+}
+.cf-session-form {
+  margin-top: 18px;
+}
+.cf-session-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
 }
 /deep/.el-dialog__body {
   padding: 10px 10px !important;

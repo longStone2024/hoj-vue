@@ -2,36 +2,36 @@
   <section class="oj-manager" aria-labelledby="oj-manager-title">
     <template v-if="initialSetup">
       <div class="setup-address-form">
-        <label for="setup-oj-address">OJ 地址</label>
+        <label for="setup-oj-address">{{ $t('m.OJ_Address') }}</label>
         <el-form @submit.native.prevent="addOj">
           <el-input
             id="setup-oj-address"
             v-model.trim="domain"
-            placeholder="例如：https://oj.example.com"
+            :placeholder="$t('m.OJ_UrlExample')"
             prefix-icon="el-icon-link"
             clearable
             @keyup.enter.native="addOj"
           >
-            <el-button slot="append" type="primary" :loading="checking" @click="addOj">验证地址</el-button>
+            <el-button slot="append" type="primary" :loading="checking" @click="addOj">{{ $t('m.OJ_VerifyAddress') }}</el-button>
           </el-input>
         </el-form>
-        <p>支持域名或完整的 HTTP(S) 地址。验证成功后即可继续设置。</p>
+        <p>{{ $t('m.OJ_UrlHelp') }}</p>
       </div>
       <div v-if="activeOj" class="setup-verified-site">
         <img :src="activeOj.logo" :alt="activeOj.name" @error="useFallbackLogo($event, activeOj.origin)" />
         <div><strong>{{ activeOj.name }}</strong><span>{{ activeOj.origin }}</span></div>
-        <el-tag size="mini" type="success">已验证</el-tag>
+        <el-tag size="mini" type="success">{{ $t('m.OJ_Verified') }}</el-tag>
       </div>
       <p v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</p>
     </template>
     <template v-else>
       <header class="manager-heading">
-        <p id="oj-manager-title">添加并管理 OJ 站点。选择站点后，应用将直接使用该站点的 API 和图片资源。</p>
+        <p id="oj-manager-title">{{ $t('m.OJ_ManagerIntro') }}</p>
       </header>
       <div class="picker-body">
         <div class="site-list">
           <div class="section-title">
-            <span>已添加的 OJ</span>
+            <span>{{ $t('m.OJ_AddedSites') }}</span>
             <span class="site-count">{{ ojList.length }}</span>
           </div>
           <el-card
@@ -48,7 +48,7 @@
           </el-card>
           <div v-if="!ojList.length" class="empty-hint">
             <i class="el-icon-link"></i>
-            <span>输入 OJ 域名后，我们会通过 <code>/api/get-website-config</code> 验证站点。</span>
+            <span>{{ $t('m.OJ_EmptyHelp') }} <code>/api/get-website-config</code>.</span>
           </div>
         </div>
 
@@ -61,31 +61,31 @@
             </div>
           </div>
           <p class="description" v-if="activeOj.description">{{ activeOj.description }}</p>
-          <p class="description muted" v-else>该站点未提供介绍信息。</p>
+          <p class="description muted" v-else>{{ $t('m.OJ_NoDescription') }}</p>
           <div class="detail-actions">
-            <el-button type="primary" icon="el-icon-right" :loading="entering" @click="enterOj">进入此 OJ</el-button>
-            <el-button type="text" class="remove-button" @click="removeOj(activeOj)">移除此站点</el-button>
+            <el-button type="primary" icon="el-icon-right" :loading="entering" @click="enterOj">{{ $t('m.OJ_EnterThisSite') }}</el-button>
+            <el-button type="text" class="remove-button" @click="removeOj(activeOj)">{{ $t('m.OJ_RemoveSite') }}</el-button>
           </div>
         </div>
         <div v-else>
           <i class="el-icon-mouse"></i>
-          <p>添加或选择一个站点，查看详情并进入。</p>
+          <p>{{ $t('m.OJ_SelectOrAdd') }}</p>
         </div>
       </div>
 
       <el-form class="add-form" @submit.native.prevent="addOj">
         <div class="form-copy">
-          <strong>添加新的 OJ</strong>
-          <span>支持域名或完整的 HTTP(S) 地址</span>
+          <strong>{{ $t('m.OJ_AddNew') }}</strong>
+          <span>{{ $t('m.OJ_UrlHelpShort') }}</span>
         </div>
         <el-input
           v-model.trim="domain"
-          placeholder="例如：oj.example.com"
+          :placeholder="$t('m.OJ_DomainExample')"
           prefix-icon="el-icon-link"
           clearable
           @keyup.enter.native="addOj"
         ></el-input>
-        <el-button type="primary" :loading="checking" @click="addOj">验证并添加</el-button>
+        <el-button type="primary" :loading="checking" @click="addOj">{{ $t('m.OJ_VerifyAndAdd') }}</el-button>
       </el-form>
       <p v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</p>
     </template>
@@ -161,7 +161,7 @@ export default {
       try {
         origin = normalizeOjDomain(this.domain)
       } catch (error) {
-        this.errorMessage = error.message
+        this.errorMessage = error.message && error.message.startsWith('m.') ? this.$t(error.message) : this.$t('m.OJ_InvalidAddress')
         return
       }
       this.checking = true
@@ -181,9 +181,9 @@ export default {
         this.activeOj = oj
         this.$emit('preview', oj.origin)
         this.domain = ''
-        mMessage.success('OJ 验证成功，已添加')
+        mMessage.success(this.$t('m.OJ_AddedSuccess'))
       } catch (error) {
-        this.errorMessage = error.response ? '无法验证该站点，请确认域名、网络和接口响应。' : (error.message || '连接失败，请确认域名和网络。')
+        this.errorMessage = error.response ? this.$t('m.OJ_VerifyFailed') : (error.message && error.message.startsWith('m.') ? this.$t(error.message) : this.$t('m.OJ_ConnectionFailed'))
       } finally {
         this.checking = false
       }
@@ -204,9 +204,9 @@ export default {
       window.location.assign('/')
     },
     removeOj(oj) {
-      this.$confirm(`确定从列表中移除「${oj.name}」吗？`, '移除 OJ', {
-        confirmButtonText: '移除',
-        cancelButtonText: '取消',
+      this.$confirm(this.$t('m.OJ_RemoveConfirm', { name: oj.name }), this.$t('m.OJ_RemoveTitle'), {
+        confirmButtonText: this.$t('m.Remove'),
+        cancelButtonText: this.$t('m.Cancel'),
         type: 'warning'
       }).then(() => {
         this.ojList = this.ojList.filter(item => item.origin !== oj.origin)

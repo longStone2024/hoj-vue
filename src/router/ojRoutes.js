@@ -44,7 +44,7 @@ import GroupMemberList from '@/views/oj/group/children/GroupMemberList.vue'
 import GroupSetting from '@/views/oj/group/children/GroupSetting.vue'
 import GroupRank from '@/views/oj/group/children/GroupRank.vue'
 import NotFound from "@/views/404.vue"
-import ConfigurationPanel from '@/components/oj/common/ConfigurationPanel.vue'
+import ConfigurationPanel from '@/views/oj/configuration/ConfigurationPanel.vue'
 import { getSelectedOj } from '@/common/oj'
 
 const ojRoutes = [

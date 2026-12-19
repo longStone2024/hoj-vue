@@ -7,7 +7,10 @@ export const DEFAULT_EDITOR_SETTINGS = {
   submissionEditor: 'codemirror',
   readOnlyEditor: 'highlight',
   markdownEditor: 'mavon',
-  enableLatex: true
+  enableImageUpload: true,
+  enableFileUpload: true,
+  uploadMode: 'admin',
+  uploadGroupId: ''
 }
 
 export function getEditorSettingsKey(origin) {
@@ -20,7 +23,10 @@ export function normalizeEditorSettings(settings) {
     submissionEditor: source.submissionEditor === 'monaco' ? 'monaco' : 'codemirror',
     readOnlyEditor: source.readOnlyEditor === 'monaco' ? 'monaco' : 'highlight',
     markdownEditor: source.markdownEditor === 'vditor' ? 'vditor' : 'mavon',
-    enableLatex: true
+    enableImageUpload: source.enableImageUpload !== false,
+    enableFileUpload: source.enableFileUpload !== false,
+    uploadMode: source.uploadMode === 'group' ? 'group' : 'admin',
+    uploadGroupId: String(source.uploadGroupId || '').trim()
   }
 }
 
@@ -34,7 +40,7 @@ export function getEditorSettings(origin) {
 }
 
 export function saveEditorSettings(origin, settings) {
-  if (!origin) throw new Error('请先选择 OJ 站点后再保存编辑器配置')
+  if (!origin) throw new Error('m.SelectOjBeforeSavingEditor')
   const normalized = normalizeEditorSettings(settings)
   setOjProfileField(origin, 'editorSettings', normalized)
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(EDITOR_SETTINGS_EVENT))

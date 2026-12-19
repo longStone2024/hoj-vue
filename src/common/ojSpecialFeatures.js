@@ -5,15 +5,15 @@ export const OJ_SPECIAL_FEATURES_PROFILE_FIELD = 'ojSpecialFeatures'
 export const OJ_SPECIAL_FEATURES_SETTINGS_EVENT = 'hoj-oj-special-features-changed'
 
 export const OJ_SPECIAL_FEATURES = [
-  { key: 'cfSession', label: 'cfSession测评' },
-  { key: 'problemFavorite', label: '题目收藏' },
-  { key: 'aiGuide', label: 'AI引导' },
-  { key: 'aiDebug', label: 'AI调试' },
-  { key: 'badgeDisplay', label: '徽章展示' },
-  { key: 'backgroundImageHost', label: '背景图床' },
-  { key: 'publicTrainingLeaderboard', label: '公开训练榜单' },
-  { key: 'mentionMe', label: '@我的' },
-  { key: 'submissionPageJump', label: '评测分页修复' }
+  { key: 'cfSession', labelKey: 'Feature_CfSession' },
+  { key: 'problemFavorite', labelKey: 'Feature_ProblemFavorite' },
+  { key: 'aiGuide', labelKey: 'Feature_AiGuide' },
+  { key: 'aiDebug', labelKey: 'Feature_AiDebug' },
+  { key: 'badgeDisplay', labelKey: 'Feature_BadgeDisplay' },
+  { key: 'publicTrainingLeaderboard', labelKey: 'Feature_PublicTrainingLeaderboard' },
+  { key: 'mentionMe', labelKey: 'Mention_Me' },
+  { key: 'submissionPageJump', labelKey: 'Feature_SubmissionPaginationFix' },
+  { key: 'attemptedProblems', labelKey: 'Feature_AttemptedProblems' }
 ]
 
 function createDefaultFeatures() {
@@ -48,7 +48,7 @@ export function getOjSpecialFeatures(origin) {
 }
 
 export function saveOjSpecialFeatures(origin, groups) {
-  if (!origin) throw new Error('请先选择 OJ 站点后再保存特殊功能配置')
+  if (!origin) throw new Error('m.SelectOjBeforeSavingSpecialFeatures')
   const value = {
     [OJ_SPECIAL_FEATURES_GROUP]: normalizeFeatures(groups && groups[OJ_SPECIAL_FEATURES_GROUP])
   }

@@ -24,7 +24,7 @@ export function getPageRepairConfig(origin) {
 }
 
 export function savePageRepairConfig(origin, input) {
-  if (!origin) throw new Error('请先选择 OJ 站点后再保存页面修复配置')
+  if (!origin) throw new Error('m.SelectOjBeforeSavingPageRepair')
   const config = normalizePageRepairConfig(input)
   setOjProfileField(origin, PAGE_REPAIR_PROFILE_FIELD, config)
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(PAGE_REPAIR_SETTINGS_EVENT))

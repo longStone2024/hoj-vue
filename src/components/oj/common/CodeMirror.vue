@@ -257,27 +257,14 @@
       </el-col>
     </el-row>
     <div :style="'line-height: 1.5;font-size:'+fontSize">
-      <MonacoEditor
-        v-if="editorSettings.submissionEditor === 'monaco'"
-        ref="monacoEditor"
-        :value="value"
-        :language="language"
-        :theme="theme"
-        :height="height"
-        :font-size="fontSize"
-        :tab-size="tabSize"
-        @update:value="onEditorCodeChange"
-        @ready="onMonacoReady"
-      />
       <codemirror
-        v-else
+        v-if="renderCodeEditor"
         class="js-right"
         :value="value"
         :options="options"
         @change="onEditorCodeChange"
         ref="myEditor"
-      >
-      </codemirror>
+      ></codemirror>
     </div>
     <el-drawer
       :visible.sync="openTestCaseDrawer"
@@ -500,9 +487,6 @@ import api from "@/common/api";
 import myMessage from "@/common/message";
 import { codemirror, CodeMirror } from "vue-codemirror-lite";
 import { JUDGE_STATUS, JUDGE_STATUS_RESERVE } from "@/common/constants";
-import { getSelectedOj } from '@/common/oj';
-import { EDITOR_SETTINGS_EVENT, getEditorSettings } from '@/common/editorSettings';
-
 // 风格对应的样式
 import "codemirror/theme/monokai.css";
 import "codemirror/theme/solarized.css";
@@ -560,9 +544,6 @@ export default {
   name: "CodeMirror",
   components: {
     codemirror,
-    // Keep the npm-based Monaco wrapper in a separate webpack chunk and load it
-    // only when the user selects Monaco.
-    MonacoEditor: () => import(/* webpackChunkName: "monaco-editor-wrapper" */ '@/components/oj/common/MonacoEditor.vue')
   },
   props: {
     value: {
@@ -599,6 +580,8 @@ export default {
       type: Boolean,
       default: false,
     },
+    renderCodeEditor: { type: Boolean, default: true },
+    externalEditor: { type: Object, default: null },
     pid: {
       type: Number,
     },
@@ -626,10 +609,11 @@ export default {
       default: false,
     },
   },
+  beforeCreate() {
+    this._controlsBoundEditor = null
+  },
   data() {
     return {
-      editorSettings: getEditorSettings(getSelectedOj()),
-      monacoReady: false,
       options: {
         // codemirror options
         tabSize: this.tabSize,
@@ -684,9 +668,6 @@ export default {
       equalsExpectedOuput: null,
     };
   },
-  created() {
-    window.addEventListener(EDITOR_SETTINGS_EVENT, this.reloadEditorSettings)
-  },
   mounted() {
     utils.getLanguages().then((languages) => {
       const mode = {};
@@ -694,35 +675,23 @@ export default {
         mode[lang.name] = lang.contentType;
       });
       this.mode = mode;
-      if ((this.editorSettings.submissionEditor !== 'monaco' || this.monacoReady) && this.mode[this.language]) {
+      if (this.mode[this.language] && this.editor) {
         this.editor.setOption('mode', this.mode[this.language]);
       }
     });
-    // CodeMirror is synchronous; Monaco is created asynchronously by its child.
-    // Wait for that child’s ready event before calling the adapter API.
-    if (this.editorSettings.submissionEditor !== 'monaco') this.initializeEditorControls();
+    if (this.renderCodeEditor || this.externalEditor) this.initializeEditorControls();
   },
   methods: {
-    reloadEditorSettings() {
-      const previousEditor = this.editorSettings.submissionEditor
-      this.editorSettings = getEditorSettings(getSelectedOj())
-      if (previousEditor === this.editorSettings.submissionEditor) return
-      this.monacoReady = false
-      this.$nextTick(() => {
-        if (this.editorSettings.submissionEditor !== 'monaco') this.initializeEditorControls()
-      })
-    },
-    onMonacoReady() {
-      this.monacoReady = true
-      this.initializeEditorControls()
-    },
     initializeEditorControls() {
       const editor = this.editor
       if (!editor) return
       if (this.mode[this.language]) editor.setOption('mode', this.mode[this.language])
       editor.setOption('theme', this.theme)
       editor.setSize('100%', this.height)
-      editor.on('inputRead', this.handleInputRead)
+      if (this._controlsBoundEditor !== editor) {
+        editor.on('inputRead', this.handleInputRead)
+        this._controlsBoundEditor = editor
+      }
       this.$nextTick(() => {
         if (this.editor) this.editor.refresh()
       })
@@ -746,25 +715,27 @@ export default {
       this.$emit("update:value", newCode);
     },
     onLangChange(newVal) {
-      this.editor.setOption("mode", this.mode[newVal]);
+      if (this.editor) this.editor.setOption("mode", this.mode[newVal]);
       this.$emit("changeLang", newVal);
     },
     onThemeChange(newTheme) {
-      this.editor.setOption("theme", newTheme);
+      if (this.editor) this.editor.setOption("theme", newTheme);
       this.$emit("changeTheme", newTheme);
     },
     onFontSizeChange(fontSize) {
       this.fontSize = fontSize;
       this.$nextTick(() => {
-        this.editor.refresh();
+        if (this.editor) this.editor.refresh();
       })
       this.$emit("update:fontSize", fontSize);
     },
     onTabSizeChange(tabSize) {
       this.tabSize = tabSize;
       this.$emit("update:tabSize", tabSize);
-      this.editor.setOption("tabSize", tabSize);
-      this.editor.setOption("indentUnit", tabSize);
+      if (this.editor) {
+        this.editor.setOption("tabSize", tabSize);
+        this.editor.setOption("indentUnit", tabSize);
+      }
     },
     onResetClick() {
       this.$emit("resetCode");
@@ -896,9 +867,7 @@ export default {
   computed: {
     editor() {
       // Keep the current editor API compatible with the existing controls.
-      return this.editorSettings.submissionEditor === 'monaco'
-        ? (this.$refs.monacoEditor && this.$refs.monacoEditor.editorAdapter)
-        : (this.$refs.myEditor && this.$refs.myEditor.editor);
+      return this.externalEditor || (this.$refs.myEditor && this.$refs.myEditor.editor);
     },
     currentLanguage() {
       return this.language;
@@ -916,13 +885,20 @@ export default {
   },
   watch: {
     height(newVal){
+      if (!this.editor) return
       this.editor.setSize('100%', newVal);
       this.$nextTick(() => {
-        this.editor.refresh();
+        if (this.editor) this.editor.refresh();
       })
     },
-    theme(newVal, oldVal) {
-      this.editor.setOption("theme", newVal);
+    theme(newVal) {
+      if (this.editor) this.editor.setOption("theme", newVal)
+    },
+    renderCodeEditor() {
+      this.$nextTick(() => { if (this.renderCodeEditor || this.externalEditor) this.initializeEditorControls() })
+    },
+    externalEditor() {
+      this.$nextTick(() => { if (this.renderCodeEditor || this.externalEditor) this.initializeEditorControls() })
     },
     userInput(newVal, oldVal) {
       this.expectedOutput = null;
@@ -937,9 +913,7 @@ export default {
     },
   },
   beforeDestroy() {
-    // 防止切换组件后仍然不断请求
     clearInterval(this.refreshStatus);
-    window.removeEventListener(EDITOR_SETTINGS_EVENT, this.reloadEditorSettings);
   },
 };
 </script>
