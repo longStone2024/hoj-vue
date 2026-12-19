@@ -240,12 +240,36 @@ export default {
         })
         loadedMonaco.editor.setTheme(monacoTheme(this.theme))
 
-        const model = loadedMonaco.editor.createModel(this.value || '', languageId(this.language))
-        editor.setModel(model)
-        pool.model = model
+        const nextLang = languageId(this.language)
+        const nextValue = this.value || ''
+        let model = pool.model
+        if (!model || (model.isDisposed && model.isDisposed())) {
+          model = loadedMonaco.editor.createModel(nextValue, nextLang)
+          pool.model = model
+        } else {
+          loadedMonaco.editor.setModelLanguage(model, nextLang)
+          if (model.getValue() !== nextValue) {
+            this._isSettingValue = true
+            try {
+              model.setValue(nextValue)
+            } finally {
+              this._isSettingValue = false
+            }
+          }
+        }
+        if (editor.getModel() !== model) {
+          editor.setModel(model)
+        }
         this._model = model
-        this._lastEmittedValue = this.value || ''
-        this._pendingAdapterCallbacks.forEach(listener => this.bindAdapterCallback(listener))
+        this._lastEmittedValue = nextValue
+
+        const callbacksToBind = this._pendingAdapterCallbacks.length
+          ? this._pendingAdapterCallbacks
+          : this._adapterCallbacks.map(callback => ({ event: 'inputRead', callback }))
+        this._adapterSubscriptions.forEach(subscription => subscription && subscription.dispose())
+        this._adapterSubscriptions = []
+        this._adapterCallbacks = []
+        callbacksToBind.forEach(listener => this.bindAdapterCallback(listener))
         this._pendingAdapterCallbacks = []
         this._contentSubscription = editor.onDidChangeModelContent(() => {
           if (this._isDestroyed || this._isSettingValue || !this._editor || pool.owner !== this) return
@@ -295,12 +319,17 @@ export default {
       const model = this._model
       if (editor && pool && pool.editor === editor) {
         editor.setModel(null)
-        if (model && (!model.isDisposed || !model.isDisposed())) model.dispose()
-        pool.model = null
+        if (model && (!model.isDisposed || !model.isDisposed())) {
+          if (model.getValueLength() > 0) {
+            model.setValue('')
+          }
+        }
         if (pool.editorHost && pool.editorHost.parentNode !== ensureParkingNode(pool)) {
           ensureParkingNode(pool).appendChild(pool.editorHost)
         }
-        pool.owner = null
+        if (pool.owner === this) {
+          pool.owner = null
+        }
       } else if (pool && pool.owner === this) {
         pool.owner = null
       }

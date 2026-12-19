@@ -84,7 +84,6 @@
 
     <div v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</div>
     <div class="settings-footer">
-      <span><i class="el-icon-lock"></i> 仅保存在本地浏览器，不会上传到 OJ 服务器。</span>
       <el-button size="mini" :disabled="!ojOrigin" @click="resetSettings">恢复默认</el-button>
     </div>
   </section>

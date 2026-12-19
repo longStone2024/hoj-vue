@@ -34,31 +34,25 @@
             <span>已添加的 OJ</span>
             <span class="site-count">{{ ojList.length }}</span>
           </div>
-          <el-table
-            :data="ojList"
-            highlight-current-row
-            row-key="origin"
-            @row-click="previewOj"
-            class="oj-table"
-            empty-text="还没有添加 OJ，请输入域名添加"
+          <el-card
+            v-for="oj in ojList"
+            :key="oj.origin"
+            @click.native="previewOj(oj)"
+            class="oj-card"
           >
-            <el-table-column label="站点" min-width="200">
-              <template slot-scope="scope">
-                <div class="site-cell">
-                  <img class="site-logo" :src="scope.row.logo" :alt="scope.row.name" @error="useFallbackLogo($event, scope.row.origin)" />
-                  <span class="site-name">{{ scope.row.name }}</span>
-                  <i v-if="scope.row.origin === selectedOj" class="el-icon-success current-mark" title="当前使用"></i>
-                </div>
-              </template>
-            </el-table-column>
-          </el-table>
+            <img class="site-logo" :src="oj.logo" :alt="oj.name" @error="useFallbackLogo($event, oj.origin)" />
+            <div>
+              <h2>{{ oj.name }}</h2>
+              <a :href="oj.origin" target="_blank" rel="noopener noreferrer">{{ oj.origin }}</a>
+            </div>
+          </el-card>
           <div v-if="!ojList.length" class="empty-hint">
             <i class="el-icon-link"></i>
             <span>输入 OJ 域名后，我们会通过 <code>/api/get-website-config</code> 验证站点。</span>
           </div>
         </div>
 
-        <aside class="site-detail" v-if="activeOj">
+        <div v-if="activeOj">
           <div class="detail-heading">
             <img class="detail-logo" :src="activeOj.logo" :alt="activeOj.name" @error="useFallbackLogo($event, activeOj.origin)" />
             <div>
@@ -72,11 +66,11 @@
             <el-button type="primary" icon="el-icon-right" :loading="entering" @click="enterOj">进入此 OJ</el-button>
             <el-button type="text" class="remove-button" @click="removeOj(activeOj)">移除此站点</el-button>
           </div>
-        </aside>
-        <aside v-else class="detail-placeholder">
+        </div>
+        <div v-else>
           <i class="el-icon-mouse"></i>
           <p>添加或选择一个站点，查看详情并进入。</p>
-        </aside>
+        </div>
       </div>
 
       <el-form class="add-form" @submit.native.prevent="addOj">
@@ -217,7 +211,11 @@ export default {
       }).then(() => {
         this.ojList = this.ojList.filter(item => item.origin !== oj.origin)
         saveOjList(this.ojList)
-        if (getSelectedOj() === oj.origin) localStorage.removeItem(OJ_SELECTION_KEY)
+        if (getSelectedOj() === oj.origin) {
+          localStorage.removeItem(OJ_SELECTION_KEY)
+          activateOjProfile('')
+          window.dispatchEvent(new CustomEvent('hoj:oj-selected', { detail: '' }))
+        }
         this.selectedOj = getSelectedOj()
         this.activeOj = this.ojList[0] || null
         this.$emit('preview', this.activeOj ? this.activeOj.origin : '')
@@ -249,7 +247,18 @@ export default {
 .picker-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(245px, .8fr); gap: 22px; min-height: 270px; }
 .section-title { display: flex; align-items: center; gap: 9px; margin: 0 0 11px; font-weight: 650; }
 .site-count { min-width: 22px; padding: 2px 7px; border-radius: 20px; background: #f0f4f8; color: #78879a; font-size: 11px; text-align: center; }
-.oj-table { border-radius: 10px; border: 1px solid #e8edf3; cursor: pointer; }
+.oj-card
+{
+  margin-top: 8px;
+  padding: 9px 12px;
+  transition: all 0.1s ease-in-out;
+}
+.oj-card:hover
+{
+  transform: translateY(-3px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.1s ease-in-out;
+}
 .site-cell { display: flex; align-items: center; gap: 12px; min-height: 36px; }
 .site-logo { width: 34px; height: 34px; object-fit: contain; padding: 3px; border: 1px solid #edf0f4; border-radius: 8px; background: white; }
 .site-name { flex: 1; overflow: hidden; color: #26364a; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }

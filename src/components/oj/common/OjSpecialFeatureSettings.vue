@@ -1,10 +1,10 @@
 <template>
   <section class="oj-special-feature-settings">
-    <p class="settings-note">按当前 OJ 实例单独保存。“公开训练榜单”会在普通公开训练详情中显示榜单；“@我的”会在消息中心加入提及消息列表。“评测列表 API 总页数不可信”启用后会隐藏页码按钮，改用不受总页数限制的跳转输入框。</p>
+    <p class="settings-note">按当前 OJ 实例单独保存。</p>
     <div class="feature-family">
       <header class="family-heading">
         <strong>{{ OJ_SPECIAL_FEATURES_GROUP }}</strong>
-        <span>此分类下的 OJ 可能共用这些特殊能力</span>
+        <span>这是由 Zzzsh 开发的 HOJ 变种，在实用性和功能上都有一定提升</span>
         <el-checkbox
           class="select-all-features"
           :value="allFeaturesChecked"

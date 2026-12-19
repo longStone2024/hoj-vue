@@ -1,5 +1,5 @@
 <template>
-  <div class="smart-hoj-scoped">
+  <div class="">
     <template v-if="!mobileNar">
       <div id="header" class="hoj-navbar">
         <el-menu class="hoj-navbar__menu"
@@ -76,10 +76,12 @@
                 $t('m.NavBar_Developer')
               }}</el-menu-item>
             </el-submenu>
-            <div class="el-menu-item configuration-nav-item" role="button" tabindex="0" @click="openConfiguration" @keydown.enter="openConfiguration" @keydown.space.prevent="openConfiguration">
-              <i class="el-icon-setting" aria-hidden="true"></i>
-              配置
-            </div>
+            <el-menu-item index="/configuration"
+              ><i
+                class="el-icon-setting"
+              ></i
+              >{{ $t('m.NavBar_Configuration') }}</el-menu-item
+            >
         </template>
         <template v-else-if="mode == 'training'">
           <el-menu-item index="/home"
@@ -256,7 +258,7 @@
           </template>
         </el-menu>
       </div>
-      <div id="header-hidden" v-show="isScrolled">
+      <div id="header-hidden">
       </div>
     </template>
     <template v-else>
@@ -628,15 +630,9 @@
             </mu-list-item>
           </mu-list-item>
 
-          <mu-list-item button @click="openConfiguration(); opendrawer = false">
-            <mu-list-item-action>
-              <mu-icon value=":el-icon-setting" size="24"></mu-icon>
-            </mu-list-item-action>
-            <mu-list-item-title>配置</mu-list-item-title>
-          </mu-list-item>
         </mu-list>
       </mu-drawer>
-    </div>
+    </div>  
     </template>
     
     <el-dialog
@@ -984,19 +980,6 @@ export default {
 .el-dropdown-link {
   cursor: pointer;
   color: #409eff !important;
-}
-.configuration-nav-item {
-  float: left;
-  height: 60px;
-  padding: 0 20px;
-  color: #495060;
-  cursor: pointer;
-  font-size: 14px;
-  line-height: 60px;
-}
-.configuration-nav-item:hover {
-  background: #fff;
-  color: #2196f3 !important;
 }
 .el-icon-arrow-down {
   font-size: 18px;

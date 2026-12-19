@@ -286,6 +286,7 @@ export default {
 
     if (!this.selectedOj && this.$route.name !== 'Configuration') this.$router.replace('/configuration')
     window.addEventListener('storage', this.onThemePreferenceChange)
+    window.addEventListener('hoj:oj-selected', this.onOjSelectionChange)
     if (this.selectedOj && this.isAuthenticated) {
       this.$store.dispatch("refreshUserAuthInfo");
     }
@@ -306,6 +307,7 @@ export default {
   },
   beforeDestroy() {
     window.removeEventListener('storage', this.onThemePreferenceChange)
+    window.removeEventListener('hoj:oj-selected', this.onOjSelectionChange)
   },
 };
 </script>
