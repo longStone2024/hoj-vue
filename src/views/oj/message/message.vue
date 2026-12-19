@@ -56,7 +56,12 @@
         </transition>
       </el-tab-pane>
       <el-tab-pane v-if="mentionFeatureEnabled" name="MentionMsg">
-        <span slot="label">@我的</span>
+        <span slot="label">
+          @我的
+          <span style=" margin-left: 2px;" v-if="unreadMessage.mention > 0">
+            <MsgSvg :total="unreadMessage.mention"></MsgSvg>
+          </span>
+        </span>
         <transition name="fadeInUp" mode="out-in">
           <router-view v-if="route_name === 'MentionMsg'"></router-view>
         </transition>

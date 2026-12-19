@@ -5,6 +5,12 @@
       <header class="family-heading">
         <strong>{{ OJ_SPECIAL_FEATURES_GROUP }}</strong>
         <span>此分类下的 OJ 可能共用这些特殊能力</span>
+        <el-checkbox
+          class="select-all-features"
+          :value="allFeaturesChecked"
+          :indeterminate="someFeaturesEnabled && !allFeaturesChecked"
+          @change="setAllFeatures"
+        >全选所有 OJ 特性</el-checkbox>
       </header>
       <div class="feature-list">
         <div v-for="feature in OJ_SPECIAL_FEATURES" :key="feature.key" class="feature-row">
@@ -43,6 +49,25 @@ export default {
       errorMessage: ''
     }
   },
+  computed: {
+    allFeaturesChecked() {
+      const features = this.config[OJ_SPECIAL_FEATURES_GROUP]
+      return OJ_SPECIAL_FEATURES.every(feature => features[feature.key] === true)
+    },
+    someFeaturesEnabled() {
+      const features = this.config[OJ_SPECIAL_FEATURES_GROUP]
+      return OJ_SPECIAL_FEATURES.some(feature => features[feature.key] === true)
+    }
+  },
+  methods: {
+    setAllFeatures(enabled) {
+      const features = { ...this.config[OJ_SPECIAL_FEATURES_GROUP] }
+      OJ_SPECIAL_FEATURES.forEach((feature) => {
+        features[feature.key] = enabled === true
+      })
+      this.$set(this.config, OJ_SPECIAL_FEATURES_GROUP, features)
+    }
+  },
   watch: {
     ojOrigin() {
       this.config = getOjSpecialFeatures(this.ojOrigin)
@@ -71,6 +96,7 @@ export default {
 .family-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; padding: 12px 14px; border-bottom: 1px solid #e8edf3; background: #f8fafc; }
 .family-heading strong { color: #344256; font-size: 13px; }
 .family-heading span { color: #8a98a9; font-size: 11px; }
+.select-all-features { margin-left: auto; white-space: nowrap; }
 .feature-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .feature-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; padding: 8px 14px; border-bottom: 1px solid #f0f2f5; }
 .feature-row:nth-child(odd) { border-right: 1px solid #f0f2f5; }

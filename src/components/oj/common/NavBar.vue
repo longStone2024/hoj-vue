@@ -202,6 +202,7 @@
                     unreadMessage.comment > 0 ||
                       unreadMessage.reply > 0 ||
                       unreadMessage.like > 0 ||
+                      (mentionFeatureEnabled && unreadMessage.mention > 0) ||
                       unreadMessage.sys > 0 ||
                       unreadMessage.mine > 0
                   "
@@ -234,6 +235,9 @@
                 </el-dropdown-item>
                 <el-dropdown-item v-if="mentionFeatureEnabled" command="/message/mention">
                   <span>@我的</span>
+                  <span class="drop-msg-count" v-if="unreadMessage.mention > 0">
+                    <MsgSvg :total="unreadMessage.mention"></MsgSvg>
+                  </span>
                 </el-dropdown-item>
                 <el-dropdown-item command="/message/sys">
                   <span>{{ $t('m.SysMsg') }}</span>
@@ -295,6 +299,7 @@
                 unreadMessage.comment > 0 ||
                   unreadMessage.reply > 0 ||
                   unreadMessage.like > 0 ||
+                  (mentionFeatureEnabled && unreadMessage.mention > 0) ||
                   unreadMessage.sys > 0 ||
                   unreadMessage.mine > 0
               "
@@ -341,7 +346,12 @@
             <mu-divider></mu-divider>
             <mu-list-item v-if="mentionFeatureEnabled" button value="/message/mention">
               <mu-list-item-content>
-                <mu-list-item-title>@我的</mu-list-item-title>
+                <mu-list-item-title>
+                  @我的
+                  <span class="drop-msg-count" v-if="unreadMessage.mention > 0">
+                    <MsgSvg :total="unreadMessage.mention"></MsgSvg>
+                  </span>
+                </mu-list-item-title>
               </mu-list-item-content>
             </mu-list-item>
             <mu-divider v-if="mentionFeatureEnabled"></mu-divider>
@@ -782,10 +792,18 @@ export default {
     },
     getUnreadMsgCount() {
       api.getUnreadMsgCount().then((res) => {
-        let data = res.data.data;
+        const responseData = res && res.data && res.data.data ? res.data.data : {};
+        const data = Object.assign({
+          comment: 0,
+          reply: 0,
+          mention: 0,
+          like: 0,
+          sys: 0,
+          mine: 0
+        }, responseData);
         this.$store.dispatch('updateUnreadMessageCount', data);
-        let sumMsg =
-          data.comment + data.reply + data.like + data.mine + data.sys;
+        const sumMsg = ['comment', 'reply', 'mention', 'like', 'mine', 'sys']
+          .reduce((total, key) => total + (Number(data[key]) || 0), 0);
         if (sumMsg > 0) {
           if (this.webLanguage == 'zh-CN') {
             this.$notify.info({

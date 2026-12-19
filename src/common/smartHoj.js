@@ -1,4 +1,5 @@
 import SMART_HOJ_THEMES from './smartHojThemes'
+import { getSmartHojDefaultBackground, getSmartHojDefaultLength } from './smartHojDefaultColors'
 import { getOjProfileField, setOjProfileField } from './ojProfiles'
 
 export const SMART_HOJ_STORAGE_PREFIX = 'hoj:smart-hoj-style:'
@@ -195,8 +196,28 @@ export const SMART_HOJ_COLOR_GROUPS = [
   }
 ]
 
+// Surfaces whose source acrylic() calls explicitly use pseudo=true. Keep these
+// targets separate from ordinary element selectors so mode overrides never move
+// the pseudo-element's fill/filter/positioning onto its parent.
+const PSEUDO_SURFACE_TARGETS = [
+  { selector: '.mobile-nav,.mu-popover', background: 'CardBackground' },
+  { selector: '.btn-prev,.btn-next', background: 'ButtonBackground', forced: true },
+  { selector: '.el-popover', background: 'CardBackground' },
+  { selector: '.el-message-box', background: 'CardBackground' },
+  { selector: '.problem-resize', background: 'CardBackground', forced: true },
+  { selector: '.el-select-dropdown', background: 'CardBackground' },
+  { selector: '.vxe-table .vxe-table--fixed-left-wrapper.scrolling--middle,.vxe-table .vxe-table--fixed-right-wrapper.scrolling--middle', background: 'ListBackground' },
+  { selector: '.smart-hoj-scoped .discussion-header,.smart-hoj-scoped .category-body', background: 'CardBackground' },
+  { selector: '.smart-hoj-comment .container', background: 'CardBackground' },
+  { selector: '.el-notification,.m-message', background: 'CardBackground' },
+  { selector: '.el-dropdown-menu', background: 'CardBackground' },
+  { selector: '.vue-tooltip-theme.tooltip .tooltip-inner', background: 'CardBackground' },
+  { selector: '.el-upload-dragger', background: 'CardBackground' },
+  { selector: '*[class*=\"bg-white\"]', background: 'CardBackground', newOnly: true }
+]
+
 const CSS_COLOR_SELECTORS = {
-  CardBackground: '.el-card::before,.glass-card::before,.el-tabs--border-card::before,.mobile-nav::before,.mu-popover::before,.smart-hoj-scoped .question-intr,.smart-hoj-scoped .discussion-header::before,.smart-hoj-scoped .category-body::before',
+  CardBackground: '.el-card::before,.glass-card::before,.el-tabs--border-card::before,.el-dialog::before,.mobile-nav::before,.mu-popover::before,.smart-hoj-scoped .question-intr,.smart-hoj-scoped .discussion-header::before,.smart-hoj-scoped .category-body::before',
   ListBackground: '.vxe-table--header-wrapper,.vxe-body--row.row--stripe,.vxe-table .vxe-body--row',
   ListBackgroundGreen: '.el-tag[style*="rgb(230"],.vxe-body--row.row--stripe',
   ListBackgroundHover: '.vxe-table .vxe-body--row:hover td,.vxe-table .vxe-body--row.row--hover td',
@@ -276,14 +297,60 @@ function safeLength(value) {
   return /^(?:0|\d+(?:\.\d+)?)(?:px|rem|em|%)$/i.test(candidate) ? candidate : ''
 }
 
-function colorOverrides(colors, liquidGlassCards = false) {
+function pseudoElementSelectors(selectors, pseudo = '::before') {
+  const input = String(selectors)
+  const parts = []
+  let start = 0
+  let parentheses = 0
+  let brackets = 0
+  let quote = ''
+  let escaped = false
+  for (let index = 0; index < input.length; index += 1) {
+    const character = input[index]
+    if (escaped) {
+      escaped = false
+      continue
+    }
+    if (character === '\\') {
+      escaped = true
+      continue
+    }
+    if (quote) {
+      if (character === quote) quote = ''
+      continue
+    }
+    if (character === '\"' || character === "'") {
+      quote = character
+      continue
+    }
+    if (character === '(') parentheses += 1
+    else if (character === ')') parentheses = Math.max(0, parentheses - 1)
+    else if (character === '[') brackets += 1
+    else if (character === ']') brackets = Math.max(0, brackets - 1)
+    else if (character === ',' && parentheses === 0 && brackets === 0) {
+      parts.push(input.slice(start, index).trim())
+      start = index + 1
+    }
+  }
+  parts.push(input.slice(start).trim())
+  return parts.filter(Boolean).map(selector => `${selector}${pseudo}`).join(',')
+}
+
+function colorOverrides(colors, surfaceModes = {}) {
   const rules = []
+  const liquidGlassCards = Boolean(surfaceModes.liquidGlass)
+  const highPerformance = Boolean(surfaceModes.highPerformance)
   Object.keys(CSS_COLOR_SELECTORS).forEach((key) => {
     const color = safeColor(colors[key])
     if (!color) return
     const property = ['TextDark', 'TextDarkDisabled', 'TextLight', 'TextBlue', 'TextLink'].includes(key) ? 'color' : 'background-color'
-    const selectors = key === 'CardBackground' && liquidGlassCards
-      ? CSS_COLOR_SELECTORS[key].split(',').filter(selector => !['.el-card::before', '.glass-card::before', '.el-tabs--border-card::before'].includes(selector)).join(',')
+    const dynamicSurfaceSelectors = [
+      '.el-card::before', '.glass-card::before', '.el-tabs--border-card::before', '.el-dialog::before',
+      '.mobile-nav::before', '.mu-popover::before',
+      '.smart-hoj-scoped .discussion-header::before', '.smart-hoj-scoped .category-body::before'
+    ]
+    const selectors = key === 'CardBackground' && (liquidGlassCards || highPerformance)
+      ? CSS_COLOR_SELECTORS[key].split(',').filter(selector => !dynamicSurfaceSelectors.includes(selector)).join(',')
       : CSS_COLOR_SELECTORS[key]
     rules.push(`${selectors}{${property}:${color}!important}`)
   })
@@ -301,14 +368,14 @@ function colorOverrides(colors, liquidGlassCards = false) {
   if (text) rules.push(`.panel-title,.el-tooltip__popper,.vxe-table--tooltip-wrapper,.mobile-nav,.mu-popover{color:${text}!important}`)
   if (link) rules.push(`a[href^="http"],a[href^="/"],a.entry{color:${link}!important}`)
   if (linkHover) rules.push(`a[href^="http"]:hover,a[href^="/"]:hover,a.entry:hover{color:${linkHover}!important}`)
-  if (cardRadius) rules.push(`.el-card,.glass-card,.el-tabs--border-card,.el-card::before,.glass-card::before,.smart-hoj-scoped .question-intr,.smart-hoj-scoped .discussion-header,.smart-hoj-scoped .discussion-header::before,.smart-hoj-scoped .category-body,.smart-hoj-scoped .category-body::before{border-radius:${cardRadius}!important}`)
+  if (cardRadius) rules.push(`.el-card,.glass-card,.el-tabs--border-card,.el-dialog,.el-card::before,.glass-card::before,.el-tabs--border-card::before,.el-dialog::before,.smart-hoj-scoped .question-intr,.smart-hoj-scoped .discussion-header,.smart-hoj-scoped .discussion-header::before,.smart-hoj-scoped .category-body,.smart-hoj-scoped .category-body::before{border-radius:${cardRadius}!important}`)
   if (buttonRadius) rules.push(`.el-button,.btn-prev,.btn-next,button#pick-one{border-radius:${buttonRadius}!important}`)
   if (tagRadius) rules.push(`.el-tag,span.rank-tag{border-radius:${tagRadius}!important}`)
   if (tooltipRadius) rules.push(`.el-tooltip__popper,.vxe-table--tooltip-wrapper{border-radius:${tooltipRadius}!important}`)
   if (inputRadius) rules.push(`input.el-input__inner,textarea,.el-textarea__inner{border-radius:${inputRadius}!important}`)
   if (codeRadius) rules.push(`pre,.hljs,.CodeMirror{border-radius:${codeRadius}!important}`)
   if (details) rules.push(`.judge-result,.judge-detail-block,.submission-detail .el-tag{border-radius:${details}!important}`)
-  if (cardBlur) rules.push(`.el-card::before,.glass-card::before,.el-tabs--border-card::before,.smart-hoj-scoped .discussion-header::before,.smart-hoj-scoped .category-body::before{backdrop-filter:blur(${cardBlur})!important}`)
+  if (cardBlur) rules.push(`.el-card::before,.glass-card::before,.el-tabs--border-card::before,.el-dialog::before,.smart-hoj-scoped .discussion-header::before,.smart-hoj-scoped .category-body::before{backdrop-filter:blur(${cardBlur})!important}`)
   return rules.join('\n')
 }
 
@@ -319,10 +386,10 @@ function optionOverrides(options) {
   if (!options.UnderlineAnimation) rules.push('a[href^="http"]::before,a[href^="/"]::before,a.entry::before,.el-menu-item::before{display:none!important}')
   if (!options.SmoothScroll) rules.push('html,body{scroll-behavior:auto!important}')
   if (!options.SmoothSwitch) rules.push('html::view-transition-group(*){animation-duration:0s!important}')
-  if (!options.GPURendering) rules.push('.el-card::before,.glass-card::before,.el-tabs--border-card::before{transform:none!important}')
-  if (!options.SmoothCorner) rules.push('.el-card,.glass-card,.el-tabs--border-card{corner-shape:unset!important}')
-  else rules.push('.el-card,.glass-card,.el-tabs--border-card{corner-shape:squircle}')
-  if (options.HighPerformanceMode) rules.push('.el-card::before,.glass-card::before,.el-tabs--border-card::before{backdrop-filter:none!important;background:rgba(255,255,255,.93)!important}')
+  if (!options.GPURendering) rules.push('.el-card::before,.glass-card::before,.el-tabs--border-card::before,.el-dialog::before{transform:none!important}')
+  if (!options.SmoothCorner) rules.push('.el-card,.glass-card,.el-tabs--border-card,.el-dialog{corner-shape:unset!important}')
+  else rules.push('.el-card,.glass-card,.el-tabs--border-card,.el-dialog{corner-shape:squircle}')
+  if (options.HighPerformanceMode) rules.push('.el-card::before,.glass-card::before,.el-tabs--border-card::before,.el-dialog::before{backdrop-filter:none!important;background:rgba(255,255,255,.93)!important}')
   if (options.MemorizingFont) rules.push('body,*:not(pre,pre *,code,code *,textarea,.CodeMirror *){font-family:"Sans Forgetica Regular","Noto Sans SC",sans-serif!important}')
   if (!options.BetterIDE) rules.push('.CodeMirror,.CodeMirror *{font-family:monospace!important;box-shadow:none!important}')
   if (!options.BetterNotFound) rules.push('.not-found,.not-found-page{background:transparent!important;filter:none!important}')
@@ -376,22 +443,28 @@ export function liquidGlassCss(selector, background, pseudo, forced, gpuRenderin
     // ::before behind the card contents. Do not isolate/transform every card.
     const positionLayer = `@layer{${target}{position:relative}}`
     const transform = gpuRendering ? 'transform:translate3d(0,0,0);' : ''
-    const surface = `${target}{background:none!important;box-shadow:${glassShadow}!important}`
-    const before = `${target}::before{${transform}background:${fill}${importantFill};backdrop-filter:blur(10px) saturate(1.35)!important;content:"";position:absolute;pointer-events:none;z-index:-1;top:0;left:0;right:0;bottom:0}`
+    const surface = `${target}{background:none!important;backdrop-filter:none!important;box-shadow:${glassShadow}!important}`
+    const before = `${pseudoElementSelectors(target)}{${transform}background:${fill}${importantFill};backdrop-filter:blur(10px) saturate(1.35)!important;content:"";position:absolute;pointer-events:none;z-index:-1;top:0;left:0;right:0;bottom:0}`
     return `${surface}\n${positionLayer}\n${before}`
   }
   const transformLayer = gpuRendering ? `@layer{${target}{transform:translateZ(0)}}\n` : ''
   return `${transformLayer}${target}{background:${fill}${importantFill};backdrop-filter:blur(10px) saturate(1.35)!important;box-shadow:${glassShadow}!important}`
 }
-export function acrylicCss(selector, background, blurRadius, saturation, pseudo, forced, highPerformance) {
+export function acrylicCss(selector, background, blurRadius, saturation, pseudo, forced, highPerformance, gpuRendering = true) {
   const target = selector || '.el-card,.glass-card,.el-tabs--border-card'
   const fill = highPerformance ? (background || '#FFFFFFEE') : (background || 'transparent')
   const blur = highPerformance ? '' : (safeLength(blurRadius) || '')
   const saturate = typeof saturation === 'number' && saturation !== 1 ? ` saturate(${saturation})` : ''
-  const backdrop = blur || saturate ? `backdrop-filter:${blur ? `blur(${blur})` : ''}${saturate}!important;` : ''
+  const backdrop = !highPerformance && (blur || saturate) ? `backdrop-filter:${blur ? `blur(${blur})` : ''}${saturate}!important;` : ''
   const important = forced ? '!important' : ''
-  if (pseudo === false) return `${target}{background:${fill}${important};${backdrop}}`
-  return `${target}{background:none${important};position:relative}\n${target}::before{transform:translate3d(0,0,0);background:${fill}${important};${backdrop}content:"";position:absolute;pointer-events:none;z-index:-1;inset:0}`
+  if (pseudo === false) {
+    const transformLayer = gpuRendering ? `@layer{${target}{transform:translateZ(0)}}\n` : ''
+    return `${transformLayer}${target}{background:${fill}${important};${backdrop}}`
+  }
+  const positionLayer = `@layer{${target}{position:relative}}`
+  const transform = gpuRendering ? 'transform:translate3d(0,0,0);' : ''
+  const before = pseudoElementSelectors(target)
+  return `${target}{background:none${important};backdrop-filter:none!important}\n${positionLayer}\n${before}{${transform}background:${fill}${important};${backdrop}content:"";position:absolute;pointer-events:none;z-index:-1;inset:0}`
 }
 
 export function setCornerCss(selector, radius, smooth, forced) {
@@ -399,22 +472,11 @@ export function setCornerCss(selector, radius, smooth, forced) {
   const value = safeLength(radius)
   if (!value) return ''
   const important = forced ? '!important' : ''
-  const corner = smooth ? ';corner-shape:squircle' : ''
-  return `${target}{border-radius:${value}${important}${corner}}\n${target}::before{border-radius:${value}${important}${corner}}`
+  const parentRadius = smooth ? value.replace(/^(\d+(?:\.\d+)?)(px|rem|em|%)$/i, (_, amount, unit) => `${Number(amount) * 2}${unit}`) : value
+  const parentCorner = smooth ? ';corner-shape:squircle' : ''
+  const pseudoTargets = pseudoElementSelectors(target)
+  return `${target}{border-radius:${parentRadius}${important}${parentCorner}}\n${pseudoTargets}{border-radius:${value}${important};corner-shape:unset}`
 }
-
-const GLOBAL_LEGACY_SCOPE_IDS = new Set([
-  '045a00ba', '74461b8a', '4401646e', '51e8bf1a', '113ebaae', '548e2160'
-])
-
-function normalizeLegacyScopedSelectors(css) {
-  // Seven selectors with no source component are intentionally global. The 18
-  // component-owned selectors have been moved into their Vue <style scoped> blocks.
-  return String(css || '').replace(/\[data-v-([\da-f]+)\]/gi, (selector, rawHash) => (
-    GLOBAL_LEGACY_SCOPE_IDS.has(rawHash.toLowerCase()) ? '' : selector
-  ))
-}
-
 export function buildSmartHojCss(input, _hostname, pathname) {
   const config = normalizeSmartHojConfig(input)
   if (!config.enabled) return ''
@@ -423,30 +485,71 @@ export function buildSmartHojCss(input, _hostname, pathname) {
   const themeKey = `${config.builtinStyle.toLowerCase()}Light`
   const theme = SMART_HOJ_THEMES[themeKey] || SMART_HOJ_THEMES.defaultLight
   const currentPath = pathname || (typeof window !== 'undefined' ? window.location.pathname : '/')
-  const pageStyles = [normalizeLegacyScopedSelectors(theme.main)]
-  if (currentPath === '/admin' || currentPath.indexOf('/admin/') === 0) pageStyles.push(normalizeLegacyScopedSelectors(theme.admin))
-  if (currentPath === '/new' || currentPath.indexOf('/new/') === 0) pageStyles.push(normalizeLegacyScopedSelectors(theme.new))
+  // Keep attachment data-v hashes intact. Those selectors belong to the source
+  // components and must not be broadened into global rules that affect every
+  // matching Element/VXE node in the current Vue app.
+  const pageStyles = [theme.main]
+  if (currentPath === '/admin' || currentPath.indexOf('/admin/') === 0) pageStyles.push(theme.admin)
+  if (currentPath === '/new' || currentPath.indexOf('/new/') === 0) pageStyles.push(theme.new)
   // The translated Stylus helpers return CSS text, which is appended alongside the original compiled rules.
   const cardSelector = 'div.el-card,.el-tabs--border-card,.glass-card'
+  const dialogSelector = '.el-dialog'
   const glassBackground = '#FFFFFF2A'
   const performanceBackground = '#FFFFFFEE'
+  const cardBackground = safeColor(config.colors.CardBackground) || getSmartHojDefaultBackground(config.builtinStyle) || '#FFFFFFC0'
+  const cardBlurRadius = safeLength(config.colors.CardBlurRadius) || getSmartHojDefaultLength('CardBlurRadius', config.builtinStyle) || '20px'
+  const cardRadius = safeLength(config.colors.CardRadius) || getSmartHojDefaultLength('CardRadius', config.builtinStyle) || '15px'
+  const liquidGlassEnabled = config.options.LiquidGlassUI && !config.options.HighPerformanceMode
+  const dialogSurface = liquidGlassEnabled
+    ? liquidGlassCss(dialogSelector, glassBackground, true, false, config.options.GPURendering)
+    : acrylicCss(dialogSelector, config.options.HighPerformanceMode ? performanceBackground : cardBackground, cardBlurRadius, 1.6, true, config.options.HighPerformanceMode, config.options.HighPerformanceMode, config.options.GPURendering)
+  const surfaceTargets = PSEUDO_SURFACE_TARGETS.filter((surface) => (
+    !surface.newOnly || currentPath === '/new' || currentPath.indexOf('/new/') === 0
+  ))
+  const navigationSurfaceEffects = liquidGlassEnabled
+    ? liquidGlassCss('.el-menu.el-menu--horizontal,.el-menu.el-menu--popup.el-menu--popup-bottom-start,.el-menu--horizontal,.el-zoom-in-top-enter-active,.el-zoom-in-top-leave-active', glassBackground, false, true, config.options.GPURendering)
+    : ''
+  const secondarySurfaceEffects = surfaceTargets.flatMap((surface) => {
+    const target = surface.selector
+    const radius = config.options.SmoothCorner
+      ? setCornerCss(target, cardRadius, true, true)
+      : ''
+    const gpuReset = config.options.GPURendering
+      ? ''
+      : `${pseudoElementSelectors(target)}{transform:none!important}`
+    const modeSurface = liquidGlassEnabled
+      ? liquidGlassCss(target, glassBackground, true, true, config.options.GPURendering)
+      : config.options.HighPerformanceMode
+        ? `${acrylicCss(target, performanceBackground, '', 1, true, true, true, config.options.GPURendering)}\n${pseudoElementSelectors(target)}{backdrop-filter:none!important}`
+        : ''
+    return [modeSurface, radius, gpuReset].filter(Boolean)
+  }).join('\n')
   const customEffects = [
-    config.options.LiquidGlassUI && !config.options.HighPerformanceMode
+    liquidGlassEnabled
       ? liquidGlassCss(cardSelector, glassBackground, true, false, config.options.GPURendering)
       : '',
     config.options.HighPerformanceMode
-      ? acrylicCss(cardSelector, performanceBackground, '', 1, true, true, true)
+      ? acrylicCss(cardSelector, performanceBackground, '', 1, true, true, true, config.options.GPURendering)
+      : '',
+    dialogSurface,
+    // The compiled pseudo=false dialog rules still contain a layered GPU transform on the parent.
+    // The replacement surface belongs to ::before, so only that pseudo-element may be transformed.
+    `${dialogSelector}{transform:none!important}`,
+    config.options.SmoothCorner
+      ? setCornerCss(cardSelector, cardRadius, true, false)
       : '',
     config.options.SmoothCorner
-      ? setCornerCss(cardSelector, safeLength(config.colors.CardRadius) || '15px', true, false)
-      : ''
+      ? setCornerCss(dialogSelector, cardRadius, true, true)
+      : '',
+    secondarySurfaceEffects,
+    navigationSurfaceEffects
   ].filter(Boolean).join('\n')
   const navigationHoverOverrides = [
     '.hoj-navbar .el-menu-item:hover,.hoj-navbar .el-menu-item.is-active,.hoj-navbar .el-submenu__title:hover,.hoj-navbar .el-submenu.is-active>.el-submenu__title{background:transparent!important;background-image:none!important}',
     '.hoj-navbar-dropdown .el-menu-item:hover,.hoj-navbar-dropdown .el-menu-item.is-active,.hoj-navbar-dropdown .el-dropdown-menu__item:hover{background:transparent!important;background-image:none!important}'
   ].join('\n')
   const liquidGlassCards = config.options.LiquidGlassUI && !config.options.HighPerformanceMode
-  return pageStyles.concat([colorOverrides(config.colors, liquidGlassCards), optionOverrides(config.options), backgroundOverride(config), customEffects, navigationHoverOverrides]).filter(Boolean).join('\n')
+  return pageStyles.concat([colorOverrides(config.colors, { liquidGlass: liquidGlassCards, highPerformance: config.options.HighPerformanceMode }), optionOverrides(config.options), backgroundOverride(config), customEffects, navigationHoverOverrides]).filter(Boolean).join('\n')
 }
 
 function setSmartHojScopeTheme(root, themeKey) {

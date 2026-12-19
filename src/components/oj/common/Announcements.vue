@@ -236,7 +236,9 @@ ul {
 
 
 
-/* Smart HOJ component-owned rules; scoped automatically by Vue Loader. */
+/* Smart HOJ component-owned rules; scoped automatically by Vue Loader. In dev,
+   this block targets `.announcements-container li[data-v-17b42a9c]`; keep the
+   generated hash out of source so production can use its content-derived scope id. */
 .smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .markdown-body pre { background:0 !important; }
 .smart-hoj-scoped[data-smart-hoj-style="defaultDark"] .markdown-body pre { background:0 !important; }
 .smart-hoj-scoped[data-smart-hoj-style="classicLight"] .markdown-body pre { background:0 !important; }

@@ -12,6 +12,7 @@ const state = {
   unreadMessage:{
     comment:0,
     reply:0,
+    mention:0,
     like:0,
     sys:0,
     mine:0

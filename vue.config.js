@@ -1,6 +1,7 @@
 const UglifyJsPlugin = require('uglifyjs-webpack-plugin') // 清除注释
 const CompressionWebpackPlugin = require('compression-webpack-plugin'); // 开启压缩
 const CopyWebpackPlugin = require('copy-webpack-plugin')
+const MonacoWebpackPlugin = require('monaco-editor-webpack-plugin')
 const path = require('path')
 
 // 是否为生产环境
@@ -126,12 +127,15 @@ module.exports={
 
   },
   configureWebpack: (config) => {
+    config.plugins.push(new MonacoWebpackPlugin({
+      languages: [
+        'c', 'cpp', 'csharp', 'css', 'go', 'haskell', 'html', 'java', 'javascript',
+        'json', 'kotlin', 'lua', 'ocaml', 'pascal', 'perl', 'php', 'python', 'ruby',
+        'rust', 'scala', 'sql', 'swift', 'typescript'
+      ],
+      publicPath: process.env.BASE_URL || '/'
+    }))
     config.plugins.push(new CopyWebpackPlugin([
-      {
-        from: path.resolve(__dirname, 'node_modules/monaco-editor/min/vs'),
-        to: 'monaco/vs',
-        ignore: ['**/*.map']
-      },
       { from: path.resolve(__dirname, 'node_modules/vditor/dist/js/lute'), to: 'vditor/dist/js/lute' },
       { from: path.resolve(__dirname, 'node_modules/vditor/dist/js/katex'), to: 'vditor/dist/js/katex' },
       { from: path.resolve(__dirname, 'node_modules/vditor/dist/js/i18n'), to: 'vditor/dist/js/i18n' },
@@ -140,39 +144,33 @@ module.exports={
     ]))
     // 用cdn方式引入，则构建时要忽略相关资源
     const plugins = [];
-    if (isProduction || devNeedCdn){
+    if (isProduction || devNeedCdn) {
       config.externals = cdn.externals
-      config.mode = 'production';
-      config["performance"] = {//打包文件大小配置
-        "maxEntrypointSize": 10000000,
-        "maxAssetSize": 30000000
+    }
+    if (isProduction) {
+      config.mode = 'production'
+      config.performance = {
+        maxEntrypointSize: 10000000,
+        maxAssetSize: 30000000
       }
-      config.plugins.push(
-        new UglifyJsPlugin({
-          uglifyOptions: {
-            output: {
-              comments: false, // 去掉注释
-            },
-            warnings: false,
-            compress: {
-              drop_console: false,
-              drop_debugger: false,
-              // pure_funcs: ['console.log']//移除console
-            }
+      config.plugins.push(new UglifyJsPlugin({
+        uglifyOptions: {
+          output: { comments: false },
+          warnings: false,
+          compress: {
+            drop_console: false,
+            drop_debugger: false
           }
-        })
-      )
-       // 服务器也要相应开启gzip
-       config.plugins.push(
-        new CompressionWebpackPlugin({
-            filename: '[path].gz[query]',
-            algorithm: 'gzip',
-            test: /\.(js|css|html|svg|json)$/,// 匹配文件名
-            threshold: 10240, // 对超过10k的数据压缩
-            deleteOriginalAssets: false, // 不删除源文件
-            minRatio: 0.8 // 压缩比
-        })
-      )
+        }
+      }))
+      config.plugins.push(new CompressionWebpackPlugin({
+        filename: '[path].gz[query]',
+        algorithm: 'gzip',
+        test: /\.(js|css|html|svg|json)$/,
+        threshold: 10240,
+        deleteOriginalAssets: false,
+        minRatio: 0.8
+      }))
     }
   }
 

@@ -13,6 +13,13 @@
         <div><i class="el-icon-edit-outline"></i> <strong>Monaco 代码编辑器</strong></div>
         <el-tag size="mini" type="success">代码模块</el-tag>
       </div>
+      <el-alert
+        class="monaco-performance-alert el-alert--danger"
+        type="error"
+        :closable="false"
+        show-icon
+        title="Monaco 编辑器比较占资源，使用时可能会很卡。"
+      ></el-alert>
       <div class="module-option">
         <div>
           <strong>提交代码编辑</strong>
@@ -112,6 +119,7 @@ export default {
 .editor-intro p { margin: 0; color: #7e8a99; font-size: 12px; line-height: 1.55; }
 .oj-tag { max-width: 44%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .module-card { margin-bottom: 14px; border-color: #e8edf3; border-radius: 12px; }
+.monaco-performance-alert { margin-bottom: 14px; }
 .module-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .module-heading > div { display: flex; align-items: center; gap: 8px; color: #344256; font-size: 14px; }
 .module-heading i { color: #478fc9; font-size: 17px; }

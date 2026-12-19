@@ -1,7 +1,7 @@
 <template>
   <div class="markdown-body submission-detail">
     <MonacoEditor
-      v-if="editorSettings.readOnlyEditor === 'monaco'"
+      v-if="useMonaco && editorSettings.readOnlyEditor === 'monaco'"
       :value="code"
       :language="language"
       :read-only="true"
@@ -18,13 +18,14 @@
 </template>
 
 <script>
-import MonacoEditor from '@/components/oj/common/MonacoEditor.vue'
 import { getSelectedOj } from '@/common/oj'
 import { EDITOR_SETTINGS_EVENT, getEditorSettings } from '@/common/editorSettings'
 
 export default {
   name: 'highlight',
-  components: { MonacoEditor },
+  components: {
+    MonacoEditor: () => import(/* webpackChunkName: "monaco-editor-wrapper" */ '@/components/oj/common/MonacoEditor.vue')
+  },
   data() {
     return {
       editorSettings: getEditorSettings(getSelectedOj()),
@@ -34,6 +35,10 @@ export default {
     };
   },
   props: {
+    useMonaco: {
+      type: Boolean,
+      default: false,
+    },
     language: {
       type: String,
     },

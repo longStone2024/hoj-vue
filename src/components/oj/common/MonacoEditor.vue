@@ -1,71 +1,40 @@
 <template>
-  <div class="monaco-editor-host" :style="{ height: editorHeight }">
-    <div v-if="loadError" class="monaco-error">
-      Monaco 资源加载失败，请检查本地静态资源配置；可以在“配置 → 编辑器”切回 CodeMirror。
+  <div class="monaco-editor-wrapper">
+    <div class="monaco-editor-host" :style="{ height: editorHeight }">
+      <div v-if="loadError" class="monaco-error">
+        Monaco npm bundle 加载失败；可以在“配置 → 编辑器”切回 CodeMirror。
+      </div>
+      <div ref="container" class="monaco-editor-container"></div>
     </div>
-    <div ref="container" class="monaco-editor-container"></div>
   </div>
 </template>
 
 <script>
-const MONACO_PROMISE_KEY = '__HOJ_MONACO_LOADER_PROMISE__'
+import * as monaco from 'monaco-editor'
 
-function getMonacoBaseUrl() {
-  const base = process.env.BASE_URL || '/'
-  return `${base.replace(/\/?$/, '/') }monaco/vs`
+const monacoInstance = monaco
+const EDITOR_POOLS = {
+  readOnly: { editor: null, model: null, owner: null, editorHost: null, parkingNode: null },
+  editable: { editor: null, model: null, owner: null, editorHost: null, parkingNode: null }
 }
 
-function loadScript(url) {
-  return new Promise((resolve, reject) => {
-    const existing = document.querySelector(`script[data-monaco-loader="${url}"]`)
-    if (existing && window.require) {
-      resolve()
-      return
-    }
-    if (existing && existing.dataset.loadState === 'loading') {
-      existing.addEventListener('load', resolve, { once: true })
-      existing.addEventListener('error', reject, { once: true })
-      return
-    }
-    if (existing) existing.remove()
-    const script = document.createElement('script')
-    script.src = url
-    script.async = true
-    script.dataset.monacoLoader = url
-    script.dataset.loadState = 'loading'
-    script.onload = () => {
-      script.dataset.loadState = 'loaded'
-      resolve()
-    }
-    script.onerror = () => {
-      script.dataset.loadState = 'error'
-      script.remove()
-      reject(new Error('Monaco loader 脚本加载失败'))
-    }
-    document.head.appendChild(script)
-  })
+function getEditorPool(readOnly) {
+  return readOnly ? EDITOR_POOLS.readOnly : EDITOR_POOLS.editable
+}
+
+function ensureParkingNode(pool) {
+  if (!pool.parkingNode) {
+    const node = document.createElement('div')
+    node.setAttribute('aria-hidden', 'true')
+    node.style.cssText = 'position:fixed;left:-100000px;top:0;width:1px;height:1px;overflow:hidden;visibility:hidden;pointer-events:none;z-index:-1;'
+    document.body.appendChild(node)
+    pool.parkingNode = node
+  }
+  return pool.parkingNode
 }
 
 function loadMonaco() {
-  if (typeof window === 'undefined') return Promise.reject(new Error('Monaco 需要浏览器环境'))
-  if (window.monaco && window.monaco.editor) return Promise.resolve(window.monaco)
-  if (window[MONACO_PROMISE_KEY]) return window[MONACO_PROMISE_KEY]
-  const baseUrl = getMonacoBaseUrl()
-  const loading = loadScript(`${baseUrl}/loader.js`).then(() => new Promise((resolve, reject) => {
-    if (!window.require) {
-      reject(new Error('Monaco AMD loader 未能初始化'))
-      return
-    }
-    window.MonacoEnvironment = window.MonacoEnvironment || {}
-    window.MonacoEnvironment.getWorkerUrl = () => `${baseUrl}/base/worker/workerMain.js`
-    window.require.config({ paths: { vs: baseUrl } })
-    window.require(['vs/editor/editor.main'], () => resolve(window.monaco), reject)
-  })).catch((error) => {
-    if (window[MONACO_PROMISE_KEY] === loading) window[MONACO_PROMISE_KEY] = null
-    throw error
-  })
-  window[MONACO_PROMISE_KEY] = loading
-  return loading
+  return Promise.resolve(monacoInstance)
 }
 
 function languageId(language) {
@@ -106,8 +75,11 @@ export default {
     // Monaco instances and lifecycle guards stay off Vue 2's reactive data graph.
     this._editor = null
     this._model = null
+    this._activeContainer = null
+    this._editorPool = null
     this._contentSubscription = null
     this._adapterSubscriptions = []
+    this._adapterCallbacks = []
     this._pendingAdapterCallbacks = []
     this._resizeObserver = null
     this._layoutFrame = null
@@ -130,8 +102,10 @@ export default {
       return {
         setOption(name, value) {
           if (!component._editor) return
-          if (name === 'mode' && window.monaco) window.monaco.editor.setModelLanguage(component._editor.getModel(), languageId(value))
-          else if (name === 'theme' && window.monaco) window.monaco.editor.setTheme(monacoTheme(value))
+          if (name === 'mode' && monacoInstance) {
+            const model = component._editor.getModel()
+            if (model) monacoInstance.editor.setModelLanguage(model, languageId(value))
+          } else if (name === 'theme' && monacoInstance) monacoInstance.editor.setTheme(monacoTheme(value))
           else if (name === 'tabSize') component._editor.updateOptions({ tabSize: Number(value) || 4 })
           else if (name === 'indentUnit') component._editor.updateOptions({ tabSize: Number(value) || 4 })
           else component._editor.updateOptions({ [name]: value })
@@ -150,9 +124,12 @@ export default {
         },
         on(event, callback) {
           if (event !== 'inputRead' || typeof callback !== 'function') return
+          if (component._adapterCallbacks.includes(callback)) return
           const listener = { event, callback }
           if (component._editor) component.bindAdapterCallback(listener)
-          else component._pendingAdapterCallbacks.push(listener)
+          else if (!component._pendingAdapterCallbacks.some(item => item.callback === callback)) {
+            component._pendingAdapterCallbacks.push(listener)
+          }
         }
       }
     }
@@ -163,10 +140,10 @@ export default {
     },
     language(value) {
       const model = this._editor && this._editor.getModel()
-      if (model && window.monaco) window.monaco.editor.setModelLanguage(model, languageId(value))
+      if (model && monacoInstance) monacoInstance.editor.setModelLanguage(model, languageId(value))
     },
     theme(value) {
-      if (this._editor && window.monaco) window.monaco.editor.setTheme(monacoTheme(value))
+      if (this._editor && monacoInstance) monacoInstance.editor.setTheme(monacoTheme(value))
     },
     fontSize(value) {
       if (this._editor) this._editor.updateOptions({ fontSize: Number.parseInt(value, 10) || 14 })
@@ -181,8 +158,10 @@ export default {
   methods: {
     syncEditorValue(value) {
       const editor = this._editor
+      const model = editor && editor.getModel()
       const nextValue = value || ''
-      if (!editor || editor.getValue() === nextValue) return
+      // Ignore transient prop updates during model handoff; createEditor uses the latest prop value.
+      if (!editor || !model || editor.getValue() === nextValue) return
       this._isSettingValue = true
       try {
         editor.setValue(nextValue)
@@ -195,50 +174,82 @@ export default {
       if (!this._editor || this._layoutFrame !== null || this._isDestroyed) return
       this._layoutFrame = window.requestAnimationFrame(() => {
         this._layoutFrame = null
-        const container = this.$refs.container
+        const container = this._activeContainer
         if (!this._editor || !container || !container.clientWidth || !container.clientHeight) return
         this._editor.layout()
       })
     },
     bindAdapterCallback(listener) {
-      if (!this._editor || listener.event !== 'inputRead') return
+      if (!this._editor || listener.event !== 'inputRead' || this._adapterCallbacks.includes(listener.callback)) return
       const subscription = this._editor.onDidChangeModelContent((change) => {
         listener.callback({ showHint() {} }, {
           text: change.changes.map(item => item.text.split('\n'))
         })
       })
       this._adapterSubscriptions.push(subscription)
-    }
-  },
-  mounted() {
-    this._isDestroyed = false
-    this._lastEmittedValue = this.value || ''
-    const initToken = ++this._initToken
-    this.$nextTick(() => {
-      loadMonaco().then((monaco) => {
-        if (this._isDestroyed || initToken !== this._initToken || !this.$refs.container || this._editor) return
-        monaco.editor.setTheme(monacoTheme(this.theme))
-        this._editor = monaco.editor.create(this.$refs.container, {
-          value: this.value || '',
-          language: languageId(this.language),
-          theme: monacoTheme(this.theme),
+      this._adapterCallbacks.push(listener.callback)
+    },
+    createEditor() {
+      if (this._isDestroyed || this._editor || !this.$refs.container) return
+      const initToken = ++this._initToken
+      const pool = getEditorPool(this.readOnly)
+      if (pool.owner && pool.owner !== this) pool.owner.releaseEditorInstance()
+      pool.owner = this
+      this._editorPool = pool
+
+      loadMonaco().then((loadedMonaco) => {
+        if (this._isDestroyed || initToken !== this._initToken || !this.$refs.container || pool.owner !== this) return
+        let editor = pool.editor
+        if (!editor) {
+          pool.editorHost = this.$refs.container
+          this._activeContainer = pool.editorHost
+          loadedMonaco.editor.setTheme(monacoTheme(this.theme))
+          editor = loadedMonaco.editor.create(pool.editorHost, {
+            model: null,
+            language: languageId(this.language),
+            theme: monacoTheme(this.theme),
+            readOnly: this.readOnly,
+            fontSize: Number.parseInt(this.fontSize, 10) || 14,
+            tabSize: this.tabSize || 4,
+            automaticLayout: false,
+            minimap: { enabled: false },
+            scrollBeyondLastLine: false,
+            wordWrap: 'on',
+            renderLineHighlight: this.readOnly ? 'none' : 'line',
+            lineNumbers: 'on',
+            padding: { top: 10, bottom: 10 }
+          })
+          pool.editor = editor
+        } else {
+          // Reuse the exact mount host; model-less Monaco DOM accessors may return null.
+          const placeholder = this.$refs.container
+          const editorHost = pool.editorHost
+          if (!editorHost) throw new Error('Monaco editor host is missing')
+          if (editorHost !== placeholder && placeholder.parentNode) {
+            placeholder.parentNode.replaceChild(editorHost, placeholder)
+          }
+          this._activeContainer = editorHost
+        }
+
+        this._editor = editor
+        editor.updateOptions({
           readOnly: this.readOnly,
           fontSize: Number.parseInt(this.fontSize, 10) || 14,
           tabSize: this.tabSize || 4,
-          automaticLayout: false,
-          minimap: { enabled: false },
-          scrollBeyondLastLine: false,
-          wordWrap: 'on',
-          renderLineHighlight: this.readOnly ? 'none' : 'line',
-          lineNumbers: 'on',
-          padding: { top: 10, bottom: 10 }
+          renderLineHighlight: this.readOnly ? 'none' : 'line'
         })
-        this._model = this._editor.getModel()
+        loadedMonaco.editor.setTheme(monacoTheme(this.theme))
+
+        const model = loadedMonaco.editor.createModel(this.value || '', languageId(this.language))
+        editor.setModel(model)
+        pool.model = model
+        this._model = model
+        this._lastEmittedValue = this.value || ''
         this._pendingAdapterCallbacks.forEach(listener => this.bindAdapterCallback(listener))
         this._pendingAdapterCallbacks = []
-        this._contentSubscription = this._editor.onDidChangeModelContent(() => {
-          if (this._isDestroyed || this._isSettingValue || !this._editor) return
-          const value = this._editor.getValue()
+        this._contentSubscription = editor.onDidChangeModelContent(() => {
+          if (this._isDestroyed || this._isSettingValue || !this._editor || pool.owner !== this) return
+          const value = editor.getValue()
           if (value === this._lastEmittedValue) return
           this._lastEmittedValue = value
           if (value !== this.value) this.$emit('update:value', value)
@@ -246,54 +257,75 @@ export default {
         })
         if (typeof ResizeObserver !== 'undefined') {
           this._resizeObserver = new ResizeObserver(this.scheduleLayout)
-          this._resizeObserver.observe(this.$refs.container)
+          this._resizeObserver.observe(this._activeContainer)
         } else {
           this._windowResizeHandler = this.scheduleLayout
           window.addEventListener('resize', this._windowResizeHandler)
         }
         this.scheduleLayout()
-        this.$emit('ready', this._editor)
+        this.$emit('ready', editor)
       }).catch(() => {
         if (!this._isDestroyed && initToken === this._initToken) this.loadError = true
+        if (pool.owner === this) pool.owner = null
       })
-    })
+    },
+    releaseEditorInstance() {
+      if (this._resizeObserver) {
+        this._resizeObserver.disconnect()
+        this._resizeObserver = null
+      }
+      if (this._windowResizeHandler) {
+        window.removeEventListener('resize', this._windowResizeHandler)
+        this._windowResizeHandler = null
+      }
+      if (this._layoutFrame !== null) {
+        window.cancelAnimationFrame(this._layoutFrame)
+        this._layoutFrame = null
+      }
+      this._adapterSubscriptions.forEach(subscription => subscription && subscription.dispose())
+      this._adapterSubscriptions = []
+      this._adapterCallbacks = []
+      if (this._contentSubscription) {
+        this._contentSubscription.dispose()
+        this._contentSubscription = null
+      }
+
+      const pool = this._editorPool
+      const editor = this._editor
+      const model = this._model
+      if (editor && pool && pool.editor === editor) {
+        editor.setModel(null)
+        if (model && (!model.isDisposed || !model.isDisposed())) model.dispose()
+        pool.model = null
+        if (pool.editorHost && pool.editorHost.parentNode !== ensureParkingNode(pool)) {
+          ensureParkingNode(pool).appendChild(pool.editorHost)
+        }
+        pool.owner = null
+      } else if (pool && pool.owner === this) {
+        pool.owner = null
+      }
+      this._editor = null
+      this._model = null
+      this._activeContainer = null
+      this._editorPool = null
+    }
+  },
+  mounted() {
+    this._isDestroyed = false
+    this._lastEmittedValue = this.value || ''
+    this.$nextTick(() => this.createEditor())
   },
   beforeDestroy() {
     this._isDestroyed = true
     this._initToken += 1
     this._pendingAdapterCallbacks = []
-    if (this._resizeObserver) {
-      this._resizeObserver.disconnect()
-      this._resizeObserver = null
-    }
-    if (this._windowResizeHandler) {
-      window.removeEventListener('resize', this._windowResizeHandler)
-      this._windowResizeHandler = null
-    }
-    if (this._layoutFrame !== null) {
-      window.cancelAnimationFrame(this._layoutFrame)
-      this._layoutFrame = null
-    }
-    this._adapterSubscriptions.forEach(subscription => subscription && subscription.dispose())
-    this._adapterSubscriptions = []
-    if (this._contentSubscription) {
-      this._contentSubscription.dispose()
-      this._contentSubscription = null
-    }
-    const editor = this._editor
-    const model = editor && editor.getModel ? editor.getModel() : this._model
-    if (editor) {
-      console.log('[MonacoEditor] Disposing editor instance', model && model.uri ? model.uri.toString() : 'unknown model')
-      editor.dispose()
-    }
-    this._editor = null
-    this._model = null
-    if (model && (!model.isDisposed || !model.isDisposed())) model.dispose()
+    this.releaseEditorInstance()
   }
 }
 </script>
 
 <style scoped>
+.monaco-editor-wrapper { width: 100%; }
 .monaco-editor-host { width: 100%; min-height: 260px; position: relative; border: 1px solid #dcdfe6; border-radius: 4px; overflow: hidden; }
 .monaco-editor-container { width: 100%; height: 100%; }
 .monaco-error { position: absolute; z-index: 2; top: 0; right: 0; left: 0; padding: 8px 12px; background: #fff6e5; color: #8a5b14; font-size: 12px; }

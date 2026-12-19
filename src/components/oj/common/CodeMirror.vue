@@ -560,8 +560,8 @@ export default {
   name: "CodeMirror",
   components: {
     codemirror,
-    // Keep the wrapper in its own build-time chunk; Vue fetches it only when
-    // the user selects Monaco. The Monaco AMD assets are then loaded by the wrapper.
+    // Keep the npm-based Monaco wrapper in a separate webpack chunk and load it
+    // only when the user selects Monaco.
     MonacoEditor: () => import(/* webpackChunkName: "monaco-editor-wrapper" */ '@/components/oj/common/MonacoEditor.vue')
   },
   props: {
