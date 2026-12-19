@@ -10,17 +10,17 @@ export function getSelectedOj() {
 
 export function normalizeOjDomain(value) {
   let input = String(value || '').trim()
-  if (!input) throw new Error('请输入 OJ 域名')
+  if (!input) throw new Error('m.OJ_EnterDomain')
   if (!/^https?:\/\//i.test(input)) input = `https://${input}`
 
   let parsed
   try {
     parsed = new URL(input)
   } catch (error) {
-    throw new Error('请输入有效的域名或 URL')
+    throw new Error('m.OJ_InvalidAddress')
   }
   if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password || parsed.search || parsed.hash) {
-    throw new Error('仅支持不包含账号、查询参数或片段的 HTTP(S) 地址')
+    throw new Error('m.OJ_UrlRestrictions')
   }
   return parsed.origin + parsed.pathname.replace(/\/$/, '')
 }
@@ -84,10 +84,10 @@ export async function fetchOjWebsiteConfig(domain) {
   const body = response && response.data
   const config = body && body.data
   if (response.status !== 200 || !config || typeof config !== 'object' || Array.isArray(config)) {
-    throw new Error('该地址未返回有效的 OJ 网站配置')
+    throw new Error('m.OJ_InvalidWebsiteConfig')
   }
   const name = config.name || config.shortName
-  if (!name || typeof name !== 'string') throw new Error('该地址不是有效的 OJ：缺少网站名称')
+  if (!name || typeof name !== 'string') throw new Error('m.OJ_MissingName')
   return { origin, config }
 }
 

@@ -1,6 +1,8 @@
 import SMART_HOJ_THEMES from './smartHojThemes'
 import { getSmartHojDefaultBackground, getSmartHojDefaultLength } from './smartHojDefaultColors'
 import { getOjProfileField, setOjProfileField } from './ojProfiles'
+import axios from 'axios'
+import { getSelectedOj } from './oj'
 
 export const SMART_HOJ_STORAGE_PREFIX = 'hoj:smart-hoj-style:'
 export const SMART_HOJ_STYLE_ID = 'smart-hoj-usercss-style'
@@ -134,64 +136,64 @@ export const SMART_HOJ_DEFAULT_CONFIG = {
 }
 
 export const SMART_HOJ_OPTION_LABELS = [
-  ['HideNewHOJ', '隐藏“体验新版”按钮'],
-  ['BetterScrollbar', '更好的滚动条'],
-  ['BetterIDE', '更好的 IDE'],
-  ['BetterNotFound', '更好的 404 页面'],
-  ['MemorizingFont', '易于记忆的字体（实验性）'],
-  ['UnderlineAnimation', '下划线动画'],
-  ['SmoothScroll', '平滑滚动'],
-  ['SmoothSwitch', '平滑的页面过渡'],
-  ['GPURendering', '使用 GPU 加速渲染'],
-  ['SmoothCorner', '平滑圆角（实验性，性能开销较高）'],
-  ['LiquidGlassUI', '液态玻璃 UI'],
-  ['HighPerformanceMode', '高性能模式'],
-  ['ShowVersion', '显示版本标识']
+  ['HideNewHOJ', 'SmartHoj_Opt_HideNewHOJ'],
+  ['BetterScrollbar', 'SmartHoj_Opt_BetterScrollbar'],
+  ['BetterIDE', 'SmartHoj_Opt_BetterIDE'],
+  ['BetterNotFound', 'SmartHoj_Opt_BetterNotFound'],
+  ['MemorizingFont', 'SmartHoj_Opt_MemorizingFont'],
+  ['UnderlineAnimation', 'SmartHoj_Opt_UnderlineAnimation'],
+  ['SmoothScroll', 'SmartHoj_Opt_SmoothScroll'],
+  ['SmoothSwitch', 'SmartHoj_Opt_SmoothSwitch'],
+  ['GPURendering', 'SmartHoj_Opt_GPURendering'],
+  ['SmoothCorner', 'SmartHoj_Opt_SmoothCorner'],
+  ['LiquidGlassUI', 'SmartHoj_Opt_LiquidGlassUI'],
+  ['HighPerformanceMode', 'SmartHoj_Opt_HighPerformanceMode'],
+  ['ShowVersion', 'SmartHoj_Opt_ShowVersion']
 ]
 
 export const SMART_HOJ_COLOR_GROUPS = [
   {
-    title: '卡片与列表',
+    titleKey: 'SmartHoj_Group_Cards',
     fields: [
-      ['CardBackground', '卡片背景颜色', 'color'],
-      ['CardBlurRadius', '卡片亚克力模糊半径', 'length'],
-      ['CardRadius', '卡片圆角大小', 'length'],
-      ['ListBackground', '列表背景颜色', 'color'],
-      ['ListBackgroundGreen', '列表绿色背景', 'color'],
-      ['ListBackgroundHover', '列表悬停背景颜色', 'color']
+      ['CardBackground', 'SmartHoj_Color_CardBackground', 'color'],
+      ['CardBlurRadius', 'SmartHoj_Color_CardBlurRadius', 'length'],
+      ['CardRadius', 'SmartHoj_Color_CardRadius', 'length'],
+      ['ListBackground', 'SmartHoj_Color_ListBackground', 'color'],
+      ['ListBackgroundGreen', 'SmartHoj_Color_ListBackgroundGreen', 'color'],
+      ['ListBackgroundHover', 'SmartHoj_Color_ListBackgroundHover', 'color']
     ]
   },
   {
-    title: '代码与输入区域',
+    titleKey: 'SmartHoj_Group_CodeInputs',
     fields: [
-      ['CodeBlockBackground', '代码块背景颜色', 'color'],
-      ['CodeBlockRadius', '代码块圆角大小', 'length'],
-      ['InputAreaBackground', '输入框背景颜色', 'color'],
-      ['InputAreaRadius', '输入框圆角大小', 'length']
+      ['CodeBlockBackground', 'SmartHoj_Color_CodeBlockBackground', 'color'],
+      ['CodeBlockRadius', 'SmartHoj_Color_CodeBlockRadius', 'length'],
+      ['InputAreaBackground', 'SmartHoj_Color_InputAreaBackground', 'color'],
+      ['InputAreaRadius', 'SmartHoj_Color_InputAreaRadius', 'length']
     ]
   },
   {
-    title: '按钮、标签与提示框',
+    titleKey: 'SmartHoj_Group_ButtonsTagsTooltips',
     fields: [
-      ['ButtonBackground', '按钮背景颜色', 'color'],
-      ['ButtonBackgroundHover', '按钮悬停背景颜色', 'color'],
-      ['ButtonBackgroundActive', '按钮按下背景颜色', 'color'],
-      ['ButtonRadius', '按钮圆角大小', 'length'],
-      ['TagRadius', '标签圆角大小', 'length'],
-      ['TooltipBackground', '提示框背景颜色', 'color'],
-      ['TooltipRadius', '提示框圆角大小', 'length'],
-      ['JudgeDetailBlockRadius', '评测详情色块圆角', 'length']
+      ['ButtonBackground', 'SmartHoj_Color_ButtonBackground', 'color'],
+      ['ButtonBackgroundHover', 'SmartHoj_Color_ButtonBackgroundHover', 'color'],
+      ['ButtonBackgroundActive', 'SmartHoj_Color_ButtonBackgroundActive', 'color'],
+      ['ButtonRadius', 'SmartHoj_Color_ButtonRadius', 'length'],
+      ['TagRadius', 'SmartHoj_Color_TagRadius', 'length'],
+      ['TooltipBackground', 'SmartHoj_Color_TooltipBackground', 'color'],
+      ['TooltipRadius', 'SmartHoj_Color_TooltipRadius', 'length'],
+      ['JudgeDetailBlockRadius', 'SmartHoj_Color_JudgeDetailBlockRadius', 'length']
     ]
   },
   {
-    title: '文字与选区',
+    titleKey: 'SmartHoj_Group_TextSelection',
     fields: [
-      ['TextDark', '深色文字颜色', 'color'],
-      ['TextDarkDisabled', '禁用文字颜色', 'color'],
-      ['TextLight', '浅色文字颜色', 'color'],
-      ['TextBlue', '蓝色文字颜色', 'color'],
-      ['TextLink', '链接颜色', 'color'],
-      ['SelectText', '选中文字背景色', 'color']
+      ['TextDark', 'SmartHoj_Color_TextDark', 'color'],
+      ['TextDarkDisabled', 'SmartHoj_Color_TextDarkDisabled', 'color'],
+      ['TextLight', 'SmartHoj_Color_TextLight', 'color'],
+      ['TextBlue', 'SmartHoj_Color_TextBlue', 'color'],
+      ['TextLink', 'SmartHoj_Color_TextLink', 'color'],
+      ['SelectText', 'SmartHoj_Color_SelectText', 'color']
     ]
   }
 ]
@@ -277,7 +279,7 @@ export function getSmartHojConfig(origin) {
 }
 
 export function saveSmartHojConfig(origin, config) {
-  if (!origin) throw new Error('请先选择 OJ 站点后再保存 Smart HOJ 设置')
+  if (!origin) throw new Error('m.SelectOjBeforeSavingSmartHoj')
   const normalized = normalizeSmartHojConfig(config)
   setOjProfileField(origin, 'smartHojConfig', normalized)
   return normalized

@@ -1,69 +1,69 @@
 <template>
   <section class="difficulty-settings">
-    <el-radio-group v-model="config.mode" class="preset-options" aria-label="难度预设">
-      <el-radio-button :label="1">内置难度</el-radio-button>
-      <el-radio-button :label="2">经典难度</el-radio-button>
-      <el-radio-button :label="3">1–10 全蓝</el-radio-button>
-      <el-radio-button :label="4">自定义</el-radio-button>
+    <el-radio-group v-model="config.mode" class="preset-options" :aria-label="$t('m.Difficulty_Presets')">
+      <el-radio-button :label="1">{{ $t('m.Difficulty_Builtin') }}</el-radio-button>
+      <el-radio-button :label="2">{{ $t('m.Difficulty_Classic') }}</el-radio-button>
+      <el-radio-button :label="3">{{ $t('m.Difficulty_AllBlue') }}</el-radio-button>
+      <el-radio-button :label="4">{{ $t('m.Difficulty_Custom') }}</el-radio-button>
     </el-radio-group>
 
     <div class="preset-summary">
-      <template v-if="config.mode === 1">简单 / 中等 / 困难，沿用 HOJ 内置配置。</template>
-      <template v-else-if="config.mode === 2">经典分级：入门至省选/NOI-，使用指定的六种颜色。</template>
-      <template v-else-if="config.mode === 3">等级名称为 1–10，全部使用蓝色。</template>
-      <template v-else>自定义等级与颜色；更改会自动保存在当前 OJ 的浏览器配置中。</template>
+      <template v-if="config.mode === 1">{{ $t('m.Difficulty_SummaryBuiltin') }}</template>
+      <template v-else-if="config.mode === 2">{{ $t('m.Difficulty_SummaryClassic') }}</template>
+      <template v-else-if="config.mode === 3">{{ $t('m.Difficulty_SummaryBlue') }}</template>
+      <template v-else>{{ $t('m.Difficulty_SummaryCustom') }}</template>
     </div>
 
     <div v-if="config.mode === 4" class="custom-toolbar">
       <div>
-        <strong>自定义等级</strong>
-        <span>{{ config.customLevels.length }} / 20 项</span>
+        <strong>{{ $t('m.Difficulty_CustomLevels') }}</strong>
+        <span>{{ $t('m.Difficulty_ItemCount', { count: config.customLevels.length }) }}</span>
       </div>
       <div class="toolbar-actions">
         <input ref="importFile" type="file" accept=".json,application/json" class="file-input" @change="importConfig" />
-        <el-button size="small" @click="$refs.importFile.click()">导入 JSON</el-button>
-        <el-button size="small" :disabled="!config.customLevels.length" @click="exportConfig">导出 JSON</el-button>
-        <el-button size="small" type="primary" plain :disabled="config.customLevels.length >= 20" @click="addLevel">添加等级</el-button>
+        <el-button size="small" @click="$refs.importFile.click()">{{ $t('m.Difficulty_ImportJson') }}</el-button>
+        <el-button size="small" :disabled="!config.customLevels.length" @click="exportConfig">{{ $t('m.Difficulty_ExportJson') }}</el-button>
+        <el-button size="small" type="primary" plain :disabled="config.customLevels.length >= 20" @click="addLevel">{{ $t('m.Difficulty_AddLevel') }}</el-button>
       </div>
     </div>
 
-    <el-table :data="displayLevels" size="small" class="levels-table" :empty-text="config.mode === 4 ? '添加等级或导入 JSON 配置' : '暂无等级'">
-      <el-table-column prop="name" label="难度等级" min-width="145">
+    <el-table :data="displayLevels" size="small" class="levels-table" :empty-text="config.mode === 4 ? $t('m.Difficulty_EmptyCustom') : $t('m.Difficulty_Empty')">
+      <el-table-column prop="name"  :label="$t('m.Difficulty_LevelLabel')" min-width="145">
         <template slot-scope="scope">
-          <el-input v-if="config.mode === 4" v-model.trim="config.customLevels[scope.$index].name" size="mini" maxlength="24" placeholder="等级名称"></el-input>
+          <el-input v-if="config.mode === 4" v-model.trim="config.customLevels[scope.$index].name" size="mini" maxlength="24" :placeholder="$t('m.Difficulty_LevelName')"></el-input>
           <span v-else>{{ scope.row.name }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="颜色名称" width="115">
+      <el-table-column :label="$t('m.Difficulty_ColorName')" width="115">
         <template slot-scope="scope">
-          <el-input v-if="config.mode === 4" v-model.trim="config.customLevels[scope.$index].colorName" size="mini" maxlength="12" placeholder="可选"></el-input>
+          <el-input v-if="config.mode === 4" v-model.trim="config.customLevels[scope.$index].colorName" size="mini" maxlength="12" :placeholder="$t('m.Optional')"></el-input>
           <span v-else>{{ scope.row.colorName || '—' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="颜色" width="92" align="center">
+      <el-table-column :label="$t('m.Color')" width="92" align="center">
         <template slot-scope="scope">
           <el-color-picker v-if="config.mode === 4" v-model="config.customLevels[scope.$index].color" size="mini" :predefine="predefinedColors"></el-color-picker>
           <span v-else class="color-swatch" :style="{ backgroundColor: scope.row.color }"></span>
         </template>
       </el-table-column>
-      <el-table-column label="CSS Hex" width="125">
+      <el-table-column :label="$t('m.Difficulty_CssHex')" width="125">
         <template slot-scope="scope">
           <el-input v-if="config.mode === 4" v-model.trim="config.customLevels[scope.$index].color" size="mini" maxlength="7" placeholder="#RRGGBB"></el-input>
           <code v-else>{{ scope.row.color }}</code>
         </template>
       </el-table-column>
-      <el-table-column label="CSS RGB" min-width="150">
+      <el-table-column :label="$t('m.Difficulty_CssRgb')" min-width="150">
         <template slot-scope="scope"><code>{{ toRgb(scope.row.color) }}</code></template>
       </el-table-column>
-      <el-table-column v-if="config.mode === 4" label="操作" width="65" align="center">
+      <el-table-column v-if="config.mode === 4" :label="$t('m.Operation')" width="65" align="center">
         <template slot-scope="scope">
-          <el-button type="text" class="remove-level" @click="removeLevel(scope.$index)">移除</el-button>
+          <el-button type="text" class="remove-level" @click="removeLevel(scope.$index)">{{ $t('m.Remove') }}</el-button>
         </template>
       </el-table-column>
     </el-table>
 
     <p v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</p>
-    <p class="storage-note"><i class="el-icon-info"></i> 等级会按表格顺序映射为 0、1、2……；其他 OJ 的配置互不影响。</p>
+    <p class="storage-note"><i class="el-icon-info"></i> {{ $t('m.Difficulty_StorageNote') }}</p>
   </section>
 </template>
 
@@ -112,7 +112,7 @@ export default {
         try {
           saveDifficultyConfig(this.ojOrigin, this.config)
         } catch (error) {
-          this.errorMessage = error.message
+          this.errorMessage = error.message && error.message.startsWith('m.') ? this.$t(error.message) : this.$t('m.Difficulty_SaveFailed')
         }
       }
     }
@@ -124,7 +124,7 @@ export default {
     addLevel() {
       if (this.config.customLevels.length >= 20) return
       this.config.customLevels.push({
-        name: `等级 ${this.config.customLevels.length + 1}`,
+        name: `${this.$t('m.Difficulty_Level')} ${this.config.customLevels.length + 1}`,
         colorName: '',
         color: '#3498DB'
       })
@@ -141,23 +141,23 @@ export default {
         try {
           const parsed = JSON.parse(reader.result)
           const levels = Array.isArray(parsed) ? parsed : (parsed.customLevels || parsed.levels)
-          if (!Array.isArray(levels)) throw new Error('JSON 中找不到 levels 或 customLevels 数组')
+          if (!Array.isArray(levels)) throw new Error('m.Difficulty_Error_LevelsArray')
           const normalized = normalizeCustomLevels(levels)
-          if (!normalized.length) throw new Error('至少需要一个难度等级')
+          if (!normalized.length) throw new Error('m.Difficulty_Error_AtLeastOne')
           this.config = { mode: 4, customLevels: normalized }
           this.errorMessage = ''
-          this.$message.success('自定义难度配置导入成功')
+          this.$message.success(this.$t('m.Difficulty_ImportSuccess'))
         } catch (error) {
-          this.errorMessage = error.message || 'JSON 配置格式不正确'
+          this.errorMessage = error.message && error.message.startsWith('m.') ? this.$t(error.message) : this.$t('m.Difficulty_Error_InvalidJson')
         }
       }
-      reader.onerror = () => { this.errorMessage = '无法读取该配置文件' }
+      reader.onerror = () => { this.errorMessage = this.$t('m.Difficulty_Error_ReadFile') }
       reader.readAsText(file)
     },
     exportConfig() {
       try {
         const levels = normalizeCustomLevels(this.config.customLevels)
-        if (!levels.length) throw new Error('请先添加至少一个难度等级')
+        if (!levels.length) throw new Error('m.Difficulty_Error_ExportEmpty')
         const output = {
           version: 1,
           mode: 4,
@@ -179,7 +179,7 @@ export default {
         link.remove()
         URL.revokeObjectURL(url)
       } catch (error) {
-        this.errorMessage = error.message
+        this.errorMessage = error.message && error.message.startsWith('m.') ? this.$t(error.message) : this.$t('m.Difficulty_SaveFailed')
       }
     }
   }

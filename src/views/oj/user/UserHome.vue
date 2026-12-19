@@ -220,6 +220,39 @@
               </template>
             </div>
           </el-tab-pane>
+          <el-tab-pane
+            v-if="attemptedProblemsFeatureEnabled"
+            :label="$t('m.Zzzsh_AttemptedProblems')"
+          >
+            <div id="attempted-problems">
+              <div class="attempted-problems-heading">
+                <span>{{ $t('m.Zzzsh_AttemptedProblems') }}</span>
+                <el-button
+                  type="primary"
+                  icon="el-icon-refresh"
+                  circle
+                  size="mini"
+                  :loading="attemptedProblemsLoading"
+                  @click="loadAttemptedProblems()"
+                />
+              </div>
+              <div v-if="attemptedProblemsLoading" class="attempted-problems-loading">
+                <i class="el-icon-loading"></i>
+              </div>
+              <template v-else-if="attemptedProblems.length">
+                <div class="btns">
+                  <div
+                    class="problem-btn"
+                    v-for="(problemId, index) in attemptedProblems"
+                    :key="problemId + '-' + index"
+                  >
+                    <el-button round size="small" @click="goProblem(problemId)">{{ problemId }}</el-button>
+                  </div>
+                </div>
+              </template>
+              <p v-else>{{ $t('m.UserHome_AttemptedProblemsEmpty') }}</p>
+            </div>
+          </el-tab-pane>
         </el-tabs>
       </div>
     </el-card>
@@ -235,6 +268,8 @@ import 'vue-calendar-heatmap/dist/vue-calendar-heatmap.css'
 import { CalendarHeatmap } from 'vue-calendar-heatmap'
 import utils from '@/common/utils';
 import Markdown from '@/components/oj/common/Markdown';
+import { getSelectedOj } from '@/common/oj';
+import { isOjSpecialFeatureEnabled, OJ_SPECIAL_FEATURES_SETTINGS_EVENT } from '@/common/ojSpecialFeatures';
 export default {
   components: {
     Avatar,
@@ -262,6 +297,10 @@ export default {
         loading:false,
       },
       PROBLEM_LEVEL: {},
+      attemptedProblemsFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'attemptedProblems'),
+      attemptedProblems: [],
+      attemptedProblemsLoading: false,
+      attemptedProblemsRequestId: 0,
     };
   },
   created(){
@@ -273,6 +312,11 @@ export default {
       this.loadingCalendarHeatmap = true
     });
     this.PROBLEM_LEVEL = utils.getProblemLevels();
+    window.addEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshAttemptedProblemsFeature);
+  },
+  beforeDestroy() {
+    window.removeEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshAttemptedProblemsFeature);
+    this.attemptedProblemsRequestId += 1;
   },
   mounted() {
     this.calendarHeatLocale = {
@@ -310,10 +354,17 @@ export default {
     init() {
       const uid = this.$route.query.uid;
       const username = this.$route.query.username;
+      this.attemptedProblemsRequestId += 1;
+      this.attemptedProblemsLoading = false;
       this.loading = true;
       api.getUserInfo(uid, username).then((res) => {
         this.changeDomTitle({ title: res.data.username });
         this.profile = res.data.data;
+        if (this.attemptedProblemsFeatureEnabled) {
+          this.loadAttemptedProblems(this.profile.uid || uid);
+        } else {
+          this.attemptedProblems = [];
+        }
         this.$nextTick((_) => {
           addCodeBtn();
         });
@@ -322,6 +373,58 @@ export default {
         this.loading = false;
       });
 
+    },
+    refreshAttemptedProblemsFeature() {
+      this.attemptedProblemsFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'attemptedProblems');
+      if (this.attemptedProblemsFeatureEnabled) {
+        this.loadAttemptedProblems(this.profile.uid || this.$route.query.uid);
+      } else {
+        this.attemptedProblemsRequestId += 1;
+        this.attemptedProblems = [];
+        this.attemptedProblemsLoading = false;
+      }
+    },
+    getAttemptedProblemIds(responseData) {
+      let data = responseData;
+      for (let depth = 0; depth < 2 && data && !Array.isArray(data) && data.data != null; depth++) {
+        data = data.data;
+      }
+      const list = Array.isArray(data)
+        ? data
+        : data && (data.problemList || data.problemRecords || data.attemptedProblems || data.problems || data.records || data.list || data.problemIds || data.overcomingList);
+      if (!Array.isArray(list)) return [];
+      const ids = list.map(problem => {
+        if (typeof problem === 'string' || typeof problem === 'number') return String(problem);
+        if (!problem || typeof problem !== 'object') return '';
+        return String(problem.problemId || problem.problemID || problem.problemCode || problem.pid || problem.id || '');
+      }).filter(Boolean);
+      return Array.from(new Set(ids));
+    },
+    async loadAttemptedProblems(uid) {
+      if (!this.attemptedProblemsFeatureEnabled) return;
+      const userId = uid || this.profile.uid || this.$route.query.uid;
+      if (!userId) {
+        this.attemptedProblems = [];
+        return;
+      }
+      const requestId = ++this.attemptedProblemsRequestId;
+      this.attemptedProblemsLoading = true;
+      try {
+        const response = await api.getUserHomeProblems(userId, 'overcoming', 0);
+        if (requestId !== this.attemptedProblemsRequestId || !this.attemptedProblemsFeatureEnabled) return;
+        const body = response && response.data;
+        if (body && body.status !== undefined && Number(body.status) !== 200) {
+          throw new Error('attempted problems request failed');
+        }
+        this.attemptedProblems = this.getAttemptedProblemIds(body && body.data);
+      } catch (error) {
+        if (requestId === this.attemptedProblemsRequestId) {
+          this.attemptedProblems = [];
+          myMessage.error(this.$i18n.t('m.UserHome_AttemptedProblemsLoadFailed'));
+        }
+      } finally {
+        if (requestId === this.attemptedProblemsRequestId) this.attemptedProblemsLoading = false;
+      }
     },
     goProblem(problemID) {
       this.$router.push({
@@ -521,6 +624,21 @@ export default {
 .problem-btn {
   display: inline-block;
   margin: 5px;
+}
+#attempted-problems {
+  padding: 16px 30px;
+  text-align: left;
+}
+.attempted-problems-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 600;
+}
+.attempted-problems-loading {
+  padding: 24px 0;
+  text-align: center;
 }
 
 #icons .icon {

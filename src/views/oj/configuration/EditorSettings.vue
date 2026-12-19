@@ -2,36 +2,36 @@
   <section class="editor-settings">
     <div class="editor-intro">
       <div>
-        <h2>编辑器</h2>
-        <p>按 OJ 分别保存。切换代码编辑器后，新打开的编辑页面会使用所选模块。</p>
+        <h2>{{ $t('m.Editor_SettingsTitle') }}</h2>
+        <p>{{ $t('m.Editor_SettingsDesc') }}</p>
       </div>
-      <el-tag size="mini" type="info" class="oj-tag">{{ ojOrigin || '尚未选择 OJ' }}</el-tag>
+      <el-tag size="mini" type="info" class="oj-tag">{{ ojOrigin || $t('m.OJ_NotSelected') }}</el-tag>
     </div>
 
     <el-card shadow="never" class="module-card">
       <div slot="header" class="module-heading">
-        <div><i class="el-icon-edit-outline"></i> <strong>Monaco 代码编辑器</strong></div>
-        <el-tag size="mini" type="success">代码模块</el-tag>
+        <div><i class="el-icon-edit-outline"></i> <strong>{{ $t('m.Editor_MonacoTitle') }}</strong></div>
+        <el-tag size="mini" type="success">{{ $t('m.Editor_CodeModule') }}</el-tag>
       </div>
       <el-alert
         class="monaco-performance-alert el-alert--danger"
         type="error"
         :closable="false"
         show-icon
-        title="Monaco 编辑器比较占资源，使用时可能会很卡。"
+        :title="$t('m.Editor_MonacoWarning')"
       ></el-alert>
       <div class="module-option">
         <div>
-          <strong>提交代码编辑</strong>
-          <p>在题目提交页用 Monaco 替代 CodeMirror，保留语言、主题、字体大小、缩进、文件上传与提交流程。</p>
+          <strong>{{ $t('m.Editor_SubmissionTitle') }}</strong>
+          <p>{{ $t('m.Editor_SubmissionDesc') }}</p>
         </div>
         <el-switch v-model="settings.submissionEditor" active-value="monaco" inactive-value="codemirror" :disabled="!ojOrigin"></el-switch>
       </div>
       <el-divider></el-divider>
       <div class="module-option">
         <div>
-          <strong>评测代码只读查看</strong>
-          <p>在提交详情页以 Monaco 只读方式查看代码；关闭时沿用原有语法高亮展示。</p>
+          <strong>{{ $t('m.Editor_ReadOnlyTitle') }}</strong>
+          <p>{{ $t('m.Editor_ReadOnlyDesc') }}</p>
         </div>
         <el-switch v-model="settings.readOnlyEditor" active-value="monaco" inactive-value="highlight" :disabled="!ojOrigin"></el-switch>
       </div>
@@ -39,30 +39,56 @@
 
     <el-card shadow="never" class="module-card">
       <div slot="header" class="module-heading">
-        <div><i class="el-icon-document"></i> <strong>Vditor Markdown 编辑器</strong></div>
-        <el-tag size="mini" type="warning">Markdown 模块</el-tag>
+        <div><i class="el-icon-document"></i> <strong>{{ $t('m.Editor_VditorTitle') }}</strong></div>
+        <el-tag size="mini" type="warning">{{ $t('m.Editor_MarkdownModule') }}</el-tag>
       </div>
       <div class="module-option">
         <div>
-          <strong>启用 Vditor</strong>
-          <p>用于题目描述、讨论、公告等 Markdown 编辑；支持即时预览、所见即所得与分屏模式。</p>
+          <strong>{{ $t('m.Editor_EnableVditor') }}</strong>
+          <p>{{ $t('m.Editor_VditorDesc') }}</p>
         </div>
         <el-switch v-model="settings.markdownEditor" active-value="vditor" inactive-value="mavon" :disabled="!ojOrigin"></el-switch>
       </div>
       <el-divider></el-divider>
       <div class="module-option sub-option" :class="{ muted: settings.markdownEditor !== 'vditor' }">
         <div>
-          <strong>LaTeX 数学公式</strong>
-          <p>Vditor 模块启用时始终使用 KaTeX 渲染行内公式 `$...$` 与块级公式 `$$...$$`。</p>
+          <strong>{{ $t('m.Editor_ImageUploadTitle') }}</strong>
+          <p>{{ $t('m.Editor_ImageUploadDesc') }}</p>
         </div>
-        <el-tag size="mini" :type="settings.markdownEditor === 'vditor' ? 'success' : 'info'">{{ settings.markdownEditor === 'vditor' ? '已启用' : '随 Vditor 启用' }}</el-tag>
+        <el-switch v-model="settings.enableImageUpload" :disabled="!ojOrigin || settings.markdownEditor !== 'vditor'"></el-switch>
+      </div>
+      <el-divider></el-divider>
+      <div class="module-option sub-option" :class="{ muted: settings.markdownEditor !== 'vditor' }">
+        <div>
+          <strong>{{ $t('m.Editor_FileUploadTitle') }}</strong>
+          <p>{{ $t('m.Editor_FileUploadDesc') }}</p>
+        </div>
+        <el-switch v-model="settings.enableFileUpload" :disabled="!ojOrigin || settings.markdownEditor !== 'vditor'"></el-switch>
+      </div>
+      <el-divider></el-divider>
+      <div class="module-option sub-option" :class="{ muted: settings.markdownEditor !== 'vditor' }">
+        <div>
+          <strong>{{ $t('m.Editor_UploadModeTitle') }}</strong>
+          <p>{{ $t('m.Editor_UploadModeDesc') }}</p>
+        </div>
+        <el-select v-model="settings.uploadMode" class="upload-mode-select" :disabled="!ojOrigin || settings.markdownEditor !== 'vditor'">
+          <el-option :label="$t('m.Editor_UploadModeAdmin')" value="admin"></el-option>
+          <el-option :label="$t('m.Editor_UploadModeGroup')" value="group"></el-option>
+        </el-select>
+      </div>
+      <div v-if="settings.uploadMode === 'group'" class="module-option sub-option group-id-option">
+        <div>
+          <strong>{{ $t('m.Editor_UploadGroupIdTitle') }}</strong>
+          <p>{{ $t('m.Editor_UploadGroupIdDesc') }}</p>
+        </div>
+        <el-input v-model.trim="settings.uploadGroupId" type="number" min="1" step="1" class="group-id-input" :disabled="!ojOrigin || settings.markdownEditor !== 'vditor'" :placeholder="$t('m.Editor_UploadGroupIdPlaceholder')"></el-input>
       </div>
     </el-card>
 
     <p v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</p>
     <div class="settings-footer">
-      <span><i class="el-icon-lock"></i> 编辑器设置只保存在当前浏览器。</span>
-      <el-button size="mini" :disabled="!ojOrigin" @click="resetSettings">恢复默认</el-button>
+      <span><i class="el-icon-lock"></i> {{ $t('m.Editor_LocalOnly') }}</span>
+      <el-button size="mini" :disabled="!ojOrigin" @click="resetSettings">{{ $t('m.Restore_Default') }}</el-button>
     </div>
   </section>
 </template>
@@ -98,15 +124,19 @@ export default {
         try {
           saveEditorSettings(this.ojOrigin, this.settings)
         } catch (error) {
-          this.errorMessage = error.message || '编辑器设置保存失败'
+          this.errorMessage = error.message ? this.translateSettingsError(error) : this.$t('m.Editor_SaveFailed')
         }
       }
     }
   },
   methods: {
+    translateSettingsError(error) {
+      const key = error && error.message
+      return key && key.startsWith('m.') ? this.$t(key) : this.$t('m.Editor_SaveFailed')
+    },
     resetSettings() {
       this.settings = JSON.parse(JSON.stringify(DEFAULT_EDITOR_SETTINGS))
-      this.$message.success('编辑器设置已恢复默认')
+      this.$message.success(this.$t('m.Editor_Restored'))
     }
   }
 }
@@ -127,6 +157,8 @@ export default {
 .module-option strong { font-size: 13px; }
 .module-option p { margin: 5px 0 0; color: #8491a1; font-size: 12px; line-height: 1.55; }
 .module-option .el-switch { flex: 0 0 auto; }
+.upload-mode-select { width: 190px; flex: 0 0 auto; }
+.group-id-input { width: 190px; flex: 0 0 auto; }
 .sub-option.muted { opacity: .55; }
 .settings-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #9aa4b1; font-size: 11px; }
 .error-message { color: #e45656; font-size: 12px; }

@@ -2,20 +2,20 @@
   <section class="page-repair-settings">
     <div class="settings-intro">
       <div>
-        <h2>页面修复与实用性</h2>
-        <p>配置按 OJ 实例分别保存在本地；全部功能默认关闭。</p>
+        <h2>{{ $t('m.PageRepair_Title') }}</h2>
+        <p>{{ $t('m.PageRepair_Description') }}</p>
       </div>
-      <el-tag size="mini" type="info">{{ ojOrigin || '尚未选择 OJ' }}</el-tag>
+      <el-tag size="mini" type="info">{{ ojOrigin || $t('m.OJ_NotSelected') }}</el-tag>
     </div>
     <el-card shadow="never" class="repair-card">
-      <div slot="header" class="card-heading"><strong>实用性修复</strong><span>为其他页面的分页器添加页码跳转输入框</span></div>
+      <div slot="header" class="card-heading"><strong>{{ $t('m.PageRepair_PracticalTitle') }}</strong><span>{{ $t('m.PageRepair_PracticalDesc') }}</span></div>
       <div class="repair-row">
-        <div><strong>其他页面分页器支持跳转页码</strong><p>在题目、训练、排名、消息、讨论等分页器中显示“跳转到第几页”输入框。</p></div>
-        <el-switch v-model="config.otherPagerJump" :disabled="!ojOrigin" active-text="启用" inactive-text="关闭" aria-label="启用其他页面分页跳转"></el-switch>
+        <div><strong>{{ $t('m.PageRepair_OtherPager') }}</strong><p>{{ $t('m.PageRepair_OtherPagerDesc') }}</p></div>
+        <el-switch v-model="config.otherPagerJump" :disabled="!ojOrigin"  :active-text="$t('m.Enabled')" :inactive-text="$t('m.Disabled')" :aria-label="$t('m.PageRepair_OtherPagerAria')"></el-switch>
       </div>
       <div class="repair-row">
-        <div><strong>默认显示标签</strong><p>开启后，题目列表、题目详情及训练题目列表默认展开标签。</p></div>
-        <el-switch v-model="config.defaultShowTags" :disabled="!ojOrigin" active-text="启用" inactive-text="关闭" aria-label="默认显示训练和题目标签"></el-switch>
+        <div><strong>{{ $t('m.PageRepair_DefaultTags') }}</strong><p>{{ $t('m.PageRepair_DefaultTagsDesc') }}</p></div>
+        <el-switch v-model="config.defaultShowTags" :disabled="!ojOrigin"  :active-text="$t('m.Enabled')" :inactive-text="$t('m.Disabled')" :aria-label="$t('m.PageRepair_DefaultTagsAria')"></el-switch>
       </div>
     </el-card>
     <p v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</p>
@@ -41,7 +41,7 @@ export default {
       handler(config) {
         this.errorMessage = ''
         if (!this.ojOrigin) return
-        try { savePageRepairConfig(this.ojOrigin, config) } catch (error) { this.errorMessage = error.message || '页面修复配置保存失败' }
+        try { savePageRepairConfig(this.ojOrigin, config) } catch (error) { this.errorMessage = error.message && error.message.startsWith('m.') ? this.$t(error.message) : this.$t('m.PageRepair_SaveFailed') }
       }
     }
   }

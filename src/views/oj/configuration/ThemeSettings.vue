@@ -4,18 +4,18 @@
       <div class="theme-heading">
         <div class="theme-icon"><i :class="mode === 'dark' ? 'el-icon-moon' : mode === 'smart-hoj' ? 'el-icon-magic-stick' : 'el-icon-sunny'"></i></div>
         <div class="theme-copy">
-          <strong>外观主题</strong>
-          <p>选择原版、深色模式或 Smart HOJ。选择 Smart HOJ 即会启用其样式。</p>
+          <strong>{{ $t('m.Theme_SettingsTitle') }}</strong>
+          <p>{{ $t('m.Theme_SettingsDesc') }}</p>
         </div>
       </div>
-      <el-radio-group :value="mode" class="theme-options" aria-label="外观主题" @input="changeMode">
-        <el-radio-button label="light">原版</el-radio-button>
-        <el-radio-button label="dark">深色</el-radio-button>
-        <el-radio-button label="smart-hoj" :disabled="!ojOrigin">Smart HOJ</el-radio-button>
+      <el-radio-group :value="mode" class="theme-options" :aria-label="$t('m.Theme_SettingsTitle')" @input="changeMode">
+        <el-radio-button label="light">{{ $t('m.Theme_Light') }}</el-radio-button>
+        <el-radio-button label="dark">{{ $t('m.Theme_Dark') }}</el-radio-button>
+        <el-radio-button label="smart-hoj" :disabled="!ojOrigin">{{ $t('m.Theme_SmartHoj') }}</el-radio-button>
       </el-radio-group>
-      <p v-if="!ojOrigin" class="mode-note">请先选择 OJ 实例，才能启用 Smart HOJ。</p>
-      <p v-else-if="mode === 'smart-hoj'" class="mode-note">Smart HOJ 已启用。设置按当前 OJ 实例单独保存。</p>
-      <p v-else class="mode-note">当前主题偏好保存在本地浏览器。</p>
+      <p v-if="!ojOrigin" class="mode-note">{{ $t('m.Theme_SelectOjFirst') }}</p>
+      <p v-else-if="mode === 'smart-hoj'" class="mode-note">{{ $t('m.Theme_SmartHojEnabled') }}</p>
+      <p v-else class="mode-note">{{ $t('m.Theme_LocalPreference') }}</p>
       <div v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</div>
     </el-card>
 
@@ -24,7 +24,7 @@
 </template>
 
 <script>
-import SmartHojSettings from '@/components/oj/common/SmartHojSettings'
+import SmartHojSettings from '@/views/oj/configuration/SmartHojSettings'
 import { getSmartHojConfig, refreshSmartHojStyles, saveSmartHojConfig } from '@/common/smartHoj'
 import { applyTheme, getThemePreference, setThemePreference } from '@/common/theme'
 
@@ -87,7 +87,7 @@ export default {
         this.mode = mode === 'dark' ? 'dark' : 'light'
         setThemePreference(this.mode, this.ojOrigin || undefined)
       } catch (error) {
-        this.errorMessage = error.message || '主题切换失败'
+        this.errorMessage = error.message && error.message.startsWith('m.') ? this.$t(error.message) : this.$t('m.Theme_ChangeFailed')
         this.mode = this.getCurrentMode()
       }
     },

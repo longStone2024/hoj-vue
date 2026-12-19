@@ -27,7 +27,7 @@ export function getProblemToolsConfig(origin) {
 }
 
 export function saveProblemToolsConfig(origin, config) {
-  if (!origin) throw new Error('请先选择 OJ 站点后再保存题目工具配置')
+  if (!origin) throw new Error('m.SelectOjBeforeSavingProblemTools')
   const normalized = normalizeProblemToolsConfig(config)
   setOjProfileField(origin, PROBLEM_TOOLS_PROFILE_FIELD, normalized)
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(PROBLEM_TOOLS_SETTINGS_EVENT))

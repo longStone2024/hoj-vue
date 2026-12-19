@@ -1,12 +1,8 @@
 <template>
   <div class="mavonEditor">
-    <VditorEditor
-      v-if="editorSettings.markdownEditor === 'vditor'"
-      :key="'vditor-' + editorSettings.enableLatex"
-      :value.sync="currentValue"
-      :enable-latex="editorSettings.enableLatex"
-      :can-upload="isAdminRole || isGroupAdmin"
-    />
+    <div v-if="editorSettings.markdownEditor === 'vditor'" class="vditor-editor">
+      <div ref="vditorContainer"></div>
+    </div>
     <mavon-editor
       v-else
       ref="md"
@@ -27,12 +23,10 @@
           aria-hidden="true"
           @click="uploadFile"
         >
-          <!-- 这里用的是element-ui给出的图标 -->
           <i class="el-icon-upload" />
         </button>
       </template>
     </mavon-editor>
-    <!-- 在这里放一个隐藏的input，用来选择文件 -->
     <input
       ref="uploadInput"
       style="display: none"
@@ -41,173 +35,267 @@
     />
   </div>
 </template>
+
 <script>
-import { mapGetters } from 'vuex';
-import { addCodeBtn } from '@/common/codeblock';
-import VditorEditor from '@/components/admin/VditorEditor.vue';
-import { getSelectedOj } from '@/common/oj';
-import { EDITOR_SETTINGS_EVENT, getEditorSettings } from '@/common/editorSettings';
+import { mapGetters } from 'vuex'
+import Vditor from 'vditor'
+import 'vditor/dist/index.css'
+import { addCodeBtn } from '@/common/codeblock'
+import { getSelectedOj } from '@/common/oj'
+import { EDITOR_SETTINGS_EVENT, getEditorSettings } from '@/common/editorSettings'
+
+const PUBLIC_BASE = process.env.BASE_URL || '/'
+
 export default {
   name: 'Editor',
-  components: { VditorEditor },
   props: {
-    value: {
-      type: String,
-      default: '',
-    },
-    openHtml: {
-      type: Boolean,
-      default: true,
-    },
+    value: { type: String, default: '' },
+    openHtml: { type: Boolean, default: true }
   },
   data() {
     return {
       currentValue: this.value,
       editorSettings: getEditorSettings(getSelectedOj()),
+      vditorInstance: null,
       img_file: {},
       toolbars: {
-        bold: true, // 粗体
-        italic: true, // 斜体
-        header: true, // 标题
-        underline: true, // 下划线
-        strikethrough: true, // 中划线
-        mark: true, // 标记
-        superscript: true, // 上角标
-        subscript: true, // 下角标
-        quote: true, // 引用
-        ol: true, // 有序列表
-        ul: true, // 无序列表
-        link: true, // 链接
-        imagelink: false, // 图片链接
-        code: true, // code
-        table: true, // 表格
-        fullscreen: true, // 全屏编辑
-        readmodel: true, // 沉浸式阅读
-        htmlcode: true, // 展示html源码
-        help: true, // 帮助
-        /* 1.3.5 */
-        undo: true, // 上一步
-        redo: true, // 下一步
-        trash: true, // 清空
-        save: true, // 保存（触发events中的save事件）
-        /* 1.4.2 */
-        navigation: true, // 导航目录
-        /* 2.1.8 */
-        alignleft: true, // 左对齐
-        aligncenter: true, // 居中
-        alignright: true, // 右对齐
-        /* 2.2.1 */
-        subfield: true, // 单双栏模式
-        preview: true, // 预览
-      },
-    };
+        bold: true,
+        italic: true,
+        header: true,
+        underline: true,
+        strikethrough: true,
+        mark: true,
+        superscript: true,
+        subscript: true,
+        quote: true,
+        ol: true,
+        ul: true,
+        link: true,
+        imagelink: false,
+        code: true,
+        table: true,
+        fullscreen: true,
+        readmodel: true,
+        htmlcode: true,
+        help: true,
+        undo: true,
+        redo: true,
+        trash: true,
+        save: true,
+        navigation: true,
+        alignleft: true,
+        aligncenter: true,
+        alignright: true,
+        subfield: true,
+        preview: true
+      }
+    }
+  },
+  computed: {
+    ...mapGetters(['isAdminRole', 'isGroupAdmin']),
+    canUploadVditor() {
+      const hasUploadRole = this.editorSettings.uploadMode === 'group'
+        ? this.isGroupAdmin && Boolean(this.editorSettings.uploadGroupId)
+        : this.isAdminRole
+      return hasUploadRole && (this.editorSettings.enableImageUpload || this.editorSettings.enableFileUpload)
+    }
   },
   created() {
-    if (this.isAdminRole || this.isGroupAdmin) {
-      this.toolbars.imagelink = true;
-    }
+    this.toolbars.imagelink = this.isAdminRole || this.isGroupAdmin
     window.addEventListener(EDITOR_SETTINGS_EVENT, this.reloadEditorSettings)
+  },
+  mounted() {
+    this.$nextTick(this.syncVditor)
   },
   beforeDestroy() {
     window.removeEventListener(EDITOR_SETTINGS_EVENT, this.reloadEditorSettings)
+    this.destroyVditor()
   },
   methods: {
     reloadEditorSettings() {
       this.editorSettings = getEditorSettings(getSelectedOj())
     },
-    // 将图片上传到服务器，返回地址替换到md中
-    $imgAdd(pos, $file) {
-      if (!this.isAdminRole && !this.isGroupAdmin) {
-        return;
+    syncVditor() {
+      if (this.editorSettings.markdownEditor !== 'vditor') {
+        this.destroyVditor()
+        return
       }
-      var formdata = new FormData();
-      formdata.append('image', $file);
-      let gid = this.$route.params.groupID;
-      if (gid != null && gid != undefined) {
-        formdata.append('gid', gid);
+      if (!this.$refs.vditorContainer) return
+      this.destroyVditor()
+
+      const toolbar = [
+        'emoji', 'headings', 'bold', 'italic', 'strike', 'link',
+        'list', 'ordered-list', 'check', 'outdent', 'indent', 'quote',
+        'line', 'code', 'inline-code', 'table', 'undo', 'redo',
+        'edit-mode', 'both', 'preview', 'outline', 'fullscreen', 'help'
+      ]
+      if (this.canUploadVditor) toolbar.splice(toolbar.indexOf('undo'), 0, 'upload')
+
+      const accept = []
+      if (this.editorSettings.enableImageUpload) accept.push('image/*')
+      if (this.editorSettings.enableFileUpload) accept.push('.pdf', '.zip', '.txt', '.md')
+      const uploadOptions = this.canUploadVditor ? {
+        accept: accept.join(','),
+        multiple: true,
+        handler: this.uploadVditorFiles
+      } : undefined
+      const locale = String(this.$i18n && this.$i18n.locale || 'zh-CN').toLowerCase()
+      const lang = locale.indexOf('ja') === 0 ? 'ja_JP'
+        : locale.indexOf('ko') === 0 ? 'ko_KR'
+          : locale.indexOf('zh-tw') === 0 ? 'zh_TW'
+            : locale.indexOf('en') === 0 ? 'en_US' : 'zh_CN'
+
+      this.vditorInstance = new Vditor(this.$refs.vditorContainer, {
+        height: 420,
+        minHeight: 260,
+        mode: 'sv',
+        lang,
+        cache: { enable: false },
+        cdn: `${PUBLIC_BASE.replace(/\/?$/, '/')}vditor`,
+        value: this.currentValue || '',
+        toolbar,
+        preview: {
+          hljs: { style: 'arduino-light', lineNumber: true },
+          math: { inlineDigit: true },
+          markdown: { mathBlockPreview: true, codeBlockPreview: true, sanitize: true }
+        },
+        upload: uploadOptions,
+        input: (markdown) => {
+          if (markdown !== this.currentValue) this.currentValue = markdown
+        },
+        after: () => {
+          if (this.vditorInstance && this.currentValue && this.vditorInstance.getValue() !== this.currentValue) {
+            this.vditorInstance.setValue(this.currentValue)
+          }
+        }
+      })
+    },
+    destroyVditor() {
+      if (this.vditorInstance) {
+        this.vditorInstance.destroy()
+        this.vditorInstance = null
       }
-      //将下面上传接口替换为你自己的服务器接口
+    },
+    async uploadVditorFiles(files) {
+      if (!this.canUploadVditor) return this.$t('m.Editor_UploadFailed')
+      for (const file of files) {
+        const isImage = /^image\//i.test(file.type) || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(file.name || '')
+        if (isImage && !this.editorSettings.enableImageUpload) continue
+        if (!isImage && !this.editorSettings.enableFileUpload) continue
+        try {
+          const formData = new FormData()
+          formData.append(isImage ? 'image' : 'file', file)
+          const groupId = this.editorSettings.uploadMode === 'group'
+            ? this.editorSettings.uploadGroupId
+            : ''
+          if (groupId) formData.append('gid', groupId)
+          const response = await this.$http({
+            url: isImage ? '/api/file/upload-md-img' : '/api/file/upload-md-file',
+            method: 'post',
+            data: formData,
+            headers: { 'Content-Type': 'multipart/form-data' }
+          })
+          const result = response && response.data && response.data.data
+          if (!result || !result.link || !this.vditorInstance) throw new Error('upload failed')
+          if (isImage && result.fileId != null) this.img_file[result.link] = result.fileId
+          const markdown = isImage
+            ? `![${file.name}](${result.link})`
+            : `[${file.name}](${result.link})`
+          this.vditorInstance.insertValue(`\n${markdown}\n`)
+        } catch (error) {
+          this.$message.error(this.$t('m.Editor_UploadFailed'))
+          return this.$t('m.Editor_UploadFailed')
+        }
+      }
+      return null
+    },
+    $imgAdd(pos, file) {
+      if (!this.isAdminRole && !this.isGroupAdmin) return
+      const formData = new FormData()
+      formData.append('image', file)
+      const groupId = this.$route.params.groupID
+      if (groupId !== undefined && groupId !== null) formData.append('gid', groupId)
       this.$http({
         url: '/api/file/upload-md-img',
         method: 'post',
-        data: formdata,
-        headers: { 'Content-Type': 'multipart/form-data' },
-      }).then((res) => {
-        this.$refs.md.$img2Url(pos, res.data.data.link);
-        this.img_file[res.data.data.link] = res.data.data.fileId;
-      });
+        data: formData,
+        headers: { 'Content-Type': 'multipart/form-data' }
+      }).then((response) => {
+        const result = response && response.data && response.data.data
+        if (!result || !result.link || !this.$refs.md) return
+        this.$refs.md.$img2Url(pos, result.link)
+        if (result.fileId != null) this.img_file[result.link] = result.fileId
+      }).catch(() => this.$message.error(this.$t('m.Editor_UploadFailed')))
     },
     $imgDel(pos) {
-      // 删除文件
+      const fileId = this.img_file[pos[0]]
+      if (fileId == null) return
       this.$http({
         url: '/api/file/delete-md-img',
         method: 'get',
-        params: {
-          fileId: this.img_file[pos[0]],
-        },
-      });
+        params: { fileId }
+      })
     },
     uploadFile() {
-      // 通过ref找到隐藏的input标签，触发它的点击方法
-      this.$refs.uploadInput.click();
+      if (this.$refs.uploadInput) this.$refs.uploadInput.click()
     },
-    // 监听input获取文件的状态
-    uploadFileChange(e) {
-      // 获取到input选取的文件
-      const file = e.target.files[0];
-      // 创建form格式的数据，将文件放入form中
-      const formdata = new FormData();
-      formdata.append('file', file);
-      let gid = this.$route.params.groupID;
-      if (gid != null && gid != undefined) {
-        formdata.append('gid', gid);
-      }
+    uploadFileChange(event) {
+      const file = event.target.files && event.target.files[0]
+      if (!file) return
+      const formData = new FormData()
+      formData.append('file', file)
+      const groupId = this.$route.params.groupID
+      if (groupId !== undefined && groupId !== null) formData.append('gid', groupId)
       this.$http({
         url: '/api/file/upload-md-file',
         method: 'post',
-        data: formdata,
-        headers: { 'Content-Type': 'multipart/form-data' },
-      }).then((res) => {
-        // 这里获取到的是mavon编辑器实例，上面挂载着很多方法
-        const $vm = this.$refs.md;
-        // 将文件名与文件路径插入当前光标位置，这是mavon-editor 内置的方法
-        $vm.insertText($vm.getTextareaDom(), {
-          prefix: `[${file.name}](${res.data.data.link})`,
+        data: formData,
+        headers: { 'Content-Type': 'multipart/form-data' }
+      }).then((response) => {
+        const result = response && response.data && response.data.data
+        if (!result || !result.link || !this.$refs.md) return
+        const editor = this.$refs.md
+        editor.insertText(editor.getTextareaDom(), {
+          prefix: `[${file.name}](${result.link})`,
           subfix: '',
-          str: '',
-        });
-      });
-    },
-  },
-  computed: {
-    ...mapGetters(['isAdminRole', 'isGroupAdmin']),
+          str: ''
+        })
+      }).catch(() => this.$message.error(this.$t('m.Editor_UploadFailed')))
+        .finally(() => { event.target.value = '' })
+    }
   },
   watch: {
-    value(val) {
-      if (this.currentValue !== val) {
-        this.currentValue = val;
+    value(value) {
+      if (this.currentValue !== value) this.currentValue = value
+      if (this.vditorInstance && this.vditorInstance.getValue() !== (value || '')) {
+        this.vditorInstance.setValue(value || '')
       }
     },
-    currentValue(newVal, oldVal) {
-      if (newVal !== oldVal) {
-        this.$emit('update:value', newVal);
-        this.$nextTick((_) => {
-          addCodeBtn();
-        });
+    currentValue(value, oldValue) {
+      if (value === oldValue) return
+      this.$emit('update:value', value)
+      this.$nextTick(addCodeBtn)
+    },
+    editorSettings: {
+      deep: true,
+      handler() {
+        this.$nextTick(this.syncVditor)
       }
     },
-    isAdminRole(val) {
-      if (!val) {
-        this.toolbars.imagelink = false;
-      } else {
-        this.toolbars.imagelink = true;
-      }
+    isAdminRole() {
+      this.toolbars.imagelink = this.isAdminRole || this.isGroupAdmin
+      this.$nextTick(this.syncVditor)
     },
-  },
-};
-</script>
-<style>
-.auto-textarea-wrapper .auto-textarea-block {
-  white-space: pre-wrap !important;
+    isGroupAdmin() {
+      this.toolbars.imagelink = this.isAdminRole || this.isGroupAdmin
+      this.$nextTick(this.syncVditor)
+    }
+  }
 }
+</script>
+
+<style>
+.auto-textarea-wrapper .auto-textarea-block { white-space: pre-wrap !important; }
+.vditor-editor .vditor { border-radius: 4px; }
+.vditor-editor .vditor-toolbar { flex-wrap: wrap; }
 </style>
