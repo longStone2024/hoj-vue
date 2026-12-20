@@ -16,7 +16,15 @@
         <div class="markdown-wrap"><Markdown :content="body" :is-avoid-xss="true" /></div>
         <section v-if="questions.length" class="examples">
           <h2><i class="el-icon-collection-tag"></i> {{ $t('m.Wiki_Examples') }}</h2>
-          <vxe-table :data="questions" border="inner" stripe auto-resize :row-config="{ isHover: true }" @row-click="openProblem">
+          <vxe-table 
+            :data="questions" 
+            border="inner"
+            auto-resize 
+            :row-config="{ isHover: true }" 
+            highlight-hover-row
+            @row-click="openProblem"
+            @cell-click="openProblem"
+          >
             <vxe-table-column v-if="isAuthenticated" :title="$t('m.Status')" width="70" align="center">
               <template v-slot="{ row }">
                 <el-tooltip :content="statusInfo(row.myStatus).name" placement="top">

@@ -379,6 +379,9 @@ export default {
     Avatar,
   },
   data() {
+    const now = new Date()
+    const mmdd = (now.getMonth() + 1) * 100 + now.getDate()
+    const isWinter = mmdd >= 1217 || mmdd <= 110
     return {
       interval: 5000,
       recentUpdatedProblems: [],
@@ -413,7 +416,9 @@ export default {
         {
           url: "https://codeforces.com",
           name: "Codeforces",
-          logo: require("@/assets/codeforces-logo.png"),
+          logo: isWinter
+          ? require("@/assets/codeforces-logo-winter.png")
+          : require("@/assets/codeforces-logo.png"),
           status: true,
         },
         {

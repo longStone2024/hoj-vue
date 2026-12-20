@@ -6,11 +6,10 @@ export const LOGO =
 "         | |  | | |___| |__| | |__| | |____    \n"+
 "         |_|  |_|\_____\____/|_____/|______|   \n"+
 "              Hcode Online Judge(HOJ)"+"\n"+
-"                 @Author Himit_ZH"+"\n"+
-"                 @Last Update 20251212"+"\n"+
-"                QQ Group: 598587305"+"\n"+
-"    ->Github<- https://www.github.com/HimitZH/HOJ"+"\n"+
-"    ->Gitee<-  https://gitee.com/himitzh0730/hoj";
+"   @Author Himit_ZH & longStone & Arena AI Coding Agent"+"\n"+
+"                @Last Update 20261220"+"\n"+
+"   ->Github<- https://www.github.com/HimitZH/HOJ"+"\n"+
+"   ->Github<- https://www.github.com/longStone2024/hoj-vue"+"\n";
 
 export const MOTTO = 
 "         Welcome to Use HOJ, Dream in Code!";

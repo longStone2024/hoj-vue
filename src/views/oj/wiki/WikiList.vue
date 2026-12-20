@@ -28,11 +28,15 @@
               <vxe-table
                 :data="pagedArticles(category.name)"
                 border="inner"
-                stripe
                 auto-resize
+                highlight-hover-row
                 :row-config="{ isHover: true }"
+                @cell-click="openArticle"
                 @row-click="openArticle"
               >
+                <vxe-table-column field="id" :title="$t('m.Number')" min-width="280">
+                  <template v-slot="{ row }"><span class="article-title-link">{{ row.id }}</span></template>
+                </vxe-table-column>
                 <vxe-table-column field="title" :title="$t('m.Title')" min-width="280">
                   <template v-slot="{ row }"><span class="article-title-link">{{ row.title }}</span></template>
                 </vxe-table-column>
@@ -118,8 +122,9 @@ export default {
   methods: {
     ...mapActions(['changeDomTitle']),
     openArticle(event) {
-      const article = event && event.row ? event.row : event
-      if (article && article.stage && article.articleId) this.$router.push(getWikiArticleHref(article))
+      const row = event && event.row ? event.row : event
+      console.log(row)
+      if (row && row.id) this.$router.push(`/oiwiki/${row.id}`)
     },
     onCategoryChange() { this.currentPage = 1 },
     onPageChange(page) { this.currentPage = page },
