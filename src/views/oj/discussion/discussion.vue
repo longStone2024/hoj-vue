@@ -111,7 +111,7 @@
       <div class="body-article">
         <Markdown 
           :isAvoidXss="discussion.role != 'root'&&discussion.role != 'admin'" 
-          :content="discussion.content">
+          :content="discussionContent">
         </Markdown>
       </div>
     </div>
@@ -221,6 +221,8 @@ import { mapGetters, mapActions } from 'vuex';
 const Editor = () => import('@/components/admin/Editor.vue');
 const comment = () => import('@/components/oj/comment/comment');
 import Markdown from '@/components/oj/common/Markdown';
+import { rewriteRelativeMarkdownImageUrls } from '@/common/ojMarkdown';
+
 export default {
   components: {
     comment,
@@ -360,6 +362,9 @@ export default {
   },
   computed: {
     ...mapGetters(['isAuthenticated', 'isAdminRole', 'userInfo']),
+    discussionContent() {
+      return rewriteRelativeMarkdownImageUrls(this.discussion && this.discussion.content);
+    },
   },
   watch: {
     isAuthenticated(newVal, oldVal) {

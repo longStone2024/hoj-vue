@@ -6,7 +6,10 @@ export const PROBLEM_TOOLS_SETTINGS_EVENT = 'hoj-problem-tools-settings-changed'
 export const DEFAULT_PROBLEM_TOOLS_CONFIG = {
   cphEnabled: false,
   realCPHurl: false,
-  copyMarkdownEnabled: false
+  copyMarkdownEnabled: false,
+  allowUnavailableLanguages: false,
+  betterThemeLanguageSelect: false,
+  betterCfLanguageSelect: false
 }
 
 export function normalizeProblemToolsConfig(config) {
@@ -14,7 +17,10 @@ export function normalizeProblemToolsConfig(config) {
   return {
     cphEnabled: source.cphEnabled === true,
     realCPHurl: source.realCPHurl === true,
-    copyMarkdownEnabled: source.copyMarkdownEnabled === true
+    copyMarkdownEnabled: source.copyMarkdownEnabled === true,
+    allowUnavailableLanguages: source.allowUnavailableLanguages === true,
+    betterThemeLanguageSelect: source.betterThemeLanguageSelect === true,
+    betterCfLanguageSelect: source.betterCfLanguageSelect === true
   }
 }
 

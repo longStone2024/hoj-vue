@@ -46,6 +46,9 @@ import GroupRank from '@/views/oj/group/children/GroupRank.vue'
 import NotFound from "@/views/404.vue"
 import ConfigurationPanel from '@/views/oj/configuration/ConfigurationPanel.vue'
 import { getSelectedOj } from '@/common/oj'
+import WikiList from '@/views/oj/wiki/WikiList.vue'
+import WikiArticle from '@/views/oj/wiki/WikiArticle.vue'
+import { isOiwikiEnabled } from '@/common/wiki'
 
 const ojRoutes = [
   {
@@ -473,6 +476,16 @@ const ojRoutes = [
         meta: { requireAuth: true,title: 'Mine Message' }
       },
     ]
+  },
+  {
+    path: '/oiwiki', name: 'WikiList', component: WikiList,
+    beforeEnter: (to, from, next) => isOiwikiEnabled() ? next() : next('/home'),
+    meta: { title: 'Algorithm Learning' }
+  },
+  {
+    path: '/oiwiki/:stage/:articleId', name: 'WikiArticle', component: WikiArticle,
+    beforeEnter: (to, from, next) => isOiwikiEnabled() ? next() : next('/home'),
+    meta: { title: 'Wiki Article' }
   },
   {
     path: '*',

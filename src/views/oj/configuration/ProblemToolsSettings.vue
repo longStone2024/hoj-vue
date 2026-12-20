@@ -33,6 +33,36 @@
       <p class="connection-note"><i class="el-icon-info"></i> {{ $t('m.ProblemTools_CphNote') }}</p>
     </el-card>
 
+    <el-card shadow="never" class="tool-card language-tool-card">
+      <div slot="header" class="tool-card-heading">
+        <div>
+          <strong>{{ $t('m.ProblemTools_SelectLanguageTitle') }}</strong>
+          <span>{{ $t('m.ProblemTools_SelectLanguageDesc') }}</span>
+        </div>
+      </div>
+      <div class="option-row">
+        <div>
+          <strong>{{ $t('m.ProblemTools_AllowUnavailableLanguages') }}</strong>
+          <p>{{ $t('m.ProblemTools_AllowUnavailableLanguagesDesc') }}</p>
+        </div>
+        <el-switch v-model="config.allowUnavailableLanguages" :active-text="$t('m.Enabled')" :inactive-text="$t('m.Disabled')" :disabled="!ojOrigin" :aria-label="$t('m.ProblemTools_AllowUnavailableLanguages')"></el-switch>
+      </div>
+      <div class="option-row">
+        <div>
+          <strong>{{ $t('m.ProblemTools_BetterThemeLanguageSelect') }}</strong>
+          <p>{{ $t('m.ProblemTools_BetterThemeLanguageSelectDesc') }}</p>
+        </div>
+        <el-switch v-model="config.betterThemeLanguageSelect" :active-text="$t('m.Enabled')" :inactive-text="$t('m.Disabled')" :disabled="!ojOrigin" :aria-label="$t('m.ProblemTools_BetterThemeLanguageSelect')"></el-switch>
+      </div>
+      <div class="option-row">
+        <div>
+          <strong>{{ $t('m.ProblemTools_BetterCfLanguageSelect') }}</strong>
+          <p>{{ $t('m.ProblemTools_BetterCfLanguageSelectDesc') }}</p>
+        </div>
+        <el-switch v-model="config.betterCfLanguageSelect" :active-text="$t('m.Enabled')" :inactive-text="$t('m.Disabled')" :disabled="!ojOrigin" :aria-label="$t('m.ProblemTools_BetterCfLanguageSelect')"></el-switch>
+      </div>
+    </el-card>
+
     <p v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</p>
   </section>
 </template>
@@ -81,7 +111,7 @@ export default {
 .settings-intro h2 { margin: 0 0 5px; font-size: 17px; }
 .settings-intro p { margin: 0; color: #7e8a99; font-size: 12px; line-height: 1.6; }
 .oj-tag { max-width: 44%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tool-card { border-color: #e8edf3; border-radius: 12px; }
+.tool-card { margin-bottom: 14px; border-color: #e8edf3; border-radius: 12px; }
 .tool-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .tool-card-heading > div { display: flex; flex-direction: column; gap: 5px; }
 .tool-card-heading strong, .option-row strong { color: #344256; font-size: 13px; }

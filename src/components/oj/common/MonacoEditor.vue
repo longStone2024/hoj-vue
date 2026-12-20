@@ -68,6 +68,7 @@ export default {
     theme: { type: String, default: 'monokai' },
     height: { type: [Number, String], default: 550 },
     fontSize: { type: [Number, String], default: '14px' },
+    fontLigatures: { type: Boolean, default: true },
     tabSize: { type: Number, default: 4 },
     readOnly: { type: Boolean, default: false }
   },
@@ -148,6 +149,9 @@ export default {
     fontSize(value) {
       if (this._editor) this._editor.updateOptions({ fontSize: Number.parseInt(value, 10) || 14 })
     },
+    fontLigatures(value) {
+      if (this._editor) this._editor.updateOptions({ fontLigatures: value })
+    },
     tabSize(value) {
       if (this._editor) this._editor.updateOptions({ tabSize: Number(value) || 4 })
     },
@@ -210,6 +214,8 @@ export default {
             theme: monacoTheme(this.theme),
             readOnly: this.readOnly,
             fontSize: Number.parseInt(this.fontSize, 10) || 14,
+            fontFamily: '"Fira Code", monospace',
+            fontLigatures: this.fontLigatures,
             tabSize: this.tabSize || 4,
             automaticLayout: false,
             minimap: { enabled: false },
@@ -235,6 +241,8 @@ export default {
         editor.updateOptions({
           readOnly: this.readOnly,
           fontSize: Number.parseInt(this.fontSize, 10) || 14,
+          fontFamily: '"Fira Code", monospace',
+          fontLigatures: this.fontLigatures,
           tabSize: this.tabSize || 4,
           renderLineHighlight: this.readOnly ? 'none' : 'line'
         })

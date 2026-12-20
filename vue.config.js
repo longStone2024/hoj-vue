@@ -98,7 +98,7 @@ module.exports={
     // This keeps SockJS on the Arena preview hostname instead of localhost.
     public: '0.0.0.0',
     sockPort: 'location',
-    port: 8066, // 开发服务器运行端口号
+    port: 8106, // 开发服务器运行端口号
     proxy: {
       '/api': {                                //   以'/api'开头的请求会被代理进行转发
         target: 'http://localhost:6688',       //   要发向的后台服务器地址  如果后台服务跑在后台开发人员的机器上，就写成 `http://ip:port` 如 `http:192.168.12.213:8081`   ip为后台服务器的ip
