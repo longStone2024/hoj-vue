@@ -226,6 +226,13 @@
                       :disabled="!cphTests.length"
                       @click="importToCPH"
                     >{{ cphImporting ? $t('m.ProblemTools_Importing') : $t('m.ProblemTools_CphImport') }}</el-button>
+                    <div v-if="wikiTutorials.length" class="wiki-tutorial-links">
+                      <div class="wiki-tutorial-heading"><i class="el-icon-reading"></i> {{ $t('m.Wiki_RelatedTutorials') }}</div>
+                      <div v-for="tutorial in wikiTutorials" :key="tutorial.id" class="wiki-tutorial-item">
+                        <i class="el-icon-document"></i>
+                        <router-link :to="getWikiArticleHref(tutorial)">{{ tutorial.title }}</router-link>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -641,6 +648,12 @@
               :theme.sync="theme"
               :height.sync="height"
               :fontSize.sync="fontSize"
+              :font-ligatures.sync="fontLigatures"
+              :better-theme-language-select="isThemeLanguageSelectProblem && problemToolsConfig.betterThemeLanguageSelect"
+              :better-cf-language-select="isNonContestCodeforcesProblem && problemToolsConfig.betterCfLanguageSelect"
+              :is-codeforces-problem="isNonContestCodeforcesProblem"
+              :has-problem-data="hasProblemData"
+              :allow-unavailable-languages="allowUnavailableLanguagesForCurrentProblem"
               :tabSize.sync="tabSize"
               @resetCode="onResetToTemplate"
               @changeTheme="onChangeTheme"
@@ -664,6 +677,7 @@
                 :theme="theme"
                 :height="height"
                 :font-size="fontSize"
+                :font-ligatures="fontLigatures"
                 :tab-size="tabSize"
                 @ready="onProblemMonacoReady"
               />
@@ -947,8 +961,15 @@ import {
   normalizeCphTests,
   PROBLEM_TOOLS_SETTINGS_EVENT
 } from "@/common/problemTools";
+import {
+  CF_LANGUAGE_GROUPS,
+  DEFAULT_CF_LANGUAGE,
+  DEFAULT_THEME_LANGUAGE,
+  THEME_LANGUAGE_GROUPS
+} from "@/common/problemLanguageCatalogs";
 import { getPageRepairConfig, PAGE_REPAIR_SETTINGS_EVENT } from "@/common/pageRepair";
 import { isOjSpecialFeatureEnabled, OJ_SPECIAL_FEATURES_SETTINGS_EVENT } from '@/common/ojSpecialFeatures';
+import { getWikiArticles, getWikiArticleHref, isOiwikiEnabled, isWikiAuthenticated, clearWikiInitialization } from '@/common/wiki';
 
 const cphHttp = axios.create({ timeout: 10000 });
 const CPH_API_URL = "http://localhost:27121/";
@@ -981,6 +1002,8 @@ export default {
       contestID: 0,
       groupID: null,
       problemID: "",
+      problemDataLoaded: false,
+      wikiTutorials: [],
       trainingID: null,
       submitting: false,
       code: "",
@@ -988,6 +1011,7 @@ export default {
       isRemote: false,
       theme: "solarized",
       fontSize: "14px",
+      fontLigatures: true,
       tabSize: 4,
       height: 550,
       submissionId: "",
@@ -1079,6 +1103,20 @@ export default {
   },
   methods: {
     ...mapActions(["changeDomTitle"]),
+    getWikiArticleHref,
+    loadWikiTutorials(problem) {
+      this.wikiTutorials = []
+      if (!isOiwikiEnabled() || !isWikiAuthenticated() || !problem) return
+      const ids = [problem.id, problem.problemId, problem.pid, this.problemID].filter(value => value !== undefined && value !== null).map(String)
+      if (!ids.length) return
+      getWikiArticles().then(articles => {
+        if (!isOiwikiEnabled() || !isWikiAuthenticated() || !articles) return
+        this.wikiTutorials = articles.filter(article => article.problems.some(item => {
+          const problemId = typeof item === 'string' ? item : (item.pid || item.problemId || item.id)
+          return problemId != null && ids.includes(String(problemId))
+        }))
+      }).catch(() => { this.wikiTutorials = [] })
+    },
     refreshEditorSettings() {
       const previous = this.editorSettings.submissionEditor
       this.editorSettings = getEditorSettings(getSelectedOj())
@@ -1102,6 +1140,7 @@ export default {
         this.code = problemCodeAndSetting.code;
         this.theme = problemCodeAndSetting.theme;
         this.fontSize = problemCodeAndSetting.fontSize;
+        this.fontLigatures = problemCodeAndSetting.fontLigatures !== false;
         this.tabSize = problemCodeAndSetting.tabSize;
       } else {
         let individualLanguageAndSetting = storage.get(
@@ -1111,6 +1150,7 @@ export default {
           this.language = individualLanguageAndSetting.language;
           this.theme = individualLanguageAndSetting.theme;
           this.fontSize = individualLanguageAndSetting.fontSize;
+          this.fontLigatures = individualLanguageAndSetting.fontLigatures !== false;
           this.tabSize = individualLanguageAndSetting.tabSize;
         }
       }
@@ -1406,6 +1446,8 @@ export default {
           ? "getContestProblem"
           : "getProblem";
       this.loading = true;
+      this.problemDataLoaded = false;
+      this.isRemote = false;
       api[func](this.problemID, this.contestID, this.groupID, true).then(
         (res) => {
           let result = res.data.data;
@@ -1420,6 +1462,10 @@ export default {
           }
 
           this.problemData = result;
+          this.loadWikiTutorials(result.problem);
+          const fetchedProblemId = result.problem && result.problem.id;
+          this.problemDataLoaded = fetchedProblemId !== undefined &&
+            fetchedProblemId !== null && String(fetchedProblemId).trim() !== '';
 
           this.loading = false;
 
@@ -1448,18 +1494,18 @@ export default {
 
           this.isRemote = result.problem.isRemote;
           this.changePie(result.problemCount);
+          this.applyLanguageOverrideDefault();
 
           // 在beforeRouteEnter中修改了, 说明本地有code，无需加载template
           if (this.code !== "") {
             return;
           }
-          if (this.problemData.languages.length != 0) {
-            if (
-              !this.language ||
-              this.problemData.languages.indexOf(this.language) == -1
-            ) {
-              this.language = this.problemData.languages[0];
-            }
+          if (
+            !this.languageOverrideEnabledForCurrentProblem &&
+            this.problemData.languages.length !== 0 &&
+            (!this.language || this.problemData.languages.indexOf(this.language) === -1)
+          ) {
+            this.language = this.problemData.languages[0];
           }
           // try to load problem template
           let codeTemplate = this.problemData.codeTemplate;
@@ -1564,6 +1610,17 @@ export default {
       }
     },
 
+    applyLanguageOverrideDefault() {
+      if (!this.languageOverrideEnabledForCurrentProblem) return;
+
+      const groups = this.isNonContestCodeforcesProblem ? CF_LANGUAGE_GROUPS : THEME_LANGUAGE_GROUPS;
+      const defaultLanguage = this.isNonContestCodeforcesProblem
+        ? DEFAULT_CF_LANGUAGE
+        : DEFAULT_THEME_LANGUAGE;
+      const catalog = groups.reduce((all, group) => all.concat(group.languages), []);
+      if (catalog.includes(this.language)) return;
+      this.language = defaultLanguage;
+    },
     onChangeLang(newLang) {
       if (this.code == this.problemData.codeTemplate[this.language]) {
         //原语言模板未变化，只改变语言
@@ -1630,7 +1687,10 @@ export default {
             .then((res) => {
               this.code = res.data.data.code;
               let lang = res.data.data.language;
-              if (lang && this.problemData.languages.includes(lang)) {
+              if (lang && (
+                this.allowUnavailableLanguagesForCurrentProblem ||
+                this.problemData.languages.includes(lang)
+              )) {
                 this.language = lang;
               }
             });
@@ -1871,6 +1931,7 @@ export default {
           language: this.language,
           theme: this.theme,
           fontSize: this.fontSize,
+          fontLigatures: this.fontLigatures,
           tabSize: this.tabSize,
         }
       );
@@ -1879,11 +1940,20 @@ export default {
         language: this.language,
         theme: this.theme,
         fontSize: this.fontSize,
+        fontLigatures: this.fontLigatures,
         tabSize: this.tabSize,
       });
     },
     refreshProblemToolsConfig() {
       this.problemToolsConfig = getProblemToolsConfig(getSelectedOj());
+      this.applyLanguageOverrideDefault();
+      if (
+        !this.languageOverrideEnabledForCurrentProblem &&
+        this.problemData.languages.length &&
+        !this.problemData.languages.includes(this.language)
+      ) {
+        this.language = this.problemData.languages[0];
+      }
     },
     refreshPageRepairConfig() {
       this.defaultShowTags = getPageRepairConfig(getSelectedOj()).defaultShowTags;
@@ -2062,6 +2132,27 @@ export default {
     isCfSessionProblem() {
       return this.problemID.indexOf('CF-') === 0 && this.isRemote === true;
     },
+    hasProblemData() {
+      const id = this.problemData && this.problemData.problem && this.problemData.problem.id;
+      return this.problemDataLoaded && id !== undefined && id !== null && String(id).trim() !== '';
+    },
+    languageOverrideEnabledForCurrentProblem() {
+      return (this.isThemeLanguageSelectProblem && this.problemToolsConfig.betterThemeLanguageSelect) ||
+        (this.isNonContestCodeforcesProblem && this.problemToolsConfig.betterCfLanguageSelect);
+    },
+    allowUnavailableLanguagesForCurrentProblem() {
+      return this.problemToolsConfig.allowUnavailableLanguages &&
+        this.languageOverrideEnabledForCurrentProblem;
+    },
+    isThemeLanguageSelectProblem() {
+      return this.hasProblemData && this.isRemote === false;
+    },
+    isNonContestCodeforcesProblem() {
+      return this.hasProblemData &&
+        this.isRemote === true &&
+        this.problemID.indexOf('CF-') === 0 &&
+        !this.contestID;
+    },
     problemType() {
       if (this.contestID) {
         return "contest";
@@ -2105,8 +2196,10 @@ export default {
         this.submitting = false;
         this.statusVisible = false;
         this.init();
-      } else if (this.activeName === 'cfSession') {
-        this.activeName = 'problemDetail';
+      } else {
+        clearWikiInitialization();
+        this.wikiTutorials = [];
+        if (this.activeName === 'cfSession') this.activeName = 'problemDetail';
       }
     },
     userInfo(newVal) {
@@ -2557,4 +2650,9 @@ a {
 .smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] pre { background:linear-gradient(180deg,#333340,#17172f); background:linear-gradient(180deg,#333340,#17172f) !important; border:0 !important; border-radius:6px; }
 .smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] pre { transform:translateZ(0); }
 .smart-hoj-scoped[data-smart-hoj-style="skeuomorphismDark"] pre::before { corner-shape:unset; border-radius:6px; }
+.wiki-tutorial-links { margin-top: 12px; padding-top: 9px; border-top: 1px solid #ebeef5; line-height: 1.9; }
+.wiki-tutorial-heading { font-weight: 600; color: #606266; }
+.wiki-tutorial-heading i { color: #409eff; margin-right: 4px; }
+.wiki-tutorial-item { padding-left: 8px; }
+.wiki-tutorial-item i { color: #909399; margin-right: 5px; }
 </style>

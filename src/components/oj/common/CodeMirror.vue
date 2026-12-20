@@ -13,8 +13,26 @@
         <div class="select-row">
           <span>{{ $t('m.Lang') }}:</span>
           <span>
+            <el-cascader
+              v-if="useCascaderLanguageSelect"
+              :value="language"
+              :options="languageCascaderOptions"
+              :props="languageCascaderProps"
+              :show-all-levels="false"
+              class="left-adjust language-cascader"
+              size="small"
+              @change="onLangChange"
+            ></el-cascader>
             <el-select
-              :value="this.language"
+              v-else-if="!hasProblemData"
+              disabled
+              :placeholder="$t('m.ProblemTools_NoLanguageData')"
+              class="left-adjust"
+              size="small"
+            ></el-select>
+            <el-select
+              v-else
+              :value="language"
               @change="onLangChange"
               class="left-adjust"
               size="small"
@@ -98,7 +116,7 @@
                 >
                 </el-button>
                 <div class="setting-title">{{ $t('m.Setting') }}</div>
-                <div class="setting-item">
+                <div v-if="renderCodeEditor" class="setting-item">
                   <span class="setting-item-name">
                     <i class="fa fa-tachometer"></i>
                     {{ $t('m.Theme') }}
@@ -138,7 +156,18 @@
                     </el-option>
                   </el-select>
                 </div>
-                <div class="setting-item">
+                <div v-if="!renderCodeEditor" class="setting-item">
+                  <span class="setting-item-name">
+                    <i class="fa fa-code-fork"></i>
+                    {{ $t('m.FontLigatures') }}
+                  </span>
+                  <el-switch
+                    :value="fontLigatures"
+                    :aria-label="$t('m.FontLigatures')"
+                    @change="onFontLigaturesChange"
+                  ></el-switch>
+                </div>
+                <div v-if="renderCodeEditor" class="setting-item">
                   <span class="setting-item-name">
                     <svg
                       focusable="false"
@@ -487,6 +516,8 @@ import api from "@/common/api";
 import myMessage from "@/common/message";
 import { codemirror, CodeMirror } from "vue-codemirror-lite";
 import { JUDGE_STATUS, JUDGE_STATUS_RESERVE } from "@/common/constants";
+import { CF_LANGUAGE_GROUPS, THEME_LANGUAGE_GROUPS } from "@/common/problemLanguageCatalogs";
+
 // 风格对应的样式
 import "codemirror/theme/monokai.css";
 import "codemirror/theme/solarized.css";
@@ -572,6 +603,10 @@ export default {
       type: String,
       default: "14px",
     },
+    fontLigatures: {
+      type: Boolean,
+      default: true,
+    },
     tabSize: {
       type: Number,
       default: 4,
@@ -581,6 +616,11 @@ export default {
       default: false,
     },
     renderCodeEditor: { type: Boolean, default: true },
+    betterThemeLanguageSelect: { type: Boolean, default: false },
+    betterCfLanguageSelect: { type: Boolean, default: false },
+    isCodeforcesProblem: { type: Boolean, default: false },
+    hasProblemData: { type: Boolean, default: true },
+    allowUnavailableLanguages: { type: Boolean, default: false },
     externalEditor: { type: Object, default: null },
     pid: {
       type: Number,
@@ -614,6 +654,7 @@ export default {
   },
   data() {
     return {
+      languageCascaderProps: { expandTrigger: 'hover', emitPath: false },
       options: {
         // codemirror options
         tabSize: this.tabSize,
@@ -670,15 +711,16 @@ export default {
   },
   mounted() {
     utils.getLanguages().then((languages) => {
+      const entries = Array.isArray(languages) ? languages : []
       const mode = {};
-      languages.forEach((lang) => {
-        mode[lang.name] = lang.contentType;
+      entries.forEach((lang) => {
+        if (lang && lang.name) mode[lang.name] = lang.contentType;
       });
       this.mode = mode;
       if (this.mode[this.language] && this.editor) {
         this.editor.setOption('mode', this.mode[this.language]);
       }
-    });
+    }).catch(() => {});
     if (this.renderCodeEditor || this.externalEditor) this.initializeEditorControls();
   },
   methods: {
@@ -728,6 +770,9 @@ export default {
         if (this.editor) this.editor.refresh();
       })
       this.$emit("update:fontSize", fontSize);
+    },
+    onFontLigaturesChange(enabled) {
+      this.$emit('update:fontLigatures', enabled)
     },
     onTabSizeChange(tabSize) {
       this.tabSize = tabSize;
@@ -865,6 +910,28 @@ export default {
     },
   },
   computed: {
+    useCascaderLanguageSelect() {
+      if (!this.hasProblemData) return false
+      if (this.isCodeforcesProblem) return this.betterCfLanguageSelect
+      return this.betterThemeLanguageSelect && !this.isRemoteJudge
+    },
+    languageCascaderOptions() {
+      const allowed = new Set((this.languages || []).map(language => String(language)))
+      const groups = this.isCodeforcesProblem ? CF_LANGUAGE_GROUPS : THEME_LANGUAGE_GROUPS
+      return groups.map((group, index) => {
+        const children = group.languages.map(language => ({
+          value: language,
+          label: language,
+          disabled: !this.allowUnavailableLanguages && !allowed.has(language)
+        }))
+        return {
+          value: `language-group-${index}`,
+          label: group.label,
+          disabled: !children.some(option => !option.disabled),
+          children
+        }
+      })
+    },
     editor() {
       // Keep the current editor API compatible with the existing controls.
       return this.externalEditor || (this.$refs.myEditor && this.$refs.myEditor.editor);

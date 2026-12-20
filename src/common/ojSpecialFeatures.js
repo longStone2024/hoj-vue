@@ -13,7 +13,8 @@ export const OJ_SPECIAL_FEATURES = [
   { key: 'publicTrainingLeaderboard', labelKey: 'Feature_PublicTrainingLeaderboard' },
   { key: 'mentionMe', labelKey: 'Mention_Me' },
   { key: 'submissionPageJump', labelKey: 'Feature_SubmissionPaginationFix' },
-  { key: 'attemptedProblems', labelKey: 'Feature_AttemptedProblems' }
+  { key: 'attemptedProblems', labelKey: 'Feature_AttemptedProblems' },
+  { key: 'algorithmLearning', labelKey: 'Feature_AlgorithmLearning' }
 ]
 
 function createDefaultFeatures() {

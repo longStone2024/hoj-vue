@@ -273,6 +273,17 @@ const ojApi = {
       data
     })
   },
+  // Zzzsh OJ 算法学习 Wiki
+  getWikiList() {
+    return ajax('/api/wiki/list', 'get')
+  },
+  getWikiBody(id) {
+    return ajax('/api/wiki/body', 'get', { params: { id } })
+  },
+  getWikiQuestions(ids) {
+    return ajax('/api/wiki/questions', 'get', { params: { ids: ids.join(',') } })
+  },
+
   // Problem List页的相关请求
   getProblemTagList(oj) {
     return ajax('/api/get-all-problem-tags', 'get', {

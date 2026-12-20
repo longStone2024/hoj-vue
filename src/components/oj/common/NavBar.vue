@@ -65,6 +65,7 @@
               ></i
               >{{ $t('m.NavBar_Group') }}</el-menu-item
             >
+            <el-menu-item v-if="wikiFeatureEnabled" index="/oiwiki"><i class="el-icon-reading"></i>{{ $t('m.Feature_AlgorithmLearning') }}</el-menu-item>
             <el-submenu index="about" popper-class="hoj-navbar-dropdown">
               <template slot="title"
                 ><i class="el-icon-info"></i>{{ $t('m.NavBar_About') }}</template
@@ -587,6 +588,17 @@
           </mu-list-item>
 
           <mu-list-item
+            v-if="wikiFeatureEnabled"
+            button
+            to="/oiwiki"
+            @click="opendrawer = !opendrawer"
+            active-class="mobile-menu-active"
+          >
+            <mu-list-item-action><mu-icon value=":el-icon-reading" size="24"></mu-icon></mu-list-item-action>
+            <mu-list-item-title>{{ $t('m.Feature_AlgorithmLearning') }}</mu-list-item-title>
+          </mu-list-item>
+
+          <mu-list-item
             button
             :ripple="false"
             nested
@@ -686,7 +698,7 @@ export default {
     this._isNavBarDestroying = false;
   },
   created(){
-    window.addEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshMentionFeatureFlag);
+    window.addEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshSpecialFeatureFlags);
     this.page_width();
     this._windowResizeHandler = this.handleWindowResize;
     window.addEventListener('resize', this._windowResizeHandler);
@@ -710,7 +722,7 @@ export default {
   beforeDestroy() {
     this._isNavBarDestroying = true;
     clearInterval(this.msgTimer);
-    window.removeEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshMentionFeatureFlag);
+    window.removeEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshSpecialFeatureFlags);
     if (this._windowResizeHandler) window.removeEventListener('resize', this._windowResizeHandler);
     if (this._headerResizeObserver) {
       this._headerResizeObserver.disconnect();
@@ -725,6 +737,7 @@ export default {
   data() {
     return {
       mentionFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'mentionMe'),
+      wikiFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'algorithmLearning'),
       mode:'defalut',
       centerDialogVisible: false,
       mobileNar: false,
@@ -739,8 +752,9 @@ export default {
   },
   methods: {
     ...mapActions(['changeModalStatus']),
-    refreshMentionFeatureFlag() {
+    refreshSpecialFeatureFlags() {
       this.mentionFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'mentionMe');
+      this.wikiFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'algorithmLearning');
     },
     page_width() {
       const screenWidth = window.innerWidth || window.screen.width;
