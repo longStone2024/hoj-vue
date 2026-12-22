@@ -143,13 +143,6 @@ export default {
 .configuration-page {
   color: #26364a;
 }
-.configuration-card {
-  width: 100%;
-  max-width: 1320px;
-  margin: 16px auto 32px;
-  border-color: #e7edf4;
-  border-radius: 10px;
-}
 .configuration-card.initial-setup-page {
   max-width: 980px;
   margin: 24px auto;
