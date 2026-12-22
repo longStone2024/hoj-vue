@@ -5,6 +5,7 @@ import Setting from "@/views/oj/user/Setting.vue"
 import ProblemLIst from "@/views/oj/problem/ProblemList.vue"
 import Logout from "@/views/oj/user/Logout.vue"
 import SubmissionList from "@/views/oj/status/SubmissionList.vue"
+import ProblemFavorites from "@/views/oj/problem/ProblemFavorites.vue"
 import SubmissionDetails from "@/views/oj/status/SubmissionDetails.vue"
 import ContestList from "@/views/oj/contest/ContestList.vue"
 import Problem from "@/views/oj/problem/Problem.vue"
@@ -244,6 +245,12 @@ const ojRoutes = [
     name: 'SubmissionList',
     component: SubmissionList,
     meta: { title: 'Status' }
+  },
+  {
+    path: '/favorate',
+    name: 'ProblemFavorites',
+    component: ProblemFavorites,
+    meta: { title: 'My Favorites' }
   },
   {
     path: '/submission-detail/:submitID',

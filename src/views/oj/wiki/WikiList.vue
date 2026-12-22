@@ -16,7 +16,7 @@
               :disabled="loading"
               :placeholder="$t('m.Wiki_SearchPlaceholder')"
             />
-            <span v-if="loading" class="index-progress">{{ bodyLoadProgress }} / {{ articles.length }}</span>
+            <i v-if="searchLoading" class="el-icon-loading search-loading" aria-label="Searching"></i>
           </div>
           <el-tabs v-model="activeCategory" @tab-click="onCategoryChange">
             <el-tab-pane
@@ -65,16 +65,10 @@
 </template>
 <script>
 import api from '@/common/api'
-import { getWikiArticles, getWikiArticleHref, isOiwikiEnabled, clearWikiInitialization } from '@/common/wiki'
+import { getWikiArticles, isOiwikiEnabled, clearWikiInitialization } from '@/common/wiki'
 import { mapActions, mapGetters } from 'vuex'
 
 const ALL_CATEGORY = '__all__'
-const BODY_REQUEST_CONCURRENCY = 5
-
-function extractBody(response) {
-  const data = response && response.data ? response.data.data : null
-  return data && typeof data.body === 'string' ? data.body : ''
-}
 
 export default {
   name: 'WikiList',
@@ -83,8 +77,10 @@ export default {
       loading: false,
       loadFailed: false,
       articles: [],
-      articleBodies: {},
-      bodyLoadProgress: 0,
+      bodyMatchedIds: [],
+      searchLoading: false,
+      searchTimer: null,
+      searchRequestSequence: 0,
       activeCategory: ALL_CATEGORY,
       searchKeyword: '',
       currentPage: 1,
@@ -109,15 +105,26 @@ export default {
       else {
         this.loadGeneration += 1
         clearWikiInitialization()
+        this.searchRequestSequence += 1
+        clearTimeout(this.searchTimer)
+        this.searchTimer = null
         this.articles = []
-        this.articleBodies = {}
-        this.bodyLoadProgress = 0
+        this.bodyMatchedIds = []
+        this.searchLoading = false
         this.loading = false
         this.activeCategory = ALL_CATEGORY
+        this.searchKeyword = ''
       }
     },
-    searchKeyword() { this.currentPage = 1 },
+    searchKeyword() {
+      this.currentPage = 1
+      this.scheduleBodySearch()
+    },
     activeCategory() { this.currentPage = 1 }
+  },
+  beforeDestroy() {
+    this.searchRequestSequence += 1
+    clearTimeout(this.searchTimer)
   },
   methods: {
     ...mapActions(['changeDomTitle']),
@@ -135,8 +142,8 @@ export default {
       const keyword = this.searchKeyword.trim().toLocaleLowerCase()
       if (!keyword) return source
       return source.filter(article => {
-        const searchableText = `${article.title || ''}\n${this.articleBodies[article.id] || ''}`
-        return searchableText.toLocaleLowerCase().includes(keyword)
+        const titleMatches = String(article.title || '').toLocaleLowerCase().includes(keyword)
+        return titleMatches || this.bodyMatchedIds.includes(article.id)
       })
     },
     pagedArticles(category) {
@@ -148,16 +155,19 @@ export default {
       const generation = ++this.loadGeneration
       this.loading = true
       this.loadFailed = false
+      clearTimeout(this.searchTimer)
+      this.searchTimer = null
+      this.searchRequestSequence += 1
+      this.searchLoading = false
       this.articles = []
-      this.articleBodies = {}
-      this.bodyLoadProgress = 0
+      this.bodyMatchedIds = []
+      this.searchKeyword = ''
       this.currentPage = 1
-      getWikiArticles(force).then(async articles => {
+      getWikiArticles(force).then(articles => {
         if (!articles || !this.isAuthenticated || generation !== this.loadGeneration) return
         this.articles = articles
         this.activeCategory = ALL_CATEGORY
         this.changeDomTitle({ title: this.$t('m.Feature_AlgorithmLearning') })
-        await this.loadArticleBodies(articles, generation)
       }).catch(() => {
         if (generation === this.loadGeneration) {
           this.articles = []
@@ -167,26 +177,29 @@ export default {
         if (generation === this.loadGeneration) this.loading = false
       })
     },
-    async loadArticleBodies(articles, generation) {
-      let nextIndex = 0
-      const workerCount = Math.min(BODY_REQUEST_CONCURRENCY, articles.length)
-      const workers = Array.from({ length: workerCount }, async () => {
-        while (nextIndex < articles.length) {
-          const index = nextIndex++
-          const article = articles[index]
-          try {
-            const response = await api.getWikiBody(article.id)
-            if (generation !== this.loadGeneration || !this.isAuthenticated || !isOiwikiEnabled()) return
-            this.$set(this.articleBodies, article.id, extractBody(response))
-          } catch (error) {
-            if (generation !== this.loadGeneration) return
-            this.$set(this.articleBodies, article.id, '')
-          } finally {
-            if (generation === this.loadGeneration) this.bodyLoadProgress += 1
-          }
-        }
-      })
-      await Promise.all(workers)
+    scheduleBodySearch() {
+      clearTimeout(this.searchTimer)
+      this.searchTimer = null
+      const sequence = ++this.searchRequestSequence
+      const query = this.searchKeyword.trim()
+      this.bodyMatchedIds = []
+      this.searchLoading = false
+      if (!query || !this.isAuthenticated || !isOiwikiEnabled()) return
+      this.searchTimer = setTimeout(() => {
+        if (sequence !== this.searchRequestSequence) return
+        this.searchLoading = true
+        api.getWikiSearch(query).then(response => {
+          if (sequence !== this.searchRequestSequence || query !== this.searchKeyword.trim()) return
+          const data = response && response.data ? response.data.data : null
+          this.bodyMatchedIds = data && typeof data === 'object' && !Array.isArray(data)
+            ? Object.keys(data)
+            : []
+        }).catch(() => {
+          if (sequence === this.searchRequestSequence) this.bodyMatchedIds = []
+        }).finally(() => {
+          if (sequence === this.searchRequestSequence) this.searchLoading = false
+        })
+      }, 300)
     }
   }
 }
@@ -198,7 +211,7 @@ export default {
 .wiki-list-content { min-height: 120px; }
 .wiki-tools { display: flex; align-items: center; gap: 12px; max-width: 650px; margin-bottom: 12px; }
 .wiki-search { max-width: 520px; }
-.index-progress { color: #909399; white-space: nowrap; font-size: 13px; }
+.search-loading { color: #409eff; font-size: 18px; }
 .oiwiki-page .vxe-body--row { cursor: pointer; }
 .article-title-link { color: #409eff; }
 .wiki-pagination { margin: 18px 0 4px; text-align: right; }

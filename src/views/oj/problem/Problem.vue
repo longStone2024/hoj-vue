@@ -125,6 +125,17 @@
                   </div>
                   
                   <div class="problem-menu">
+                    <span v-if="isAuthenticated && problemFavoriteFeatureEnabled">
+                      <el-link
+                        type="primary"
+                        :underline="false"
+                        :disabled="favoriteLoading"
+                        @click="toggleProblemFavorite"
+                      ><i :class="problemData.favorited ? 'el-icon-star-on' : 'el-icon-star-off'"
+                          aria-hidden="true"
+                        ></i>
+                        {{ problemData.favorited ? $t('m.Remove_Favorite') : $t('m.Add_Favorite') }}</el-link>
+                    </span>
                     <span v-if="isShowProblemDiscussion">
                       <el-link
                         type="primary"
@@ -1064,6 +1075,8 @@ export default {
       defaultShowTags: getPageRepairConfig(getSelectedOj()).defaultShowTags,
       cfSessionInput: '',
       cfSessionFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'cfSession'),
+      problemFavoriteFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'problemFavorite'),
+      favoriteLoading: false,
       cfSessionConfigured: !!(this.$store.getters.userInfo && this.$store.getters.userInfo.cfSession),
       cfSessionSaving: false,
       cfSessionDeleting: false,
@@ -1960,7 +1973,28 @@ export default {
     },
     refreshCfSessionFeature() {
       this.cfSessionFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'cfSession');
+      this.problemFavoriteFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'problemFavorite');
       if (!this.cfSessionFeatureEnabled && this.activeName === 'cfSession') this.activeName = 'problemDetail';
+    },
+    async toggleProblemFavorite() {
+      if (this.favoriteLoading || !this.problemData.problem || !this.problemData.problem.id) return;
+      this.favoriteLoading = true;
+      try {
+        const problemId = this.problemData.problem.id;
+        if (this.problemData.favorited) {
+          await api.removeProblemFavorite(problemId);
+          this.$set(this.problemData, 'favorited', false);
+          myMessage.success(this.$i18n.t('m.Favorite_Removed'));
+        } else {
+          await api.addProblemFavorite(problemId);
+          this.$set(this.problemData, 'favorited', true);
+          myMessage.success(this.$i18n.t('m.Favorite_Added'));
+        }
+      } catch (error) {
+        myMessage.error(this.$i18n.t('m.Update_Failed'));
+      } finally {
+        this.favoriteLoading = false;
+      }
     },
     setCfSessionConfigured(configured) {
       this.cfSessionConfigured = configured;

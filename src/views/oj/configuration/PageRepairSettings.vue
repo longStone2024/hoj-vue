@@ -8,6 +8,13 @@
       <el-tag size="mini" type="info">{{ ojOrigin || $t('m.OJ_NotSelected') }}</el-tag>
     </div>
     <el-card shadow="never" class="repair-card">
+      <div slot="header" class="card-heading"><strong>{{ $t('m.PageRepair_AppearanceTitle') }}</strong><span>{{ $t('m.PageRepair_AppearanceDesc') }}</span></div>
+      <div class="repair-row">
+        <div><strong>{{ $t('m.PageRepair_NavbarAutoFit') }}</strong><p>{{ $t('m.PageRepair_NavbarAutoFitDesc') }}</p></div>
+        <el-switch v-model="config.navbarAutoFit" :disabled="!ojOrigin" :active-text="$t('m.Enabled')" :inactive-text="$t('m.Disabled')" :aria-label="$t('m.PageRepair_NavbarAutoFitAria')"></el-switch>
+      </div>
+    </el-card>
+    <el-card shadow="never" class="repair-card">
       <div slot="header" class="card-heading"><strong>{{ $t('m.PageRepair_PracticalTitle') }}</strong><span>{{ $t('m.PageRepair_PracticalDesc') }}</span></div>
       <div class="repair-row">
         <div><strong>{{ $t('m.PageRepair_OtherPager') }}</strong><p>{{ $t('m.PageRepair_OtherPagerDesc') }}</p></div>
