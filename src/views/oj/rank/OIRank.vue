@@ -9,7 +9,7 @@
           <ECharts :options="options" ref="chart" auto-resize></ECharts>
         </div>
       </el-card>
-      <el-card :padding="10" style="text-align: center;">
+      <el-card :padding="10" style="text-align: center; margin-top: 10px;">
         <el-input
           :placeholder="$t('m.Rank_Search_Placeholder')"
           v-model="searchUser"
@@ -23,107 +23,109 @@
           ></el-button>
         </el-input>
       </el-card>
-      <vxe-table
-        :data="dataRank"
-        :loading="loadingTable"
-        align="center"
-        highlight-hover-row
-        auto-resize
-        :seq-config="{ seqMethod }"
-        style="font-weight: 500;"
-      >
-        <vxe-table-column type="seq" min-width="50"></vxe-table-column>
-        <vxe-table-column
-          field="username"
-          :title="$t('m.User')"
-          min-width="200"
-          show-overflow
-          align="left"
+      <el-card style="margin-top: 10px;">
+        <vxe-table
+          :data="dataRank"
+          :loading="loadingTable"
+          align="center"
+          highlight-hover-row
+          auto-resize
+          :seq-config="{ seqMethod }"
+          style="font-weight: 500;"
         >
-          <template v-slot="{ row }">
-            <avatar
-              :username="row.username"
-              :inline="true"
-              :size="25"
-              color="#FFF"
-              :src="row.avatar"
-              class="user-avatar"
-            ></avatar>
-            <a
-              @click="getInfoByUsername(row.uid, row.username)"
-              style="color:#2d8cf0;"
-              >{{ row.username }}</a
-            >
-            <span style="margin-left:2px" v-if="row.titleName">
-              <el-tag effect="dark" size="small" :color="row.titleColor">
-                {{ row.titleName }}
-              </el-tag>
-            </span>
-          </template>
-        </vxe-table-column>
-        <vxe-table-column
-          field="nickname"
-          :title="$t('m.Nickname')"
-          width="160"
-        >
-          <template v-slot="{ row }">
-            <el-tag
-              effect="plain"
-              size="small"
-              v-if="row.nickname"
-              :type="nicknameColor(row.nickname)"
-            >
-              {{ row.nickname }}
-            </el-tag>
-          </template>
-        </vxe-table-column>
-        <vxe-table-column :title="$t('m.Score')" min-width="80">
-          <template v-slot="{ row }">
-            <span>{{ row.score }}</span>
-          </template>
-        </vxe-table-column>
-        <vxe-table-column
-          :title="$t('m.AC') + '/' + $t('m.Total')"
-          min-width="100"
-        >
-          <template v-slot="{ row }">
-            <span>
+          <vxe-table-column type="seq" min-width="50"></vxe-table-column>
+          <vxe-table-column
+            field="username"
+            :title="$t('m.User')"
+            min-width="200"
+            show-overflow
+            align="left"
+          >
+            <template v-slot="{ row }">
+              <avatar
+                :username="row.username"
+                :inline="true"
+                :size="25"
+                color="#FFF"
+                :src="row.avatar"
+                class="user-avatar"
+              ></avatar>
               <a
-                @click="goUserACStatus(row.username)"
-                style="color:rgb(87, 163, 243);"
-                >{{ row.ac }}</a
+                @click="getInfoByUsername(row.uid, row.username)"
+                style="color:#2d8cf0;"
+                >{{ row.username }}</a
               >
-              <span>/{{ row.total }}</span>
-            </span>
-          </template>
-        </vxe-table-column>
-        <vxe-table-column :title="$t('m.Rating')" min-width="80">
-          <template v-slot="{ row }">
-            <span>{{ getACRate(row.ac, row.total) }}</span>
-          </template>
-        </vxe-table-column>
-        <vxe-table-column
-          :title="$t('m.Signature')"
-          min-width="300"
-          show-overflow="ellipsis"
-          align="left"
-        >
-          <template v-slot="{ row }">
-            <span v-katex class="rank-signature-body" v-if="row.signature">{{
-              row.signature
-            }}</span>
-          </template>
-        </vxe-table-column>
-      </vxe-table>
-      <Pagination
-        :total="total"
-        :page-size.sync="limit"
-        :current.sync="page"
-        @on-change="getRankData"
-        show-sizer
-        @on-page-size-change="getRankData(1)"
-        :layout="'prev, pager, next, sizes'"
-      ></Pagination>
+              <span style="margin-left:2px" v-if="row.titleName">
+                <el-tag effect="dark" size="small" :color="row.titleColor">
+                  {{ row.titleName }}
+                </el-tag>
+              </span>
+            </template>
+          </vxe-table-column>
+          <vxe-table-column
+            field="nickname"
+            :title="$t('m.Nickname')"
+            width="160"
+          >
+            <template v-slot="{ row }">
+              <el-tag
+                effect="plain"
+                size="small"
+                v-if="row.nickname"
+                :type="nicknameColor(row.nickname)"
+              >
+                {{ row.nickname }}
+              </el-tag>
+            </template>
+          </vxe-table-column>
+          <vxe-table-column :title="$t('m.Score')" min-width="80">
+            <template v-slot="{ row }">
+              <span>{{ row.score }}</span>
+            </template>
+          </vxe-table-column>
+          <vxe-table-column
+            :title="$t('m.AC') + '/' + $t('m.Total')"
+            min-width="100"
+          >
+            <template v-slot="{ row }">
+              <span>
+                <a
+                  @click="goUserACStatus(row.username)"
+                  style="color:rgb(87, 163, 243);"
+                  >{{ row.ac }}</a
+                >
+                <span>/{{ row.total }}</span>
+              </span>
+            </template>
+          </vxe-table-column>
+          <vxe-table-column :title="$t('m.Rating')" min-width="80">
+            <template v-slot="{ row }">
+              <span>{{ getACRate(row.ac, row.total) }}</span>
+            </template>
+          </vxe-table-column>
+          <vxe-table-column
+            :title="$t('m.Signature')"
+            min-width="300"
+            show-overflow="ellipsis"
+            align="left"
+          >
+            <template v-slot="{ row }">
+              <span v-katex class="rank-signature-body" v-if="row.signature">{{
+                row.signature
+              }}</span>
+            </template>
+          </vxe-table-column>
+        </vxe-table>
+        <Pagination
+          :total="total"
+          :page-size.sync="limit"
+          :current.sync="page"
+          @on-change="getRankData"
+          show-sizer
+          @on-page-size-change="getRankData(1)"
+          :layout="'prev, pager, next, sizes'"
+        ></Pagination>
+      </el-card>
     </el-col>
   </el-row>
 </template>

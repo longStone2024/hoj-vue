@@ -223,34 +223,34 @@
           <el-tab-pane
             v-if="attemptedProblemsFeatureEnabled"
             :label="$t('m.Zzzsh_AttemptedProblems')"
-          >
-            <div id="attempted-problems">
-              <div class="attempted-problems-heading">
-                <span>{{ $t('m.Zzzsh_AttemptedProblems') }}</span>
-                <el-button
-                  type="primary"
-                  icon="el-icon-refresh"
-                  circle
-                  size="mini"
-                  :loading="attemptedProblemsLoading"
-                  @click="loadAttemptedProblems()"
-                />
-              </div>
-              <div v-if="attemptedProblemsLoading" class="attempted-problems-loading">
-                <i class="el-icon-loading"></i>
-              </div>
-              <template v-else-if="attemptedProblems.length">
-                <div class="btns">
-                  <div
-                    class="problem-btn"
-                    v-for="(problemId, index) in attemptedProblems"
-                    :key="problemId + '-' + index"
-                  >
-                    <el-button round size="small" @click="goProblem(problemId)">{{ problemId }}</el-button>
+          > 
+            <div id="problems">
+              <template v-if="attemptedProblems.length">
+                  <div>
+                    {{ $t('m.Zzzsh_AttemptedProblems') }}
+                    <el-button
+                      type="primary"
+                      icon="el-icon-refresh"
+                      circle
+                      size="mini"
+                      @click="freshProblemDisplayID"
+                    ></el-button>
                   </div>
-                </div>
+                  <div class="btns">
+                    <div
+                      class="problem-btn"
+                      v-for="problemID of attemptedProblems"
+                      :key="problemID"
+                    >
+                      <el-button round @click="goProblem(problemID)" size="small">{{
+                        problemID
+                      }}</el-button>
+                    </div>
+                  </div>
               </template>
-              <p v-else>{{ $t('m.UserHome_AttemptedProblemsEmpty') }}</p>
+              <template v-else>
+                <p>{{ $t('m.UserHome_Not_Data') }}</p>
+              </template>
             </div>
           </el-tab-pane>
         </el-tabs>
@@ -413,10 +413,8 @@ export default {
         const response = await api.getUserHomeProblems(userId, 'overcoming', 0);
         if (requestId !== this.attemptedProblemsRequestId || !this.attemptedProblemsFeatureEnabled) return;
         const body = response && response.data;
-        if (body && body.status !== undefined && Number(body.status) !== 200) {
-          throw new Error('attempted problems request failed');
-        }
-        this.attemptedProblems = this.getAttemptedProblemIds(body && body.data);
+        // console.log('loadAttemptedProblems response:', body.data.items);
+        this.attemptedProblems = this.getAttemptedProblemIds(body.data.items);
       } catch (error) {
         if (requestId === this.attemptedProblemsRequestId) {
           this.attemptedProblems = [];
@@ -625,22 +623,6 @@ export default {
   display: inline-block;
   margin: 5px;
 }
-#attempted-problems {
-  padding: 16px 30px;
-  text-align: left;
-}
-.attempted-problems-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 16px;
-  font-weight: 600;
-}
-.attempted-problems-loading {
-  padding: 24px 0;
-  text-align: center;
-}
-
 #icons .icon {
   font-size: 13px !important;
   padding: 0 10px;

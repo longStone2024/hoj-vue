@@ -205,7 +205,6 @@ export default {
 }
 </script>
 <style scoped>
-.oiwiki-page { max-width: 1180px; margin: 20px auto; padding: 0 14px; }
 .page-heading { font-size: 19px; font-weight: 600; }
 .page-heading i { color: #409eff; margin-right: 6px; }
 .wiki-list-content { min-height: 120px; }
