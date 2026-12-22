@@ -6,6 +6,7 @@ import { getSelectedOj } from './oj'
 
 export const SMART_HOJ_STORAGE_PREFIX = 'hoj:smart-hoj-style:'
 export const SMART_HOJ_STYLE_ID = 'smart-hoj-usercss-style'
+export const SMART_HOJ_STYLES_CHANGED_EVENT = 'hoj-smart-hoj-styles-changed'
 
 const DEFAULT_OPTIONS = {
   HideNewHOJ: true,
@@ -611,4 +612,5 @@ export function refreshSmartHojStyles(origin) {
     const delay = getNextDynamicWallpaperDelay(config.builtinBackground)
     if (delay > 0) dynamicWallpaperTimer = setTimeout(() => refreshSmartHojStyles(origin), delay)
   }
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(SMART_HOJ_STYLES_CHANGED_EVENT))
 }

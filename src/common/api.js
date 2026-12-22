@@ -280,6 +280,9 @@ const ojApi = {
   getWikiBody(id) {
     return ajax('/api/wiki/body', 'get', { params: { id } })
   },
+  getWikiSearch(q) {
+    return ajax('/api/wiki/search', 'get', { params: { q } })
+  },
   getWikiQuestions(ids) {
     return ajax('/api/wiki/questions', 'get', { params: { ids: ids.join(',') } })
   },
@@ -337,6 +340,20 @@ const ojApi = {
         problemId,
         gid
       }
+    })
+  },
+
+  addProblemFavorite(problemId) {
+    return ajax(`/api/problem-favorites/${problemId}`, 'put')
+  },
+
+  removeProblemFavorite(problemId) {
+    return ajax(`/api/problem-favorites/${problemId}`, 'delete')
+  },
+
+  getProblemFavorites(limit, currentPage) {
+    return ajax('/api/problem-favorites', 'get', {
+      params: { limit, currentPage }
     })
   },
 

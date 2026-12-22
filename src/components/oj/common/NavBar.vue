@@ -173,6 +173,9 @@
                 <el-dropdown-item command="/status?onlyMine=true">{{
                   $t('m.NavBar_Submissions')
                 }}</el-dropdown-item>
+                <el-dropdown-item v-if="problemFavoriteFeatureEnabled" command="/favorate">{{
+                  $t('m.NavBar_Favorites')
+                }}</el-dropdown-item>
                 <el-dropdown-item command="/setting">{{
                   $t('m.NavBar_Setting')
                 }}</el-dropdown-item>
@@ -416,6 +419,14 @@
               </mu-list-item-content>
             </mu-list-item>
             <mu-divider></mu-divider>
+            <mu-list-item v-if="problemFavoriteFeatureEnabled" button value="/favorate">
+              <mu-list-item-content>
+                <mu-list-item-title>{{
+                  $t('m.NavBar_Favorites')
+                }}</mu-list-item-title>
+              </mu-list-item-content>
+            </mu-list-item>
+            <mu-divider v-if="problemFavoriteFeatureEnabled"></mu-divider>
             <mu-list-item button value="/setting">
               <mu-list-item-content>
                 <mu-list-item-title>{{
@@ -682,6 +693,8 @@ import Avatar from 'vue-avatar';
 import api from '@/common/api';
 import { getSelectedOj } from '@/common/oj';
 import { isOjSpecialFeatureEnabled, OJ_SPECIAL_FEATURES_SETTINGS_EVENT } from '@/common/ojSpecialFeatures';
+import { SMART_HOJ_STYLES_CHANGED_EVENT } from '@/common/smartHoj';
+import { getPageRepairConfig, PAGE_REPAIR_SETTINGS_EVENT } from '@/common/pageRepair';
 export default {
   components: {
     Login,
@@ -695,10 +708,15 @@ export default {
     this._observedHeaderElement = null;
     this._headerHeightFrame = null;
     this._windowResizeHandler = null;
+    this._navFitFrame = null;
+    this._desktopNavRequiredWidth = 0;
     this._isNavBarDestroying = false;
   },
   created(){
     window.addEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshSpecialFeatureFlags);
+    window.addEventListener(SMART_HOJ_STYLES_CHANGED_EVENT, this.handleSmartHojStylesChanged);
+    window.addEventListener(PAGE_REPAIR_SETTINGS_EVENT, this.refreshPageRepairSettings);
+    this.navbarAutoFitEnabled = getPageRepairConfig(getSelectedOj()).navbarAutoFit;
     this.page_width();
     this._windowResizeHandler = this.handleWindowResize;
     window.addEventListener('resize', this._windowResizeHandler);
@@ -709,7 +727,10 @@ export default {
     this.setHiddenHeaderHeight();
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
-        if (!this._isNavBarDestroying) this.setHiddenHeaderHeight();
+        if (!this._isNavBarDestroying) {
+          this.setHiddenHeaderHeight();
+          this.scheduleNavFitCheck();
+        }
       });
     }
     if (this.isAuthenticated) {
@@ -723,6 +744,8 @@ export default {
     this._isNavBarDestroying = true;
     clearInterval(this.msgTimer);
     window.removeEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshSpecialFeatureFlags);
+    window.removeEventListener(SMART_HOJ_STYLES_CHANGED_EVENT, this.handleSmartHojStylesChanged);
+    window.removeEventListener(PAGE_REPAIR_SETTINGS_EVENT, this.refreshPageRepairSettings);
     if (this._windowResizeHandler) window.removeEventListener('resize', this._windowResizeHandler);
     if (this._headerResizeObserver) {
       this._headerResizeObserver.disconnect();
@@ -733,11 +756,17 @@ export default {
       window.cancelAnimationFrame(this._headerHeightFrame);
       this._headerHeightFrame = null;
     }
+    if (this._navFitFrame !== null) {
+      window.cancelAnimationFrame(this._navFitFrame);
+      this._navFitFrame = null;
+    }
   },
   data() {
     return {
       mentionFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'mentionMe'),
       wikiFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'algorithmLearning'),
+      problemFavoriteFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'problemFavorite'),
+      navbarAutoFitEnabled: getPageRepairConfig(getSelectedOj()).navbarAutoFit,
       mode:'defalut',
       centerDialogVisible: false,
       mobileNar: false,
@@ -755,13 +784,84 @@ export default {
     refreshSpecialFeatureFlags() {
       this.mentionFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'mentionMe');
       this.wikiFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'algorithmLearning');
+      this.problemFavoriteFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'problemFavorite');
+      this.$nextTick(this.scheduleNavFitCheck);
     },
     page_width() {
       const screenWidth = window.innerWidth || window.screen.width;
-      const nextMobileMode = screenWidth < 992;
-      if (this.mobileNar !== nextMobileMode) {
-        this.mobileNar = nextMobileMode;
-        this.$nextTick(() => this.observeHeaderHeight());
+      if (!this.navbarAutoFitEnabled) {
+        this._desktopNavRequiredWidth = 0;
+        this.setMobileNavMode(screenWidth < 992);
+        return;
+      }
+      if (screenWidth < 992) {
+        this.setMobileNavMode(true);
+        return;
+      }
+
+      if (this.mobileNar) {
+        // Use the last measured one-row capacity to switch back only when the full desktop
+        // navigation can fit, avoiding a desktop/mobile layout oscillation near the boundary.
+        const requiredWidth = this._desktopNavRequiredWidth;
+        if (requiredWidth && screenWidth < Math.max(992, requiredWidth + 16)) return;
+        this.setMobileNavMode(false);
+        return;
+      }
+      this.scheduleNavFitCheck();
+    },
+    setMobileNavMode(mobile) {
+      if (this.mobileNar === mobile) {
+        if (!mobile) this.scheduleNavFitCheck();
+        return;
+      }
+      this.mobileNar = mobile;
+      this.$nextTick(() => {
+        this.observeHeaderHeight();
+        if (!mobile) this.scheduleNavFitCheck();
+      });
+    },
+    scheduleNavFitCheck() {
+      if (this._isNavBarDestroying || this.mobileNar || this._navFitFrame !== null) return;
+      this.$nextTick(() => {
+        if (this._isNavBarDestroying || this.mobileNar || this._navFitFrame !== null) return;
+        this._navFitFrame = window.requestAnimationFrame(() => {
+          this._navFitFrame = null;
+          this.checkDesktopNavFit();
+        });
+      });
+    },
+    checkDesktopNavFit() {
+      if (this._isNavBarDestroying || this.mobileNar || !this.navbarAutoFitEnabled) return;
+      const header = document.getElementById('header');
+      const menu = header && header.querySelector('.hoj-navbar__menu');
+      if (!menu) return;
+      const visibleItems = Array.from(menu.children).filter((item) => {
+        const style = window.getComputedStyle(item);
+        return style.display !== 'none' && style.visibility !== 'hidden' && item.getBoundingClientRect().width > 0;
+      });
+      const requiredWidth = visibleItems.reduce((width, item) => {
+        const style = window.getComputedStyle(item);
+        return width + item.getBoundingClientRect().width +
+          (parseFloat(style.marginLeft) || 0) + (parseFloat(style.marginRight) || 0);
+      }, 0) + 16;
+      const availableWidth = menu.getBoundingClientRect().width;
+      this._desktopNavRequiredWidth = Math.ceil(requiredWidth);
+      if (requiredWidth > availableWidth + 1) this.setMobileNavMode(true);
+    },
+    refreshPageRepairSettings() {
+      this.navbarAutoFitEnabled = getPageRepairConfig(getSelectedOj()).navbarAutoFit;
+      if (!this.navbarAutoFitEnabled) this._desktopNavRequiredWidth = 0;
+      this.$nextTick(this.page_width);
+    },
+    handleSmartHojStylesChanged() {
+      if (!this.navbarAutoFitEnabled) return;
+      const screenWidth = window.innerWidth || window.screen.width;
+      this._desktopNavRequiredWidth = 0;
+      if (screenWidth >= 992 && this.mobileNar) {
+        // Re-measure the desktop variant after a Smart HOJ preset changes its styling.
+        this.setMobileNavMode(false);
+      } else {
+        this.scheduleNavFitCheck();
       }
     },
     handleWindowResize() {
@@ -780,8 +880,15 @@ export default {
       }
       this._observedHeaderElement = header;
       if (header && typeof ResizeObserver !== 'undefined') {
-        this._headerResizeObserver = new ResizeObserver(this.setHiddenHeaderHeight);
+        this._headerResizeObserver = new ResizeObserver(() => {
+          this.setHiddenHeaderHeight();
+          this.scheduleNavFitCheck();
+        });
         this._headerResizeObserver.observe(header);
+        const menu = header.querySelector('.hoj-navbar__menu');
+        if (menu) {
+          Array.from(menu.children).forEach((item) => this._headerResizeObserver.observe(item));
+        }
       }
       this.setHiddenHeaderHeight();
     },
@@ -853,6 +960,7 @@ export default {
     },
     changeWebLanguage() {
       this.$store.commit('changeWebLanguage', { language: this.webLanguage == 'zh-CN' ? 'en-US' : 'zh-CN' });
+      this.$nextTick(this.scheduleNavFitCheck);
     },
     setHiddenHeaderHeight() {
       if (this._isNavBarDestroying || this._headerHeightFrame !== null) return;
@@ -941,6 +1049,7 @@ export default {
   },
   watch: {
     isAuthenticated() {
+      this.$nextTick(this.scheduleNavFitCheck);
       if (this.isAuthenticated) {
         if (this.msgTimer) {
           clearInterval(this.msgTimer);
@@ -955,6 +1064,19 @@ export default {
     },
     $route(){
       this.switchMode();
+      this.$nextTick(() => {
+        this.observeHeaderHeight();
+        this.page_width();
+      });
+    },
+    webLanguage() {
+      this.$nextTick(this.scheduleNavFitCheck);
+    },
+    websiteConfig: {
+      deep: true,
+      handler() {
+        this.$nextTick(this.scheduleNavFitCheck);
+      }
     }
   },
 };

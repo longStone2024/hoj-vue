@@ -4,14 +4,17 @@ export const PAGE_REPAIR_PROFILE_FIELD = 'pageRepair'
 export const PAGE_REPAIR_SETTINGS_EVENT = 'hoj-page-repair-settings-changed'
 export const DEFAULT_PAGE_REPAIR_CONFIG = {
   otherPagerJump: false,
-  defaultShowTags: false
+  defaultShowTags: false,
+  navbarAutoFit: true
 }
 
 export function normalizePageRepairConfig(input) {
   const source = input && typeof input === 'object' ? input : {}
   return {
     otherPagerJump: source.otherPagerJump === true,
-    defaultShowTags: source.defaultShowTags === true
+    defaultShowTags: source.defaultShowTags === true,
+    // Treat older saved profiles without this option as enabled by default.
+    navbarAutoFit: source.navbarAutoFit !== false
   }
 }
 
