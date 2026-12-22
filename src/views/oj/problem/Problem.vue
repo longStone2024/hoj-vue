@@ -983,7 +983,6 @@ import { isOjSpecialFeatureEnabled, OJ_SPECIAL_FEATURES_SETTINGS_EVENT } from '@
 import { getWikiArticles, getWikiArticleHref, isOiwikiEnabled, isWikiAuthenticated, clearWikiInitialization } from '@/common/wiki';
 
 const cphHttp = axios.create({ timeout: 10000 });
-const CPH_API_URL = "http://localhost:27121/";
 import { addCodeBtn } from "@/common/codeblock";
 import CodeMirror from "@/components/oj/common/CodeMirror.vue";
 import { EDITOR_SETTINGS_EVENT, getEditorSettings } from '@/common/editorSettings';
@@ -2065,8 +2064,10 @@ export default {
       }
 
       this.cphImporting = true;
+      const cphPort = this.problemToolsConfig.cphPort || 27121;
+      const cphApiUrl = `http://localhost:${cphPort}/`;
       try {
-        const response = await cphHttp.post(CPH_API_URL, payload, {
+        const response = await cphHttp.post(cphApiUrl, payload, {
           headers: { 'Content-Type': 'application/json' }
         });
         if (response.status === 200) {
@@ -2079,7 +2080,7 @@ export default {
         if (status) {
           myMessage.error(this.$t('m.ProblemTools_ImportFailedStatus', { status }));
         } else {
-          myMessage.error(this.$t('m.ProblemTools_CphConnectionFailed'));
+          myMessage.error(this.$t('m.ProblemTools_CphConnectionFailed', { port: cphPort }));
         }
       } finally {
         this.cphImporting = false;

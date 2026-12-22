@@ -1090,8 +1090,6 @@ export default {
   height: auto;
   width: 100%;
   z-index: 2000;
-  /* background-color: #fff; */
-  box-shadow: 0 1px 5px 0 rgba(0, 0, 0, 0.1);
 }
 .mobile-nav {
   position: fixed;

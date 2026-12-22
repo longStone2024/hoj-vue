@@ -30,6 +30,39 @@
   --hoj-shadow: 0 2px 14px rgba(0, 0, 0, .3);
 }
 
+/* Cascader popups use Element UI's body-mounted dropdown; theme them explicitly. */
+.el-cascader__dropdown {
+  color: var(--hoj-text-secondary);
+  background-color: var(--hoj-surface);
+  border-color: var(--hoj-border);
+  border-radius: 9px;
+  box-shadow: var(--hoj-shadow);
+}
+
+.el-cascader-panel,
+.el-cascader-menu {
+  color: var(--hoj-text-secondary);
+}
+
+.el-cascader-panel.is-bordered,
+.el-cascader-menu {
+  border-color: var(--hoj-border);
+}
+
+.el-cascader-node:not(.is-disabled):focus,
+.el-cascader-node:not(.is-disabled):hover,
+.el-cascader__suggestion-item:focus,
+.el-cascader__suggestion-item:hover {
+  background-color: var(--hoj-surface-hover) !important;
+}
+
+.el-cascader-node.in-active-path,
+.el-cascader-node.is-active,
+.el-cascader-node.is-selectable.in-checked-path,
+.el-cascader__suggestion-item.is-checked {
+  color: var(--hoj-accent) !important;
+}
+
 :root[data-theme='dark'] body,
 :root[data-theme='dark'] #app {
   background-color: var(--hoj-page-bg) !important;
@@ -89,6 +122,7 @@
 :root[data-theme='dark'] .el-popover,
 :root[data-theme='dark'] .el-dropdown-menu,
 :root[data-theme='dark'] .el-select-dropdown,
+:root[data-theme='dark'] .el-cascader__dropdown,
 :root[data-theme='dark'] .el-picker-panel,
 :root[data-theme='dark'] .el-autocomplete-suggestion,
 :root[data-theme='dark'] .mu-paper,
@@ -112,6 +146,8 @@
 :root[data-theme='dark'] .el-message-box__btns,
 :root[data-theme='dark'] .el-dropdown-menu__item,
 :root[data-theme='dark'] .el-select-dropdown__item,
+:root[data-theme='dark'] .el-cascader-panel,
+:root[data-theme='dark'] .el-cascader-menu,
 :root[data-theme='dark'] .el-picker-panel__body,
 :root[data-theme='dark'] .el-picker-panel__footer {
   color: var(--hoj-text) !important;

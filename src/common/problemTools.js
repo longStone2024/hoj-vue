@@ -5,6 +5,7 @@ export const PROBLEM_TOOLS_SETTINGS_EVENT = 'hoj-problem-tools-settings-changed'
 
 export const DEFAULT_PROBLEM_TOOLS_CONFIG = {
   cphEnabled: false,
+  cphPort: 27121,
   realCPHurl: false,
   copyMarkdownEnabled: false,
   allowUnavailableLanguages: false,
@@ -14,8 +15,13 @@ export const DEFAULT_PROBLEM_TOOLS_CONFIG = {
 
 export function normalizeProblemToolsConfig(config) {
   const source = config && typeof config === 'object' ? config : {}
+  const requestedCphPort = Number(source.cphPort)
+  const cphPort = Number.isInteger(requestedCphPort) && requestedCphPort >= 1 && requestedCphPort <= 65535
+    ? requestedCphPort
+    : DEFAULT_PROBLEM_TOOLS_CONFIG.cphPort
   return {
     cphEnabled: source.cphEnabled === true,
+    cphPort,
     realCPHurl: source.realCPHurl === true,
     copyMarkdownEnabled: source.copyMarkdownEnabled === true,
     allowUnavailableLanguages: source.allowUnavailableLanguages === true,

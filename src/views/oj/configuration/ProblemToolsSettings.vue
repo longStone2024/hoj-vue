@@ -18,6 +18,21 @@
       </div>
       <div class="option-row">
         <div>
+          <strong>{{ $t('m.ProblemTools_CphPort') }}</strong>
+          <p>{{ $t('m.ProblemTools_CphPortDesc') }}</p>
+        </div>
+        <el-input-number
+          v-model="config.cphPort"
+          :min="1"
+          :max="65535"
+          :step="1"
+          :disabled="!ojOrigin"
+          controls-position="right"
+          :aria-label="$t('m.ProblemTools_CphPortAria')"
+        ></el-input-number>
+      </div>
+      <div class="option-row">
+        <div>
           <strong>{{ $t('m.ProblemTools_RealLink') }}</strong>
           <p>{{ $t('m.ProblemTools_RealLinkDesc') }}</p>
         </div>
@@ -118,6 +133,7 @@ export default {
 .tool-card-heading span, .option-row p { color: #8491a1; font-size: 11px; line-height: 1.55; }
 .option-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid #f0f2f5; }
 .option-row p { margin: 5px 0 0; }
+.option-row .el-input-number { flex: 0 0 160px; }
 .connection-note { margin: 12px 0 0; color: #8b96a5; font-size: 11px; line-height: 1.6; }
 .connection-note i { margin-right: 4px; }
 .error-message { margin: 10px 0; color: #e45656; font-size: 12px; }

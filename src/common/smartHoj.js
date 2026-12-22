@@ -220,17 +220,17 @@ const PSEUDO_SURFACE_TARGETS = [
 ]
 
 const CSS_COLOR_SELECTORS = {
-  CardBackground: '.el-card::before,.glass-card::before,.el-tabs--border-card::before,.el-dialog::before,.mobile-nav::before,.mu-popover::before,.smart-hoj-scoped .question-intr,.smart-hoj-scoped .discussion-header::before,.smart-hoj-scoped .category-body::before',
+  CardBackground: '.el-card::before,.glass-card::before,.el-tabs--border-card::before,.el-dialog::before,.el-cascader__dropdown,.mobile-nav::before,.mu-popover::before,.smart-hoj-scoped .question-intr,.smart-hoj-scoped .discussion-header::before,.smart-hoj-scoped .category-body::before',
   ListBackground: '.vxe-table--header-wrapper,.vxe-body--row.row--stripe,.vxe-table .vxe-body--row',
   ListBackgroundGreen: '.el-tag[style*="rgb(230"],.vxe-body--row.row--stripe',
-  ListBackgroundHover: '.vxe-table .vxe-body--row:hover td,.vxe-table .vxe-body--row.row--hover td',
+  ListBackgroundHover: '.vxe-table .vxe-body--row:hover td,.vxe-table .vxe-body--row.row--hover td,.el-cascader-node:not(.is-disabled):hover,.el-cascader-node:not(.is-disabled):focus,.el-cascader__suggestion-item:hover,.el-cascader__suggestion-item:focus',
   CodeBlockBackground: 'pre,.hljs,.CodeMirror,.CodeMirror-gutters',
   InputAreaBackground: 'input.el-input__inner,textarea,.el-textarea__inner,.CodeMirror',
   ButtonBackground: '.el-button:not(.el-button--primary),.el-pager>.number:not(.active),.btn-prev,.btn-next',
   ButtonBackgroundHover: '.el-button:not(.el-button--primary):hover,.btn-prev:hover,.btn-next:hover',
   ButtonBackgroundActive: '.el-button--primary,.el-pager>.number.active,.el-button:active',
   TooltipBackground: '.el-tooltip__popper,.vxe-table--tooltip-wrapper',
-  TextDark: '.panel-title,.el-tooltip__popper,.vxe-table--tooltip-wrapper,.mobile-nav,.mu-popover',
+  TextDark: '.panel-title,.el-tooltip__popper,.vxe-table--tooltip-wrapper,.el-cascader__dropdown,.el-cascader-panel,.el-cascader-menu,.el-cascader-node,.mobile-nav,.mu-popover',
   TextDarkDisabled: '.btn-prev[disabled],.btn-next[disabled],.is-disabled',
   TextLight: '.el-pagination__total,.el-pagination__jump',
   TextBlue: '.el-dropdown-menu__item:hover,.el-menu--horizontal>.el-menu-item.is-active',
@@ -502,6 +502,15 @@ export function buildSmartHojCss(input, _hostname, pathname) {
   const cardBackground = safeColor(config.colors.CardBackground) || getSmartHojDefaultBackground(config.builtinStyle) || '#FFFFFFC0'
   const cardBlurRadius = safeLength(config.colors.CardBlurRadius) || getSmartHojDefaultLength('CardBlurRadius', config.builtinStyle) || '20px'
   const cardRadius = safeLength(config.colors.CardRadius) || getSmartHojDefaultLength('CardRadius', config.builtinStyle) || '15px'
+  const cascaderBackground = safeColor(config.colors.CardBackground) || getSmartHojDefaultBackground(config.builtinStyle) || '#FFFFFF'
+  const cascaderText = safeColor(config.colors.TextDark) || '#303133'
+  const cascaderHover = safeColor(config.colors.ListBackgroundHover) || 'rgba(64, 158, 255, .12)'
+  const cascaderAccent = safeColor(config.colors.TextBlue) || safeColor(config.colors.TextLink) || '#409EFF'
+  const cascaderEffects = `.el-cascader__dropdown{color:${cascaderText}!important;background:${cascaderBackground}!important;border:1px solid rgba(128,140,155,.28)!important;border-radius:${cardRadius}!important;box-shadow:0 10px 28px rgba(25,35,50,.2)!important;overflow:hidden}
+.el-cascader-panel,.el-cascader-menu{color:${cascaderText}!important}
+.el-cascader-panel.is-bordered,.el-cascader-menu{border-color:rgba(128,140,155,.25)!important}
+.el-cascader-node:not(.is-disabled):focus,.el-cascader-node:not(.is-disabled):hover,.el-cascader__suggestion-item:focus,.el-cascader__suggestion-item:hover{background:${cascaderHover}!important}
+.el-cascader-node.in-active-path,.el-cascader-node.is-active,.el-cascader-node.is-selectable.in-checked-path,.el-cascader__suggestion-item.is-checked{color:${cascaderAccent}!important}`
   const liquidGlassEnabled = config.options.LiquidGlassUI && !config.options.HighPerformanceMode
   const dialogSurface = liquidGlassEnabled
     ? liquidGlassCss(dialogSelector, glassBackground, true, false, config.options.GPURendering)
@@ -545,7 +554,8 @@ export function buildSmartHojCss(input, _hostname, pathname) {
       ? setCornerCss(dialogSelector, cardRadius, true, true)
       : '',
     secondarySurfaceEffects,
-    navigationSurfaceEffects
+    navigationSurfaceEffects,
+    cascaderEffects
   ].filter(Boolean).join('\n')
   const navigationHoverOverrides = [
     '.hoj-navbar .el-menu-item:hover,.hoj-navbar .el-menu-item.is-active,.hoj-navbar .el-submenu__title:hover,.hoj-navbar .el-submenu.is-active>.el-submenu__title{background:transparent!important;background-image:none!important}',
