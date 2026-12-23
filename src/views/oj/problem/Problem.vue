@@ -596,6 +596,165 @@
                 </div>
               </div>
             </el-tab-pane>
+
+            <el-tab-pane v-if="hasProblemData" name="aiGuide">
+              <span slot="label"><i class="el-icon-guide"></i> {{ $t('m.Feature_AiGuide') }}</span>
+              <div class="ai-guide-panel" v-loading="aiGuideStatusLoading || aiGuideUnlocking || aiGuidePseudocodeUnlocking">
+                <el-alert
+                  v-if="aiGuideError"
+                  class="ai-guide-alert"
+                  type="error"
+                  :closable="false"
+                  show-icon
+                  :title="aiGuideError"
+                ></el-alert>
+
+                <template v-if="aiGuideData">
+                  <div class="ai-guide-quota">
+                    <el-tag v-if="aiGuideData.dailyLimit !== undefined" type="info">
+                      {{ $t('m.AiGuide_DailyLimit', { count: aiGuideData.dailyLimit }) }}
+                    </el-tag>
+                    <el-tag v-if="aiGuideData.remaining !== undefined" :type="Number(aiGuideData.remaining) > 0 ? 'success' : 'danger'">
+                      {{ $t('m.AiGuide_Remaining', { count: aiGuideData.remaining }) }}
+                    </el-tag>
+                  </div>
+
+                  <el-alert
+                    v-if="!aiGuideData.unlocked"
+                    class="ai-guide-alert"
+                    type="warning"
+                    :closable="false"
+                    show-icon
+                    :title="$t('m.AiGuide_ProblemLocked')"
+                  ></el-alert>
+
+                  <el-alert
+                    v-else-if="aiGuideData.status === 'RUNNING'"
+                    class="ai-guide-alert"
+                    type="info"
+                    :closable="false"
+                    show-icon
+                    :title="$t('m.AiGuide_Running')"
+                  ></el-alert>
+
+                  <template v-else-if="aiGuideData.unlocked && aiGuideData.status === 'NOT_STARTED'">
+                    <el-alert
+                      class="ai-guide-alert"
+                      type="info"
+                      :closable="false"
+                      show-icon
+                      :title="$t('m.AiGuide_NotStarted')"
+                    ></el-alert>
+                    <el-button
+                      type="primary"
+                      icon="el-icon-magic-stick"
+                      :disabled="!(Number(aiGuideData.remaining) > 0)"
+                      :loading="aiGuideUnlocking"
+                      @click="requestAiGuide"
+                    >{{ $t('m.AiGuide_Generate') }}</el-button>
+                    <el-alert
+                      v-if="!(Number(aiGuideData.remaining) > 0)"
+                      class="ai-guide-alert"
+                      type="warning"
+                      :closable="false"
+                      show-icon
+                      :title="$t('m.AiGuide_LimitReached')"
+                    ></el-alert>
+                  </template>
+
+                  <template v-else-if="aiGuideData.status === 'COMPLETED'">
+                    <template v-if="aiGuideSteps.length || aiGuideData.hasPseudocode">
+                      <el-steps :active="aiGuideStepIndex" finish-status="success" simple class="ai-guide-steps">
+                        <el-step
+                          v-for="(step, index) in aiGuideSteps"
+                          :key="`guide-${index}`"
+                          :title="$t('m.AiGuide_StepNumber', { number: index + 1 })"
+                        ></el-step>
+                        <el-step
+                          v-if="aiGuideData.hasPseudocode"
+                          key="guide-pseudocode"
+                          :title="$t('m.AiGuide_Pseudocode')"
+                        ></el-step>
+                      </el-steps>
+                      <el-card shadow="never" class="ai-guide-step-card">
+                        <template v-if="currentAiGuideIsPseudocode">
+                          <div class="ai-guide-step-title">
+                            <el-tag type="primary" effect="plain">{{ $t('m.AiGuide_StepNumber', { number: aiGuideStepIndex + 1 }) }}</el-tag>
+                            <h3>{{ $t('m.AiGuide_Pseudocode') }}</h3>
+                          </div>
+                          <template v-if="aiGuideData.pseudocodeUnlocked">
+                            <pre class="ai-guide-pseudocode"><code>{{ aiGuideData.pseudocode || '' }}</code></pre>
+                          </template>
+                          <template v-else>
+                            <el-alert
+                              class="ai-guide-alert"
+                              type="info"
+                              :closable="false"
+                              show-icon
+                              :title="$t('m.AiGuide_PseudocodeLocked')"
+                            ></el-alert>
+                            <el-button
+                              type="primary"
+                              icon="el-icon-unlock"
+                              :disabled="!(Number(aiGuideData.remaining) > 0)"
+                              :loading="aiGuidePseudocodeUnlocking"
+                              @click="requestAiGuidePseudocode"
+                            >{{ $t('m.AiGuide_UnlockPseudocode') }}</el-button>
+                            <el-alert
+                              v-if="!(Number(aiGuideData.remaining) > 0)"
+                              class="ai-guide-alert"
+                              type="warning"
+                              :closable="false"
+                              show-icon
+                              :title="$t('m.AiGuide_LimitReached')"
+                            ></el-alert>
+                          </template>
+                        </template>
+                        <template v-else>
+                          <div class="ai-guide-step-title">
+                            <el-tag type="primary" effect="plain">{{ $t('m.AiGuide_StepNumber', { number: aiGuideStepIndex + 1 }) }}</el-tag>
+                            <h3>{{ currentAiGuideStep.title }}</h3>
+                          </div>
+                          <el-card shadow="never" class="ai-guide-question-card">
+                            <div slot="header" class="ai-guide-subheading"><i class="el-icon-question"></i> {{ $t('m.AiGuide_Question') }}</div>
+                            <Markdown :content="currentAiGuideStep.question || ''"></Markdown>
+                          </el-card>
+                          <el-card v-if="aiGuideThoughtVisible" shadow="never" class="ai-guide-thought-card">
+                            <div slot="header" class="ai-guide-subheading"><i class="el-icon-chat-line-round"></i> {{ $t('m.AiGuide_Thought') }}</div>
+                            <Markdown :content="currentAiGuideStep.thought || ''"></Markdown>
+                          </el-card>
+                          <div class="ai-guide-actions">
+                            <el-button
+                              v-if="!aiGuideThoughtVisible"
+                              type="primary"
+                              icon="el-icon-view"
+                              @click="aiGuideThoughtVisible = true"
+                            >{{ $t('m.AiGuide_ShowThought') }}</el-button>
+                            <template v-else>
+                              <el-button v-if="aiGuideStepIndex > 0" @click="previousAiGuideStep">{{ $t('m.AiGuide_PreviousStep') }}</el-button>
+                              <el-button v-if="aiGuideStepIndex < aiGuideTotalSteps - 1" type="primary" @click="nextAiGuideStep">{{ $t('m.AiGuide_NextStep') }}<i class="el-icon-arrow-right el-icon--right"></i></el-button>
+                              <el-button v-else type="success" plain @click="restartAiGuide">{{ $t('m.AiGuide_Restart') }}</el-button>
+                            </template>
+                          </div>
+                        </template>
+                        <div v-if="currentAiGuideIsPseudocode" class="ai-guide-actions">
+                          <el-button v-if="aiGuideStepIndex > 0" @click="previousAiGuideStep">{{ $t('m.AiGuide_PreviousStep') }}</el-button>
+                          <el-button v-if="aiGuideStepIndex < aiGuideTotalSteps - 1" type="primary" @click="nextAiGuideStep">{{ $t('m.AiGuide_NextStep') }}<i class="el-icon-arrow-right el-icon--right"></i></el-button>
+                          <el-button v-else type="success" plain @click="restartAiGuide">{{ $t('m.AiGuide_Restart') }}</el-button>
+                        </div>
+                      </el-card>
+                    </template>
+                    <el-alert
+                      v-else
+                      type="info"
+                      :closable="false"
+                      show-icon
+                      :title="$t('m.AiGuide_Empty')"
+                    ></el-alert>
+                  </template>
+                </template>
+              </div>
+            </el-tab-pane>
           </el-tabs>
         </el-col>
         <div
@@ -1085,6 +1244,16 @@ export default {
       cfSessionConfigured: !!(this.$store.getters.userInfo && this.$store.getters.userInfo.cfSession),
       cfSessionSaving: false,
       cfSessionDeleting: false,
+      aiGuideData: null,
+      aiGuideStatusLoading: false,
+      aiGuideUnlocking: false,
+      aiGuidePseudocodeUnlocking: false,
+      aiGuideError: '',
+      aiGuideStepIndex: 0,
+      aiGuideThoughtVisible: false,
+      aiGuidePollingTimer: null,
+      aiGuideRequestInFlight: false,
+      aiGuideRequestVersion: 0,
       cphImporting: false,
     };
   },
@@ -1177,6 +1346,141 @@ export default {
       if (name == "mySubmission" && this.isAuthenticated) {
         this.getMySubmission();
       }
+      if (name === 'aiGuide') this.fetchAiGuideStatus(true);
+    },
+    getAiGuidePid() {
+      const problem = this.problemData && this.problemData.problem;
+      return problem && problem.id !== undefined && problem.id !== null && problem.id !== ''
+        ? problem.id
+        : this.problemID;
+    },
+    extractAiGuideData(response) {
+      const body = response && response.data;
+      return body && body.data && typeof body.data === 'object' ? body.data : body;
+    },
+    applyAiGuideData(data) {
+      if (!data || typeof data !== 'object') {
+        this.aiGuideError = this.$t('m.AiGuide_LoadFailed');
+        return;
+      }
+      const guideWasAlreadyAvailable = this.aiGuideData &&
+        this.aiGuideData.status === 'COMPLETED' && this.aiGuideData.unlocked;
+      this.aiGuideData = data;
+      this.aiGuideError = '';
+      if (data.status === 'COMPLETED' && data.unlocked && !guideWasAlreadyAvailable) {
+        this.aiGuideStepIndex = 0;
+        this.aiGuideThoughtVisible = false;
+      }
+      if (data.status === 'RUNNING') {
+        if (!this.aiGuidePollingTimer) {
+          this.aiGuidePollingTimer = setInterval(() => {
+            this.fetchAiGuideStatus(false);
+          }, 3000);
+        }
+      } else {
+        this.clearAiGuidePolling();
+      }
+    },
+    async fetchAiGuideStatus(showLoading) {
+      const pid = this.getAiGuidePid();
+      if (!pid || this.aiGuideRequestInFlight) return;
+      const requestVersion = ++this.aiGuideRequestVersion;
+      this.aiGuideRequestInFlight = true;
+      if (showLoading) this.aiGuideStatusLoading = true;
+      this.aiGuideError = '';
+      try {
+        const response = await api.getAiGuideStatus(pid);
+        if (requestVersion !== this.aiGuideRequestVersion || String(pid) !== String(this.getAiGuidePid())) return;
+        this.applyAiGuideData(this.extractAiGuideData(response));
+      } catch (error) {
+        if (requestVersion === this.aiGuideRequestVersion) this.aiGuideError = this.$t('m.AiGuide_LoadFailed');
+      } finally {
+        if (requestVersion === this.aiGuideRequestVersion) {
+          this.aiGuideRequestInFlight = false;
+          this.aiGuideStatusLoading = false;
+        }
+      }
+    },
+    async requestAiGuide() {
+      const pid = this.getAiGuidePid();
+      if (!pid || this.aiGuideRequestInFlight || !this.aiGuideData ||
+        !this.aiGuideData.unlocked || this.aiGuideData.status !== 'NOT_STARTED' ||
+        !(Number(this.aiGuideData.remaining) > 0)) return;
+      const requestVersion = ++this.aiGuideRequestVersion;
+      this.aiGuideRequestInFlight = true;
+      this.aiGuideUnlocking = true;
+      this.aiGuideError = '';
+      try {
+        const response = await api.unlockAiGuide(pid);
+        if (requestVersion !== this.aiGuideRequestVersion || String(pid) !== String(this.getAiGuidePid())) return;
+        this.applyAiGuideData(this.extractAiGuideData(response));
+      } catch (error) {
+        if (requestVersion === this.aiGuideRequestVersion) this.aiGuideError = this.$t('m.AiGuide_RequestFailed');
+      } finally {
+        if (requestVersion === this.aiGuideRequestVersion) {
+          this.aiGuideRequestInFlight = false;
+          this.aiGuideUnlocking = false;
+          this.aiGuideStatusLoading = false;
+        }
+      }
+    },
+    async requestAiGuidePseudocode() {
+      const pid = this.getAiGuidePid();
+      if (!pid || this.aiGuideRequestInFlight || !this.aiGuideData ||
+        !this.aiGuideData.unlocked || this.aiGuideData.status !== 'COMPLETED' ||
+        !this.aiGuideData.hasPseudocode || this.aiGuideData.pseudocodeUnlocked ||
+        !(Number(this.aiGuideData.remaining) > 0)) return;
+      const requestVersion = ++this.aiGuideRequestVersion;
+      this.aiGuideRequestInFlight = true;
+      this.aiGuidePseudocodeUnlocking = true;
+      this.aiGuideError = '';
+      try {
+        const response = await api.unlockAiGuidePseudocode(pid);
+        if (requestVersion !== this.aiGuideRequestVersion || String(pid) !== String(this.getAiGuidePid())) return;
+        this.applyAiGuideData(this.extractAiGuideData(response));
+      } catch (error) {
+        if (requestVersion === this.aiGuideRequestVersion) this.aiGuideError = this.$t('m.AiGuide_PseudocodeRequestFailed');
+      } finally {
+        if (requestVersion === this.aiGuideRequestVersion) {
+          this.aiGuideRequestInFlight = false;
+          this.aiGuidePseudocodeUnlocking = false;
+          this.aiGuideStatusLoading = false;
+        }
+      }
+    },
+    clearAiGuidePolling() {
+      if (this.aiGuidePollingTimer) {
+        clearInterval(this.aiGuidePollingTimer);
+        this.aiGuidePollingTimer = null;
+      }
+    },
+    resetAiGuideState() {
+      this.aiGuideRequestVersion += 1;
+      this.aiGuideRequestInFlight = false;
+      this.aiGuideStatusLoading = false;
+      this.aiGuideUnlocking = false;
+      this.aiGuidePseudocodeUnlocking = false;
+      this.aiGuideError = '';
+      this.aiGuideData = null;
+      this.aiGuideStepIndex = 0;
+      this.aiGuideThoughtVisible = false;
+      this.clearAiGuidePolling();
+    },
+    nextAiGuideStep() {
+      if (this.aiGuideStepIndex < this.aiGuideTotalSteps - 1) {
+        this.aiGuideStepIndex += 1;
+        this.aiGuideThoughtVisible = false;
+      }
+    },
+    previousAiGuideStep() {
+      if (this.aiGuideStepIndex > 0) {
+        this.aiGuideStepIndex -= 1;
+        this.aiGuideThoughtVisible = false;
+      }
+    },
+    restartAiGuide() {
+      this.aiGuideStepIndex = 0;
+      this.aiGuideThoughtVisible = false;
     },
     getMySubmission() {
       let params = {
@@ -2185,6 +2489,19 @@ export default {
     isCfSessionProblem() {
       return this.problemID.indexOf('CF-') === 0 && this.isRemote === true;
     },
+    aiGuideSteps() {
+      const steps = this.aiGuideData && this.aiGuideData.guide && this.aiGuideData.guide.steps;
+      return Array.isArray(steps) ? steps : [];
+    },
+    currentAiGuideStep() {
+      return this.aiGuideSteps[this.aiGuideStepIndex] || { title: '', question: '', thought: '' };
+    },
+    aiGuideTotalSteps() {
+      return this.aiGuideSteps.length + (this.aiGuideData && this.aiGuideData.hasPseudocode ? 1 : 0);
+    },
+    currentAiGuideIsPseudocode() {
+      return !!(this.aiGuideData && this.aiGuideData.hasPseudocode && this.aiGuideStepIndex >= this.aiGuideSteps.length);
+    },
     hasProblemData() {
       const id = this.problemData && this.problemData.problem && this.problemData.problem.id;
       return this.problemDataLoaded && id !== undefined && id !== null && String(id).trim() !== '';
@@ -2217,6 +2534,7 @@ export default {
     },
   },
   beforeDestroy() {
+    this.clearAiGuidePolling();
     window.removeEventListener(EDITOR_SETTINGS_EVENT, this.refreshEditorSettings);
     window.removeEventListener(PROBLEM_TOOLS_SETTINGS_EVENT, this.refreshProblemToolsConfig);
     window.removeEventListener(PAGE_REPAIR_SETTINGS_EVENT, this.refreshPageRepairConfig);
@@ -2235,6 +2553,8 @@ export default {
   },
   watch: {
     $route() {
+      this.resetAiGuideState();
+      this.activeName = 'problemDetail';
       this.initProblemCodeAndSetting();
       this.submitted = false;
       this.submitDisabled = false;
@@ -2708,4 +3028,47 @@ a {
 .wiki-tutorial-heading i { color: #409eff; margin-right: 4px; }
 .wiki-tutorial-item { padding-left: 8px; }
 .wiki-tutorial-item i { color: #909399; margin-right: 5px; }
+.ai-guide-panel { min-height: 180px; padding: 10px 4px; }
+.ai-guide-alert { margin: 0 0 14px; }
+.ai-guide-quota { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.ai-guide-steps { margin: 10px 0 18px; }
+.ai-guide-step-card { border-color: #e4eaf1; }
+.ai-guide-step-title { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; }
+.ai-guide-step-title h3 { margin: 2px 0 0; color: #303133; font-size: 17px; line-height: 1.55; }
+.ai-guide-question-card,
+.ai-guide-thought-card { margin-top: 12px; border-color: #e9edf2; }
+.ai-guide-subheading { color: #4a5b70; font-weight: 600; }
+.ai-guide-subheading i { margin-right: 5px; color: #409eff; }
+.ai-guide-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.ai-guide-panel ::v-deep .el-steps--simple {
+  padding: 13px 8%;
+  border-radius: 4px;
+  background: var(--hoj-surface-soft, #f5f7fa) !important;
+  color: var(--hoj-text, #303133) !important;
+}
+.ai-guide-panel ::v-deep .el-steps--simple .el-step__title {
+  color: var(--hoj-text-secondary, #606266) !important;
+}
+.ai-guide-panel ::v-deep .el-steps--simple .el-step__title.is-process {
+  color: var(--hoj-accent, #409eff) !important;
+}
+.ai-guide-panel ::v-deep .el-steps--simple .el-step__title.is-success {
+  color: var(--hoj-text, #303133) !important;
+}
+.ai-guide-pseudocode {
+  max-height: 60vh;
+  overflow: auto;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--hoj-border, #dcdfe6);
+  border-radius: 6px;
+  background: var(--hoj-code-bg, #f8f8f9) !important;
+  color: var(--hoj-text, #303133) !important;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.ai-guide-pseudocode code {
+  color: inherit !important;
+  background: transparent !important;
+}
 </style>
