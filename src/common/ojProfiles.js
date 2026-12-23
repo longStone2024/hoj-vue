@@ -59,7 +59,7 @@ export function migrateLegacyOjData() {
   const migrationId = profileId(migrationOrigin)
 
   Object.keys(localStorage).forEach((storageKey) => {
-    if (GLOBAL_LOCAL_STORAGE_KEYS.has(storageKey)) return
+    if (GLOBAL_LOCAL_STORAGE_KEYS.has(storageKey) || storageKey.indexOf('hoj:judge-notifications:') === 0) return
     const legacy = LEGACY_SETTINGS.find(([prefix]) => storageKey.indexOf(prefix) === 0)
     if (legacy) {
       const [prefix, field] = legacy

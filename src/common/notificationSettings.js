@@ -57,7 +57,71 @@ function readJsonArray(key) {
 }
 
 export function getJudgeNotificationQueue(origin) {
-  return readJsonArray(queueKey(origin)).filter(item => item && item.submitId)
+  const key = queueKey(origin)
+  let queue = readJsonArray(key)
+  if (!queue.length) {
+    // Older builds may have mistaken this queue for an OJ-scoped cache and
+    // migrated it into localData. Restore it once for in-flight submissions.
+    try {
+      const localData = getOjProfileField(origin, 'localData', {})
+      const migratedQueue = localData && localData[key]
+      if (Array.isArray(migratedQueue)) {
+        queue = migratedQueue
+        localStorage.setItem(key, JSON.stringify(queue))
+        const restoredLocalData = { ...localData }
+        delete restoredLocalData[key]
+        setOjProfileField(origin, 'localData', restoredLocalData)
+      }
+    } catch (error) {}
+  }
+  return queue.filter(item => item && (item.submitId || item.clientId))
+}
+
+export function createPendingJudgeNotification(origin, problemId) {
+  if (!origin) return null
+  try {
+    const queue = getJudgeNotificationQueue(origin)
+    const clientId = `pending-${Date.now()}-${Math.random().toString(36).slice(2)}`
+    queue.push({
+      clientId,
+      submitId: '',
+      problemId: String(problemId || ''),
+      href: '',
+      createdAt: Date.now()
+    })
+    localStorage.setItem(queueKey(origin), JSON.stringify(queue.slice(-100)))
+    return clientId
+  } catch (error) {
+    return null
+  }
+}
+
+export function bindPendingJudgeNotification(origin, clientId, submitId) {
+  if (!origin || !clientId || !submitId) return false
+  try {
+    const queue = getJudgeNotificationQueue(origin)
+    const entry = queue.find(item => item.clientId === clientId)
+    if (!entry) return enqueueJudgeNotification(origin, {
+      submitId,
+      problemId: '',
+      href: `/submission-detail/${encodeURIComponent(submitId)}`
+    })
+    entry.submitId = String(submitId)
+    entry.href = `/submission-detail/${encodeURIComponent(submitId)}`
+    delete entry.clientId
+    localStorage.setItem(queueKey(origin), JSON.stringify(queue))
+    return true
+  } catch (error) {
+    return false
+  }
+}
+
+export function removePendingJudgeNotification(origin, clientId) {
+  if (!origin || !clientId) return
+  try {
+    const queue = getJudgeNotificationQueue(origin)
+    localStorage.setItem(queueKey(origin), JSON.stringify(queue.filter(item => item.clientId !== clientId)))
+  } catch (error) {}
 }
 
 export function enqueueJudgeNotification(origin, entry) {
