@@ -94,6 +94,9 @@
       <el-tab-pane  :label="$t('m.Editor_SettingsTitle')" name="editors" :disabled="!previousOj">
         <EditorSettings :oj-origin="previousOj" />
       </el-tab-pane>
+      <el-tab-pane :label="$t('m.Notification_SettingsTitle')" name="notifications" :disabled="!previousOj">
+        <NotificationSettings :oj-origin="previousOj" />
+      </el-tab-pane>
       <el-tab-pane  :label="$t('m.PageRepair_Title')" name="page-repair" :disabled="!previousOj">
         <PageRepairSettings :oj-origin="previousOj" />
       </el-tab-pane>
@@ -109,10 +112,11 @@ import ThemeSettings from '@/views/oj/configuration/ThemeSettings'
 import OjSpecialFeatureSettings from '@/views/oj/configuration/OjSpecialFeatureSettings'
 import ProblemToolsSettings from '@/views/oj/configuration/ProblemToolsSettings'
 import PageRepairSettings from '@/views/oj/configuration/PageRepairSettings'
+import NotificationSettings from '@/views/oj/configuration/NotificationSettings'
 
 export default {
   name: 'ConfigurationPanel',
-  components: { OJSelector, DifficultySettings, OjSpecialFeatureSettings, ProblemToolsSettings, PageRepairSettings, EditorSettings, ThemeSettings },
+  components: { OJSelector, DifficultySettings, OjSpecialFeatureSettings, ProblemToolsSettings, PageRepairSettings, NotificationSettings, EditorSettings, ThemeSettings },
   props: {
     previousOj: { type: String, default: '' },
     initialSetup: { type: Boolean, default: false }

@@ -10,7 +10,21 @@
     <el-card shadow="never" class="repair-card">
       <div slot="header" class="card-heading"><strong>{{ $t('m.PageRepair_AppearanceTitle') }}</strong><span>{{ $t('m.PageRepair_AppearanceDesc') }}</span></div>
       <div class="repair-row">
-        <div><strong>{{ $t('m.PageRepair_NavbarAutoFit') }}</strong><p>{{ $t('m.PageRepair_NavbarAutoFitDesc') }}</p></div>
+        <div class="navbar-repair-control">
+          <strong>{{ $t('m.PageRepair_NavbarAutoFit') }}</strong>
+          <p>{{ $t('m.PageRepair_NavbarAutoFitDesc') }}</p>
+          <el-radio-group
+            v-if="config.navbarAutoFit"
+            v-model="config.navbarLayoutMode"
+            class="navbar-layout-modes"
+            :aria-label="$t('m.PageRepair_NavbarLayoutModeAria')"
+            :disabled="!ojOrigin"
+          >
+            <el-radio label="mobile">{{ $t('m.PageRepair_NavbarModeMobile') }}</el-radio>
+            <el-radio label="adaptive">{{ $t('m.PageRepair_NavbarModeAdaptive') }}</el-radio>
+            <el-radio label="collapse">{{ $t('m.PageRepair_NavbarModeCollapse') }}</el-radio>
+          </el-radio-group>
+        </div>
         <el-switch v-model="config.navbarAutoFit" :disabled="!ojOrigin" :active-text="$t('m.Enabled')" :inactive-text="$t('m.Disabled')" :aria-label="$t('m.PageRepair_NavbarAutoFitAria')"></el-switch>
       </div>
     </el-card>
@@ -66,6 +80,9 @@ export default {
 .card-heading span, .repair-row small { color: #8b97a6; font-size: 11px; }
 .repair-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 5px 0; }
 .repair-row p { margin-top: 5px; }
+.navbar-repair-control { flex: 1; }
+.navbar-layout-modes { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 9px; }
+.navbar-layout-modes .el-radio { margin-right: 0; }
 .repair-row small { display: inline-block; margin-top: 6px; padding: 2px 7px; border-radius: 9px; background: #fef0f0; color: #e06a6a; }
 .error-message { margin: 10px 0; color: #e45656; font-size: 12px; }
 @media (max-width: 620px) { .settings-intro { align-items: flex-start; } .repair-row { align-items: flex-start; } .card-heading { align-items: flex-start; flex-direction: column; } }

@@ -5,9 +5,11 @@
         <el-menu class="hoj-navbar__menu"
           :default-active="activeMenuName"
           mode="horizontal"
+          :collapse="isMenuCollapsed"
           router
-          active-text-color="#2196f3"
-          text-color="#495060"
+          :background-color="navbarDarkMode ? '#545c64' : undefined"
+          :active-text-color="navbarDarkMode ? '#ffd04b' : '#2196f3'"
+          :text-color="navbarDarkMode ? '#fff' : '#495060'"
         >
           <div class="logo">
             <el-tooltip
@@ -25,113 +27,105 @@
           </div>
           <template v-if="mode == 'defalut'">
             <el-menu-item index="/home"
-              ><i class="el-icon-s-home"></i>{{ $t('m.NavBar_Home') }}</el-menu-item
+               :title="$t('m.NavBar_Home')"><i class="el-icon-s-home"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Home') }}</span></el-menu-item
             >
             <el-menu-item index="/problem"
               ><i class="el-icon-s-grid"></i
-              >{{ $t('m.NavBar_Problem') }}</el-menu-item
+              ><span class="navbar-menu-label">{{ $t('m.NavBar_Problem') }}</span></el-menu-item
             >
             <el-menu-item index="/training"
               ><i class="el-icon-s-claim"></i
-              >{{ $t('m.NavBar_Training') }}</el-menu-item
+              ><span class="navbar-menu-label">{{ $t('m.NavBar_Training') }}</span></el-menu-item
             >
             <el-menu-item index="/contest"
               ><i class="el-icon-trophy"></i
-              >{{ $t('m.NavBar_Contest') }}</el-menu-item
+              ><span class="navbar-menu-label">{{ $t('m.NavBar_Contest') }}</span></el-menu-item
             >
             <el-menu-item index="/status"
               ><i class="el-icon-s-marketing"></i
-              >{{ $t('m.NavBar_Status') }}</el-menu-item
+              ><span class="navbar-menu-label">{{ $t('m.NavBar_Status') }}</span></el-menu-item
             >
             <el-submenu index="rank" popper-class="hoj-navbar-dropdown">
               <template slot="title"
-                ><i class="el-icon-s-data"></i>{{ $t('m.NavBar_Rank') }}</template
+                ><i class="el-icon-s-data"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Rank') }}</span></template
               >
-              <el-menu-item index="/acm-rank">{{
-                $t('m.NavBar_ACM_Rank')
-              }}</el-menu-item>
-              <el-menu-item index="/oi-rank">{{
-                $t('m.NavBar_OI_Rank')
-              }}</el-menu-item>
+              <el-menu-item index="/acm-rank"><span class="navbar-menu-label">{{ $t('m.NavBar_ACM_Rank') }}</span></el-menu-item>
+              <el-menu-item index="/oi-rank" :title="$t('m.NavBar_OI_Rank')"><span class="navbar-menu-label">{{ $t('m.NavBar_OI_Rank') }}</span></el-menu-item>
             </el-submenu>
             <el-menu-item index="/discussion"
               v-if="websiteConfig.openPublicDiscussion"
-              ><i class="el-icon-s-comment"></i
-              >{{ $t('m.NavBar_Discussion') }}</el-menu-item
+               :title="$t('m.NavBar_Discussion')"><i class="el-icon-s-comment"></i
+              ><span class="navbar-menu-label">{{ $t('m.NavBar_Discussion') }}</span></el-menu-item
             >
             <el-menu-item index="/group"
               ><i
                 class="fa fa-users navbar-icon"
               ></i
-              >{{ $t('m.NavBar_Group') }}</el-menu-item
+              ><span class="navbar-menu-label">{{ $t('m.NavBar_Group') }}</span></el-menu-item
             >
-            <el-menu-item v-if="wikiFeatureEnabled" index="/oiwiki"><i class="el-icon-reading"></i>{{ $t('m.Feature_AlgorithmLearning') }}</el-menu-item>
+            <el-menu-item v-if="wikiFeatureEnabled" index="/oiwiki"><i class="el-icon-reading"></i><span class="navbar-menu-label">{{ $t('m.Feature_AlgorithmLearning') }}</span></el-menu-item>
             <el-submenu index="about" popper-class="hoj-navbar-dropdown">
               <template slot="title"
-                ><i class="el-icon-info"></i>{{ $t('m.NavBar_About') }}</template
+                ><i class="el-icon-info"></i><span class="navbar-menu-label">{{ $t('m.NavBar_About') }}</span></template
               >
-              <el-menu-item index="/introduction">{{
-                $t('m.NavBar_Introduction')
-              }}</el-menu-item>
-              <el-menu-item index="/developer">{{
-                $t('m.NavBar_Developer')
-              }}</el-menu-item>
+              <el-menu-item index="/introduction" :title="$t('m.NavBar_Introduction')"><span class="navbar-menu-label">{{ $t('m.NavBar_Introduction') }}</span></el-menu-item>
+              <el-menu-item index="/developer" :title="$t('m.NavBar_Developer')"><span class="navbar-menu-label">{{ $t('m.NavBar_Developer') }}</span></el-menu-item>
             </el-submenu>
             <el-menu-item index="/configuration"
-              ><i
+               :title="$t('m.NavBar_Configuration')"><i
                 class="el-icon-setting"
               ></i
-              >{{ $t('m.NavBar_Configuration') }}</el-menu-item
+              ><span class="navbar-menu-label">{{ $t('m.NavBar_Configuration') }}</span></el-menu-item
             >
         </template>
         <template v-else-if="mode == 'training'">
           <el-menu-item index="/home"
-              ><i class="el-icon-s-home"></i>{{ $t('m.NavBar_Back_Home') }}</el-menu-item
+              ><i class="el-icon-s-home"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Back_Home') }}</span></el-menu-item
             >
             <template v-if="$route.params.groupID">
               <el-menu-item :index="'/group/' + $route.params.groupID"
               ><i
                 class="fa fa-users navbar-icon"
               ></i
-              >{{ $t('m.NavBar_Group_Home') }}</el-menu-item>
+              ><span class="navbar-menu-label">{{ $t('m.NavBar_Group_Home') }}</span></el-menu-item>
             </template>
             <el-menu-item :index="getTrainingHomePath()"
-              ><i class="el-icon-s-claim"></i>{{ $t('m.NavBar_Training_Home') }}</el-menu-item
+               :title="$t('m.NavBar_Training_Home')"><i class="el-icon-s-claim"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Training_Home') }}</span></el-menu-item
             >
             <el-menu-item :index="getTrainingProblemListPath()"
-              ><i class="fa fa-list navbar-icon"></i>{{ $t('m.Problem_List') }}</el-menu-item
+              ><i class="fa fa-list navbar-icon"></i><span class="navbar-menu-label">{{ $t('m.Problem_List') }}</span></el-menu-item
             >
         </template>
         <template v-else-if="mode == 'contest'">
           <el-menu-item index="/home"
-              ><i class="el-icon-s-home"></i>{{ $t('m.NavBar_Back_Home') }}</el-menu-item
+              ><i class="el-icon-s-home"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Back_Home') }}</span></el-menu-item
             >
             <el-menu-item :index="'/contest/' + $route.params.contestID"
-              ><i class="el-icon-trophy"></i>{{ $t('m.NavBar_Contest_Home') }}</el-menu-item
+              ><i class="el-icon-trophy"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Contest_Home') }}</span></el-menu-item
             >
             <el-menu-item :index="'/contest/' + $route.params.contestID + '/problems'"
-              ><i class="fa fa-list navbar-icon"></i>{{ $t('m.Problem_List') }}</el-menu-item
+              ><i class="fa fa-list navbar-icon"></i><span class="navbar-menu-label">{{ $t('m.Problem_List') }}</span></el-menu-item
             >
             <el-menu-item :index="'/contest/' + $route.params.contestID + '/submissions?onlyMine=true'"
-              ><i class="el-icon-menu"></i>{{ $t('m.NavBar_Contest_Own_Submission') }}</el-menu-item
+              ><i class="el-icon-menu"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Contest_Own_Submission') }}</span></el-menu-item
             >
             <el-menu-item :index="'/contest/' + $route.params.contestID + '/rank'"
-              ><i class="fa fa-bar-chart navbar-icon"></i>{{ $t('m.NavBar_Contest_Rank') }}</el-menu-item
+              ><i class="fa fa-bar-chart navbar-icon"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Contest_Rank') }}</span></el-menu-item
             >
         </template>
         <template v-else-if="mode == 'group'">
           <el-menu-item index="/home"
-              ><i class="el-icon-s-home"></i>{{ $t('m.NavBar_Back_Home') }}</el-menu-item
+              ><i class="el-icon-s-home"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Back_Home') }}</span></el-menu-item
             >
             <template v-if="$route.params.groupID">
               <el-menu-item :index="'/group/' + $route.params.groupID"
               ><i
                 class="fa fa-users navbar-icon"
               ></i
-              >{{ $t('m.NavBar_Group_Home') }}</el-menu-item>
+              ><span class="navbar-menu-label">{{ $t('m.NavBar_Group_Home') }}</span></el-menu-item>
             </template>
             <el-menu-item :index="'/group/' + $route.params.groupID + '/problem'"
-              ><i class="fa fa-list navbar-icon"></i>{{ $t('m.Problem_List') }}</el-menu-item
+              ><i class="fa fa-list navbar-icon"></i><span class="navbar-menu-label">{{ $t('m.Problem_List') }}</span></el-menu-item
             >
         </template>
 
@@ -142,7 +136,7 @@
                 size="medium" 
                 round
                 @click="handleBtnClick('Login')"
-                >{{ $t('m.NavBar_Login') }}
+                ><span class="navbar-menu-label">{{ $t('m.NavBar_Login') }}</span>
               </el-button>
               <el-button
                 v-if="websiteConfig.register"
@@ -150,7 +144,7 @@
                 round
                 @click="handleBtnClick('Register')"
                 style="margin-left: 5px"
-                >{{ $t('m.NavBar_Register') }}
+                ><span class="navbar-menu-label">{{ $t('m.NavBar_Register') }}</span>
               </el-button>
             </div>
           </template>
@@ -167,24 +161,12 @@
               </span>
 
               <el-dropdown-menu slot="dropdown">
-                <el-dropdown-item command="/user-home">{{
-                  $t('m.NavBar_UserHome')
-                }}</el-dropdown-item>
-                <el-dropdown-item command="/status?onlyMine=true">{{
-                  $t('m.NavBar_Submissions')
-                }}</el-dropdown-item>
-                <el-dropdown-item v-if="problemFavoriteFeatureEnabled" command="/favorate">{{
-                  $t('m.NavBar_Favorites')
-                }}</el-dropdown-item>
-                <el-dropdown-item command="/setting">{{
-                  $t('m.NavBar_Setting')
-                }}</el-dropdown-item>
-                <el-dropdown-item v-if="isAdminRole" command="/admin">{{
-                  $t('m.NavBar_Management')
-                }}</el-dropdown-item>
-                <el-dropdown-item divided command="/logout">{{
-                  $t('m.NavBar_Logout')
-                }}</el-dropdown-item>
+                <el-dropdown-item command="/user-home"><span class="navbar-menu-label">{{ $t('m.NavBar_UserHome') }}</span></el-dropdown-item>
+                <el-dropdown-item command="/status?onlyMine=true"><span class="navbar-menu-label">{{ $t('m.NavBar_Submissions') }}</span></el-dropdown-item>
+                <el-dropdown-item v-if="problemFavoriteFeatureEnabled" command="/favorate"><span class="navbar-menu-label">{{ $t('m.NavBar_Favorites') }}</span></el-dropdown-item>
+                <el-dropdown-item command="/setting"><span class="navbar-menu-label">{{ $t('m.NavBar_Setting') }}</span></el-dropdown-item>
+                <el-dropdown-item v-if="isAdminRole" command="/admin"><span class="navbar-menu-label">{{ $t('m.NavBar_Management') }}</span></el-dropdown-item>
+                <el-dropdown-item divided command="/logout"><span class="navbar-menu-label">{{ $t('m.NavBar_Logout') }}</span></el-dropdown-item>
               </el-dropdown-menu>
             </el-dropdown>
             <avatar
@@ -222,37 +204,37 @@
 
               <el-dropdown-menu slot="dropdown">
                 <el-dropdown-item command="/message/discuss">
-                  <span>{{ $t('m.DiscussMsg') }}</span>
+                  <span><span class="navbar-menu-label">{{ $t('m.DiscussMsg') }}</span></span>
                   <span class="drop-msg-count" v-if="unreadMessage.comment > 0">
                     <MsgSvg :total="unreadMessage.comment"></MsgSvg>
                   </span>
                 </el-dropdown-item>
                 <el-dropdown-item command="/message/reply">
-                  <span>{{ $t('m.ReplyMsg') }}</span>
+                  <span><span class="navbar-menu-label">{{ $t('m.ReplyMsg') }}</span></span>
                   <span class="drop-msg-count" v-if="unreadMessage.reply > 0">
                     <MsgSvg :total="unreadMessage.reply"></MsgSvg>
                   </span>
                 </el-dropdown-item>
                 <el-dropdown-item command="/message/like">
-                  <span>{{ $t('m.LikeMsg') }}</span>
+                  <span><span class="navbar-menu-label">{{ $t('m.LikeMsg') }}</span></span>
                   <span class="drop-msg-count" v-if="unreadMessage.like > 0">
                     <MsgSvg :total="unreadMessage.like"></MsgSvg>
                   </span>
                 </el-dropdown-item>
                 <el-dropdown-item v-if="mentionFeatureEnabled" command="/message/mention">
-                  <span>{{ $t('m.Mention_Me') }}</span>
+                  <span><span class="navbar-menu-label">{{ $t('m.Mention_Me') }}</span></span>
                   <span class="drop-msg-count" v-if="unreadMessage.mention > 0">
                     <MsgSvg :total="unreadMessage.mention"></MsgSvg>
                   </span>
                 </el-dropdown-item>
                 <el-dropdown-item command="/message/sys">
-                  <span>{{ $t('m.SysMsg') }}</span>
+                  <span><span class="navbar-menu-label">{{ $t('m.SysMsg') }}</span></span>
                   <span class="drop-msg-count" v-if="unreadMessage.sys > 0">
                     <MsgSvg :total="unreadMessage.sys"></MsgSvg>
                   </span>
                 </el-dropdown-item>
                 <el-dropdown-item command="/message/mine">
-                  <span>{{ $t('m.MineMsg') }}</span>
+                  <span><span class="navbar-menu-label">{{ $t('m.MineMsg') }}</span></span>
                   <span class="drop-msg-count" v-if="unreadMessage.mine > 0">
                     <MsgSvg :total="unreadMessage.mine"></MsgSvg>
                   </span>
@@ -267,7 +249,11 @@
     </template>
     <template v-else>
       <div style="top:0px;left:0px;">
-      <mu-appbar class="mobile-nav hoj-navbar" color="primary">
+      <mu-appbar
+        class="mobile-nav hoj-navbar"
+        color="primary"
+        :style="navbarDarkMode ? { backgroundColor: '#545c64', color: '#fff' } : null"
+      >
         <mu-button icon slot="left" @click="opendrawer = !opendrawer">
           <i class="el-icon-s-unfold"></i>
         </mu-button>
@@ -459,7 +445,12 @@
         <!--占位，刚好占领导航栏的高度-->
       </mu-appbar>
 
-      <mu-drawer :open.sync="opendrawer" :docked="false" :right="false">
+      <mu-drawer
+        :open.sync="opendrawer"
+        :docked="false"
+        :right="false"
+        :style="navbarDarkMode ? { backgroundColor: '#545c64', color: '#fff' } : null"
+      >
         <mu-list toggle-nested>
           <mu-list-item
             button
@@ -695,6 +686,14 @@ import { getSelectedOj } from '@/common/oj';
 import { isOjSpecialFeatureEnabled, OJ_SPECIAL_FEATURES_SETTINGS_EVENT } from '@/common/ojSpecialFeatures';
 import { SMART_HOJ_STYLES_CHANGED_EVENT } from '@/common/smartHoj';
 import { getPageRepairConfig, PAGE_REPAIR_SETTINGS_EVENT } from '@/common/pageRepair';
+import { JUDGE_STATUS, JUDGE_STATUS_RESERVE } from '@/common/constants';
+import {
+  getNotificationSettings,
+  getJudgeNotificationQueue,
+  removeJudgeNotification,
+  claimJudgeNotificationOnce,
+  OJ_NOTIFICATION_SETTINGS_EVENT
+} from '@/common/notificationSettings';
 export default {
   components: {
     Login,
@@ -711,18 +710,29 @@ export default {
     this._navFitFrame = null;
     this._desktopNavRequiredWidth = 0;
     this._isNavBarDestroying = false;
+    this._judgeNotificationPolling = false;
+    this._judgeNotificationTimer = null;
   },
   created(){
     window.addEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshSpecialFeatureFlags);
     window.addEventListener(SMART_HOJ_STYLES_CHANGED_EVENT, this.handleSmartHojStylesChanged);
     window.addEventListener(PAGE_REPAIR_SETTINGS_EVENT, this.refreshPageRepairSettings);
-    this.navbarAutoFitEnabled = getPageRepairConfig(getSelectedOj()).navbarAutoFit;
+    window.addEventListener('hoj-theme-change', this.refreshNavbarTheme);
+    window.addEventListener(OJ_NOTIFICATION_SETTINGS_EVENT, this.refreshNotificationSettings);
+    window.addEventListener('focus', this.handlePageVisibilityChange);
+    document.addEventListener('visibilitychange', this.handlePageVisibilityChange);
+    this._judgeNotificationTimer = setInterval(this.pollJudgeNotifications, 2500);
+    const pageRepairConfig = getPageRepairConfig(getSelectedOj());
+    this.navbarAutoFitEnabled = pageRepairConfig.navbarAutoFit;
+    this.navbarAutoFitMode = pageRepairConfig.navbarLayoutMode;
+    this.refreshNavbarTheme();
     this.page_width();
     this._windowResizeHandler = this.handleWindowResize;
     window.addEventListener('resize', this._windowResizeHandler);
   },
   mounted() {
     this.switchMode();
+    this.refreshNavbarTheme();
     this.observeHeaderHeight();
     this.setHiddenHeaderHeight();
     if (document.fonts && document.fonts.ready) {
@@ -733,19 +743,19 @@ export default {
         }
       });
     }
-    if (this.isAuthenticated) {
-      this.getUnreadMsgCount();
-      this.msgTimer = setInterval(() => {
-        this.getUnreadMsgCount();
-      }, 120 * 1000);
-    }
+    if (this.isAuthenticated) this.startUnreadMessagePolling(true);
   },
   beforeDestroy() {
     this._isNavBarDestroying = true;
     clearInterval(this.msgTimer);
+    clearInterval(this._judgeNotificationTimer);
+    window.removeEventListener('focus', this.handlePageVisibilityChange);
+    document.removeEventListener('visibilitychange', this.handlePageVisibilityChange);
     window.removeEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshSpecialFeatureFlags);
     window.removeEventListener(SMART_HOJ_STYLES_CHANGED_EVENT, this.handleSmartHojStylesChanged);
     window.removeEventListener(PAGE_REPAIR_SETTINGS_EVENT, this.refreshPageRepairSettings);
+    window.removeEventListener('hoj-theme-change', this.refreshNavbarTheme);
+    window.removeEventListener(OJ_NOTIFICATION_SETTINGS_EVENT, this.refreshNotificationSettings);
     if (this._windowResizeHandler) window.removeEventListener('resize', this._windowResizeHandler);
     if (this._headerResizeObserver) {
       this._headerResizeObserver.disconnect();
@@ -767,6 +777,9 @@ export default {
       wikiFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'algorithmLearning'),
       problemFavoriteFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'problemFavorite'),
       navbarAutoFitEnabled: getPageRepairConfig(getSelectedOj()).navbarAutoFit,
+      navbarAutoFitMode: getPageRepairConfig(getSelectedOj()).navbarLayoutMode,
+      isMenuCollapsed: false,
+      navbarDarkMode: typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark',
       mode:'defalut',
       centerDialogVisible: false,
       mobileNar: false,
@@ -789,24 +802,29 @@ export default {
     },
     page_width() {
       const screenWidth = window.innerWidth || window.screen.width;
-      if (!this.navbarAutoFitEnabled) {
-        this._desktopNavRequiredWidth = 0;
-        this.setMobileNavMode(screenWidth < 992);
-        return;
-      }
       if (screenWidth < 992) {
+        this.setMenuCollapsed(false);
         this.setMobileNavMode(true);
         return;
       }
 
       if (this.mobileNar) {
-        // Use the last measured one-row capacity to switch back only when the full desktop
-        // navigation can fit, avoiding a desktop/mobile layout oscillation near the boundary.
-        const requiredWidth = this._desktopNavRequiredWidth;
-        if (requiredWidth && screenWidth < Math.max(992, requiredWidth + 16)) return;
+        const isMobileMode = this.navbarAutoFitEnabled && this.navbarAutoFitMode === 'mobile';
+        if (isMobileMode && this._desktopNavRequiredWidth &&
+          screenWidth < Math.max(992, this._desktopNavRequiredWidth + 16)) return;
         this.setMobileNavMode(false);
+      }
+
+      if (!this.navbarAutoFitEnabled) {
+        this._desktopNavRequiredWidth = 0;
+        this.setMenuCollapsed(false);
         return;
       }
+      if (this.navbarAutoFitMode === 'collapse') {
+        this.setMenuCollapsed(true);
+        return;
+      }
+      if (this.navbarAutoFitMode === 'mobile') this.setMenuCollapsed(false);
       this.scheduleNavFitCheck();
     },
     setMobileNavMode(mobile) {
@@ -820,6 +838,14 @@ export default {
         if (!mobile) this.scheduleNavFitCheck();
       });
     },
+    setMenuCollapsed(collapsed) {
+      if (this.isMenuCollapsed === collapsed) return;
+      this.isMenuCollapsed = collapsed;
+      this.$nextTick(() => {
+        this.observeHeaderHeight();
+        if (!this.mobileNar) this.scheduleNavFitCheck();
+      });
+    },
     scheduleNavFitCheck() {
       if (this._isNavBarDestroying || this.mobileNar || this._navFitFrame !== null) return;
       this.$nextTick(() => {
@@ -830,11 +856,12 @@ export default {
         });
       });
     },
-    checkDesktopNavFit() {
-      if (this._isNavBarDestroying || this.mobileNar || !this.navbarAutoFitEnabled) return;
+    measureDesktopNav(collapsed) {
       const header = document.getElementById('header');
       const menu = header && header.querySelector('.hoj-navbar__menu');
-      if (!menu) return;
+      if (!menu) return null;
+      const wasCollapsed = menu.classList.contains('el-menu--collapse');
+      if (wasCollapsed !== collapsed) menu.classList.toggle('el-menu--collapse', collapsed);
       const visibleItems = Array.from(menu.children).filter((item) => {
         const style = window.getComputedStyle(item);
         return style.display !== 'none' && style.visibility !== 'hidden' && item.getBoundingClientRect().width > 0;
@@ -845,24 +872,49 @@ export default {
           (parseFloat(style.marginLeft) || 0) + (parseFloat(style.marginRight) || 0);
       }, 0) + 16;
       const availableWidth = menu.getBoundingClientRect().width;
-      this._desktopNavRequiredWidth = Math.ceil(requiredWidth);
-      if (requiredWidth > availableWidth + 1) this.setMobileNavMode(true);
+      if (wasCollapsed !== collapsed) menu.classList.toggle('el-menu--collapse', wasCollapsed);
+      return { requiredWidth: Math.ceil(requiredWidth), availableWidth };
+    },
+    checkDesktopNavFit() {
+      if (this._isNavBarDestroying || this.mobileNar) return;
+      if (!this.navbarAutoFitEnabled) {
+        if (this.isMenuCollapsed) this.setMenuCollapsed(false);
+        return;
+      }
+      const normalMetrics = this.measureDesktopNav(false);
+      if (!normalMetrics) return;
+      this._desktopNavRequiredWidth = normalMetrics.requiredWidth;
+
+      if (this.navbarAutoFitMode === 'collapse') {
+        this.setMenuCollapsed(true);
+      } else if (this.navbarAutoFitMode === 'mobile') {
+        this.setMenuCollapsed(false);
+        if (normalMetrics.requiredWidth > normalMetrics.availableWidth + 1) {
+          this.setMobileNavMode(true);
+        }
+      } else if (normalMetrics.requiredWidth > normalMetrics.availableWidth + 1) {
+        this.setMenuCollapsed(true);
+      } else {
+        this.setMenuCollapsed(false);
+      }
     },
     refreshPageRepairSettings() {
-      this.navbarAutoFitEnabled = getPageRepairConfig(getSelectedOj()).navbarAutoFit;
+      const config = getPageRepairConfig(getSelectedOj());
+      this.navbarAutoFitEnabled = config.navbarAutoFit;
+      this.navbarAutoFitMode = config.navbarLayoutMode;
       if (!this.navbarAutoFitEnabled) this._desktopNavRequiredWidth = 0;
       this.$nextTick(this.page_width);
     },
+    refreshNavbarTheme(event) {
+      const eventTheme = event && event.detail && event.detail.theme;
+      this.navbarDarkMode = eventTheme
+        ? eventTheme === 'dark'
+        : typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark';
+    },
     handleSmartHojStylesChanged() {
       if (!this.navbarAutoFitEnabled) return;
-      const screenWidth = window.innerWidth || window.screen.width;
       this._desktopNavRequiredWidth = 0;
-      if (screenWidth >= 992 && this.mobileNar) {
-        // Re-measure the desktop variant after a Smart HOJ preset changes its styling.
-        this.setMobileNavMode(false);
-      } else {
-        this.scheduleNavFitCheck();
-      }
+      this.$nextTick(this.page_width);
     },
     handleWindowResize() {
       this.page_width();
@@ -919,6 +971,134 @@ export default {
         window.open('/admin/');
       }
     },
+    handlePageVisibilityChange() {
+      if (document.visibilityState === 'visible') this.pollJudgeNotifications();
+    },
+    async pollJudgeNotifications() {
+      if (this._isNavBarDestroying || this._judgeNotificationPolling) return;
+      const origin = getSelectedOj();
+      const settings = getNotificationSettings(origin);
+      const systemNotificationReady = settings.systemNotifications &&
+        typeof window !== 'undefined' && 'Notification' in window &&
+        window.Notification.permission === 'granted';
+      const canPollInBackground = systemNotificationReady && settings.keepActive;
+      if (!settings.judgeResult || (document.visibilityState !== 'visible' && !canPollInBackground)) return;
+      const queue = getJudgeNotificationQueue(origin);
+      if (!queue.length) return;
+
+      this._judgeNotificationPolling = true;
+      try {
+        for (const entry of queue) {
+          if ((document.visibilityState !== 'visible' && !canPollInBackground) || this._isNavBarDestroying || getSelectedOj() !== origin) break;
+          if (entry.createdAt && Date.now() - entry.createdAt > 7 * 24 * 60 * 60 * 1000) {
+            removeJudgeNotification(origin, entry.submitId);
+            continue;
+          }
+          try {
+            const response = await api.getSubmission(entry.submitId);
+            const submission = response && response.data && response.data.data && response.data.data.submission;
+            if (!submission || submission.status === undefined || submission.status === null) continue;
+            const status = submission.status;
+            const numericStatus = Number(status);
+            const statusCode = Number.isFinite(numericStatus) ? numericStatus : status;
+            const pendingStatuses = [
+              JUDGE_STATUS_RESERVE.Pending,
+              JUDGE_STATUS_RESERVE.Compiling,
+              JUDGE_STATUS_RESERVE.Judging,
+              JUDGE_STATUS_RESERVE.Submitting,
+              'Pending', 'Compiling', 'Judging', 'Submitting'
+            ];
+            if (pendingStatuses.includes(statusCode)) continue;
+
+            if (!await claimJudgeNotificationOnce(origin, entry.submitId)) continue;
+            const accepted = statusCode === JUDGE_STATUS_RESERVE.ac || statusCode === 'ac' || statusCode === 'Accepted';
+            const statusInfo = JUDGE_STATUS[String(statusCode)];
+            const statusText = statusInfo ? statusInfo.short : String(statusCode);
+            const title = this.$t(accepted ? 'm.Notification_JudgeAcceptedTitle' : 'm.Notification_JudgeFailedTitle');
+            const resultMessage = this.$t('m.Notification_JudgeResultMessage', {
+              problemId: entry.problemId || this.$t('m.Notification_UnknownProblem'),
+              status: statusText
+            });
+            const congratulations = accepted ? this.$t('m.Notification_Congratulations') : '';
+            const href = entry.href || `/submission-detail/${encodeURIComponent(entry.submitId)}`;
+            let sentToSystem = false;
+            if (systemNotificationReady) {
+              try {
+                const notification = new window.Notification(title, {
+                  body: `${congratulations}${congratulations ? ' ' : ''}${resultMessage} (${this.$t('m.Notification_OpenJudgeDetails', { submitId: entry.submitId })})`,
+                  tag: `hoj-judge-result-${entry.submitId}`
+                });
+                notification.onclick = () => {
+                  window.focus();
+                  window.open(href, '_blank');
+                  notification.close();
+                };
+                sentToSystem = true;
+              } catch (error) {}
+            }
+            if (!sentToSystem) {
+              const messageParts = [];
+              if (accepted) messageParts.push(this.$createElement('strong', congratulations));
+              messageParts.push(this.$createElement('span', resultMessage));
+              messageParts.push(this.$createElement('a', {
+                attrs: { href, target: '_blank', rel: 'noopener noreferrer' },
+                style: { display: 'block', marginTop: '4px' }
+              }, this.$t('m.Notification_OpenJudgeDetails', { submitId: entry.submitId })));
+              this.$notify[accepted ? 'success' : 'error']({
+                title,
+                message: this.$createElement('div', messageParts),
+                position: 'bottom-right',
+                duration: 8000
+              });
+            }
+          } catch (error) {
+            // Keep the queued submission and retry while this page remains active.
+          }
+        }
+      } finally {
+        this._judgeNotificationPolling = false;
+      }
+    },
+    startUnreadMessagePolling(runImmediately) {
+      clearInterval(this.msgTimer);
+      this.msgTimer = null;
+      if (!this.isAuthenticated) return;
+      if (runImmediately) this.getUnreadMsgCount();
+      const settings = getNotificationSettings(getSelectedOj());
+      const interval = settings.hideUnreadMessages
+        ? 120 * 1000
+        : settings.unreadFrequencySeconds * 1000;
+      this.msgTimer = setInterval(this.getUnreadMsgCount, interval);
+    },
+    refreshNotificationSettings() {
+      this.startUnreadMessagePolling(false);
+      this.pollJudgeNotifications();
+    },
+    notifyUnreadMessages(message) {
+      const settings = getNotificationSettings(getSelectedOj());
+      if (settings.hideUnreadMessages) return;
+      if (settings.systemNotifications && typeof window !== 'undefined' &&
+        'Notification' in window && window.Notification.permission === 'granted') {
+        try {
+          const notification = new window.Notification(this.$t('m.Unread_Message_Title'), {
+            body: message,
+            tag: 'hoj-unread-messages'
+          });
+          notification.onclick = () => {
+            window.focus();
+            window.open('/message/discuss', '_blank');
+            notification.close();
+          };
+          return;
+        } catch (error) {}
+      }
+      this.$notify.info({
+        title: this.$t('m.Unread_Message_Title'),
+        message,
+        position: 'bottom-right',
+        duration: 5000
+      });
+    },
     getUnreadMsgCount() {
       api.getUnreadMsgCount().then((res) => {
         const responseData = res && res.data && res.data.data ? res.data.data : {};
@@ -934,27 +1114,10 @@ export default {
         const sumMsg = ['comment', 'reply', 'mention', 'like', 'mine', 'sys']
           .reduce((total, key) => total + (Number(data[key]) || 0), 0);
         if (sumMsg > 0) {
-          if (this.webLanguage == 'zh-CN') {
-            this.$notify.info({
-              title: this.$t('m.Unread_Message_Title'),
-              message: this.$t('m.Unread_Message_Notice', {
-                username: this.userInfo.username,
-                count: sumMsg
-              }),
-              position: 'bottom-right',
-              duration: 5000,
-            });
-          } else {
-            this.$notify.info({
-              title: this.$t('m.Unread_Message_Title'),
-              message: this.$t('m.Unread_Message_Notice', {
-                username: this.userInfo.username,
-                count: sumMsg
-              }),
-              position: 'bottom-right',
-              duration: 5000,
-            });
-          }
+          this.notifyUnreadMessages(this.$t('m.Unread_Message_Notice', {
+            username: this.userInfo.username,
+            count: sumMsg
+          }));
         }
       });
     },
@@ -1050,17 +1213,7 @@ export default {
   watch: {
     isAuthenticated() {
       this.$nextTick(this.scheduleNavFitCheck);
-      if (this.isAuthenticated) {
-        if (this.msgTimer) {
-          clearInterval(this.msgTimer);
-        }
-        this.getUnreadMsgCount();
-        this.msgTimer = setInterval(() => {
-          this.getUnreadMsgCount();
-        }, 120 * 1000);
-      } else {
-        clearInterval(this.msgTimer);
-      }
+      this.startUnreadMessagePolling(true);
     },
     $route(){
       this.switchMode();
@@ -1089,7 +1242,39 @@ export default {
   left: 0;
   height: auto;
   width: 100%;
+  max-width: 100vw;
+  box-sizing: border-box;
   z-index: 2000;
+}
+.hoj-navbar__menu {
+  /* Smart HOJ applies 7% side margins to horizontal menus. Let the block
+     width account for those margins instead of overflowing the viewport. */
+  width: auto !important;
+  max-width: 100% !important;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.hoj-navbar__menu.el-menu--collapse {
+  width: auto !important;
+}
+.hoj-navbar__menu.el-menu--collapse > .el-menu-item,
+.hoj-navbar__menu.el-menu--collapse > .el-submenu {
+  width: 56px;
+  min-width: 56px;
+  padding: 0 !important;
+  text-align: center;
+}
+.hoj-navbar__menu.el-menu--collapse > .el-submenu > .el-submenu__title {
+  padding: 0 !important;
+  text-align: center;
+}
+.hoj-navbar__menu.el-menu--collapse > .el-menu-item .navbar-menu-label,
+.hoj-navbar__menu.el-menu--collapse > .el-submenu > .el-submenu__title .navbar-menu-label {
+  height: 0;
+  width: 0;
+  overflow: hidden;
+  visibility: hidden;
+  display: inline-block;
 }
 .mobile-nav {
   position: fixed;
