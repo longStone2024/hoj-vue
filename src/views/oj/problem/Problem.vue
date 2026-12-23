@@ -966,6 +966,7 @@ import api from "@/common/api";
 import axios from "axios";
 import myMessage from "@/common/message";
 import { getSelectedOj } from "@/common/oj";
+import { enqueueJudgeNotification, getNotificationSettings } from '@/common/notificationSettings';
 import {
   buildCphProblemPayload,
   getProblemToolsConfig,
@@ -1807,6 +1808,13 @@ export default {
         api.submitCode(data).then(
           (res) => {
             this.submissionId = res.data.data && res.data.data.submitId;
+            if (this.submissionId && getNotificationSettings(getSelectedOj()).judgeResult) {
+              enqueueJudgeNotification(getSelectedOj(), {
+                submitId: this.submissionId,
+                problemId: this.problemID,
+                href: `/submission-detail/${encodeURIComponent(this.submissionId)}`
+              });
+            }
             // 定时检查状态
             this.submitting = false;
             this.submissionExists = true;

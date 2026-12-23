@@ -215,62 +215,19 @@
   color: var(--hoj-text-muted) !important;
 }
 
-:root[data-theme='dark'] .el-menu,
-:root[data-theme='dark'] .el-menu--horizontal .el-menu .el-menu-item,
-:root[data-theme='dark'] .el-menu--horizontal .el-menu .el-menu-item:hover,
-:root[data-theme='dark'] .el-menu--popup,
-:root[data-theme='dark'] #header,
-:root[data-theme='dark'] #drawer,
-:root[data-theme='dark'] .mobile-nav {
-  color: var(--hoj-text) !important;
-  background-color: var(--hoj-surface) !important;
-  border-color: var(--hoj-border) !important;
-}
-
-:root[data-theme='dark'] .el-menu-item,
-:root[data-theme='dark'] .el-submenu__title,
+:root[data-theme='dark'] #app .el-menu:not(.hoj-navbar__menu) .el-menu-item,
+:root[data-theme='dark'] #app .el-menu:not(.hoj-navbar__menu) .el-submenu__title,
 :root[data-theme='dark'] .configuration-nav-item {
   color: var(--hoj-text-secondary) !important;
 }
 
-:root[data-theme='dark'] .el-menu-item:hover,
-:root[data-theme='dark'] .el-submenu__title:hover,
+:root[data-theme='dark'] #app .el-menu:not(.hoj-navbar__menu) .el-menu-item:hover,
+:root[data-theme='dark'] #app .el-menu:not(.hoj-navbar__menu) .el-submenu__title:hover,
 :root[data-theme='dark'] .el-dropdown-menu__item:hover,
 :root[data-theme='dark'] .el-select-dropdown__item.hover,
 :root[data-theme='dark'] .configuration-nav-item:hover {
   color: var(--hoj-text) !important;
   background-color: var(--hoj-surface-hover) !important;
-}
-:root[data-theme='dark'] .hoj-navbar .el-menu-item,
-:root[data-theme='dark'] .hoj-navbar .el-submenu__title,
-:root[data-theme='dark'] .hoj-navbar .el-menu-item:hover,
-:root[data-theme='dark'] .hoj-navbar .el-menu-item.is-active,
-:root[data-theme='dark'] .hoj-navbar .el-submenu__title:hover,
-:root[data-theme='dark'] .hoj-navbar .el-submenu.is-active > .el-submenu__title,
-:root[data-theme='dark'] .hoj-navbar-dropdown .el-menu-item:hover,
-:root[data-theme='dark'] .hoj-navbar-dropdown .el-menu-item.is-active,
-:root[data-theme='dark'] .hoj-navbar-dropdown .el-dropdown-menu__item:hover {
-  background: transparent !important;
-  background-image: none !important;
-}
-:root[data-theme='dark'] .hoj-navbar .el-menu-item:not(.is-active),
-:root[data-theme='dark'] .hoj-navbar .el-submenu:not(.is-active) > .el-submenu__title {
-  color: var(--hoj-text-secondary) !important;
-}
-:root[data-theme='dark'] .hoj-navbar .el-menu-item.is-active,
-:root[data-theme='dark'] .hoj-navbar .el-submenu.is-active > .el-submenu__title {
-  color: var(--hoj-accent) !important;
-}
-
-.hoj-navbar .el-menu-item:hover,
-.hoj-navbar .el-menu-item.is-active,
-.hoj-navbar .el-submenu__title:hover,
-.hoj-navbar .el-submenu.is-active > .el-submenu__title,
-.hoj-navbar-dropdown .el-menu-item:hover,
-.hoj-navbar-dropdown .el-menu-item.is-active,
-.hoj-navbar-dropdown .el-dropdown-menu__item:hover {
-  background: transparent !important;
-  background-image: none !important;
 }
 
 :root[data-theme='dark'] .el-tabs__header,

@@ -5,16 +5,21 @@ export const PAGE_REPAIR_SETTINGS_EVENT = 'hoj-page-repair-settings-changed'
 export const DEFAULT_PAGE_REPAIR_CONFIG = {
   otherPagerJump: false,
   defaultShowTags: false,
-  navbarAutoFit: true
+  navbarAutoFit: true,
+  navbarLayoutMode: 'adaptive'
 }
 
 export function normalizePageRepairConfig(input) {
   const source = input && typeof input === 'object' ? input : {}
+  const supportedNavbarModes = ['mobile', 'adaptive', 'collapse']
   return {
     otherPagerJump: source.otherPagerJump === true,
     defaultShowTags: source.defaultShowTags === true,
     // Treat older saved profiles without this option as enabled by default.
-    navbarAutoFit: source.navbarAutoFit !== false
+    navbarAutoFit: source.navbarAutoFit !== false,
+    navbarLayoutMode: supportedNavbarModes.includes(source.navbarLayoutMode)
+      ? source.navbarLayoutMode
+      : DEFAULT_PAGE_REPAIR_CONFIG.navbarLayoutMode
   }
 }
 
