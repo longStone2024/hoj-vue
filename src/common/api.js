@@ -343,6 +343,30 @@ const ojApi = {
     })
   },
 
+  getAiGuideStatus(pid) {
+    return ajax('/api/ai-guide/status', 'get', { params: { pid } })
+  },
+
+  getMyGrowth() {
+    return ajax('/api/growth/me', 'get')
+  },
+
+  updateGrowthPreferences(showcase) {
+    return ajax('/api/growth/preferences', 'put', { data: { showcase } })
+  },
+
+  getGrowthShowcase(uid, withLevel = true) {
+    return ajax('/api/growth/showcase', 'get', { params: { uid, withLevel } })
+  },
+
+  unlockAiGuide(pid) {
+    return ajax('/api/ai-guide/unlock', 'post', { params: { pid } })
+  },
+
+  unlockAiGuidePseudocode(pid) {
+    return ajax('/api/ai-guide/unlock-pseudocode', 'post', { params: { pid } })
+  },
+
   addProblemFavorite(problemId) {
     return ajax(`/api/problem-favorites/${problemId}`, 'put')
   },

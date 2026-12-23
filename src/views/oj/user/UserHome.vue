@@ -29,6 +29,13 @@
             ><i class="fa fa-user-circle-o" aria-hidden="true"></i>
             {{ profile.username }}</span
           >
+          <el-tag
+            v-if="badgeDisplayFeatureEnabled && growthShowcase && growthShowcase.enabled"
+            class="profile-growth-level"
+            type="warning"
+            effect="plain"
+            size="mini"
+          ><i class="el-icon-medal"></i> {{ $t('m.Growth_ShowcaseLevel', { level: growthShowcase.level }) }}</el-tag>
           <span class="gender-male male" v-if="profile.gender == 'male'">
             <i class="fa fa-mars"></i>
           </span>
@@ -39,6 +46,19 @@
             <i class="fa fa-venus"></i>
           </span>
         </p>
+        <div
+          v-if="badgeDisplayFeatureEnabled && growthShowcase && growthShowcase.enabled && growthShowcase.badges.length"
+          class="profile-growth-badges"
+        >
+          <el-tag
+            v-for="badgeCode in growthShowcase.badges"
+            :key="badgeCode"
+            type="success"
+            effect="plain"
+            size="mini"
+            class="profile-growth-badge"
+          ><GrowthBadgeIcon :code="badgeCode" compact />{{ $t(`m.Growth_Badge_${badgeCode}`) }}</el-tag>
+        </div>
         <p v-if="profile.titleName">
           <span>
             <el-tag effect="dark" size="small" :color="profile.titleColor">
@@ -268,13 +288,15 @@ import 'vue-calendar-heatmap/dist/vue-calendar-heatmap.css'
 import { CalendarHeatmap } from 'vue-calendar-heatmap'
 import utils from '@/common/utils';
 import Markdown from '@/components/oj/common/Markdown';
+import GrowthBadgeIcon from '@/components/oj/common/GrowthBadgeIcon';
 import { getSelectedOj } from '@/common/oj';
 import { isOjSpecialFeatureEnabled, OJ_SPECIAL_FEATURES_SETTINGS_EVENT } from '@/common/ojSpecialFeatures';
 export default {
   components: {
     Avatar,
     CalendarHeatmap,
-    Markdown
+    Markdown,
+    GrowthBadgeIcon
   },
   data() {
     return {
@@ -301,6 +323,9 @@ export default {
       attemptedProblems: [],
       attemptedProblemsLoading: false,
       attemptedProblemsRequestId: 0,
+      badgeDisplayFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'badgeDisplay'),
+      growthShowcase: null,
+      growthShowcaseRequestId: 0,
     };
   },
   created(){
@@ -317,6 +342,7 @@ export default {
   beforeDestroy() {
     window.removeEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshAttemptedProblemsFeature);
     this.attemptedProblemsRequestId += 1;
+    this.growthShowcaseRequestId += 1;
   },
   mounted() {
     this.calendarHeatLocale = {
@@ -360,6 +386,9 @@ export default {
       api.getUserInfo(uid, username).then((res) => {
         this.changeDomTitle({ title: res.data.username });
         this.profile = res.data.data;
+        if (this.badgeDisplayFeatureEnabled) {
+          this.loadGrowthShowcase(this.profile.uid || uid);
+        }
         if (this.attemptedProblemsFeatureEnabled) {
           this.loadAttemptedProblems(this.profile.uid || uid);
         } else {
@@ -376,12 +405,34 @@ export default {
     },
     refreshAttemptedProblemsFeature() {
       this.attemptedProblemsFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'attemptedProblems');
+      this.badgeDisplayFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'badgeDisplay');
+      if (this.badgeDisplayFeatureEnabled) {
+        this.loadGrowthShowcase(this.profile.uid || this.$route.query.uid);
+      } else {
+        this.growthShowcaseRequestId += 1;
+        this.growthShowcase = null;
+      }
       if (this.attemptedProblemsFeatureEnabled) {
         this.loadAttemptedProblems(this.profile.uid || this.$route.query.uid);
       } else {
         this.attemptedProblemsRequestId += 1;
         this.attemptedProblems = [];
         this.attemptedProblemsLoading = false;
+      }
+    },
+    async loadGrowthShowcase(uid) {
+      const userId = uid || this.profile.uid || this.$route.query.uid;
+      if (!this.badgeDisplayFeatureEnabled || !userId) return;
+      const requestId = ++this.growthShowcaseRequestId;
+      this.growthShowcase = null;
+      try {
+        const response = await api.getGrowthShowcase(userId, true);
+        if (requestId !== this.growthShowcaseRequestId || !this.badgeDisplayFeatureEnabled) return;
+        const body = response && response.data;
+        const data = body && body.data;
+        this.growthShowcase = data && data.enabled && Array.isArray(data.badges) ? data : null;
+      } catch (error) {
+        if (requestId === this.growthShowcaseRequestId) this.growthShowcase = null;
       }
     },
     getAttemptedProblemIds(responseData) {
@@ -683,6 +734,23 @@ export default {
 }
 
 
+
+.profile-growth-level { margin-left: 8px; vertical-align: 2px; }
+.profile-growth-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: -5px 0 10px 22px; }
+.profile-growth-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: auto;
+  min-height: 22px;
+  max-width: 100%;
+  padding: 2px 7px;
+  white-space: normal;
+}
+.profile-growth-badge ::v-deep span { white-space: normal; }
+@media (max-width: 600px) {
+  .profile-growth-badges { margin-left: 0; }
+}
 
 /* Smart HOJ component-owned rules; scoped automatically by Vue Loader. */
 .smart-hoj-scoped[data-smart-hoj-style="defaultLight"] .level-card { width:calc(55% - 0.5em); }

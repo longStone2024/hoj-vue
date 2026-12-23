@@ -13,16 +13,26 @@
         </template>
         <component :is="UserInfo"></component>
       </el-collapse-item>
+      <el-collapse-item name="GrowthBadges">
+        <template slot="title">
+          <i class="el-icon-medal"> {{ $t('m.Growth_Title') }}</i>
+        </template>
+        <div class="smart-hoj-scoped">
+          <GrowthBadges />
+        </div>
+      </el-collapse-item>
     </el-collapse>
   </el-card>
 </template>
 <script>
 const Account = () => import('@/components/oj/setting/Account');
 const UserInfo = () => import('@/components/oj/setting/UserInfo');
+const GrowthBadges = () => import('@/components/oj/setting/GrowthBadges');
 export default {
   components: {
     Account,
     UserInfo,
+    GrowthBadges,
   },
   data() {
     return {
