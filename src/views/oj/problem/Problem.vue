@@ -966,7 +966,12 @@ import api from "@/common/api";
 import axios from "axios";
 import myMessage from "@/common/message";
 import { getSelectedOj } from "@/common/oj";
-import { enqueueJudgeNotification, getNotificationSettings } from '@/common/notificationSettings';
+import {
+  bindPendingJudgeNotification,
+  createPendingJudgeNotification,
+  getNotificationSettings,
+  removePendingJudgeNotification
+} from '@/common/notificationSettings';
 import {
   buildCphProblemPayload,
   getProblemToolsConfig,
@@ -1804,16 +1809,18 @@ export default {
         data.captcha = this.captchaCode;
       }
       const submitFunc = (data, detailsVisible) => {
+        const notificationOrigin = getSelectedOj();
+        const pendingJudgeNotificationId = getNotificationSettings(notificationOrigin).judgeResult
+          ? createPendingJudgeNotification(notificationOrigin, this.problemID)
+          : null;
         this.statusVisible = true;
         api.submitCode(data).then(
           (res) => {
             this.submissionId = res.data.data && res.data.data.submitId;
-            if (this.submissionId && getNotificationSettings(getSelectedOj()).judgeResult) {
-              enqueueJudgeNotification(getSelectedOj(), {
-                submitId: this.submissionId,
-                problemId: this.problemID,
-                href: `/submission-detail/${encodeURIComponent(this.submissionId)}`
-              });
+            if (pendingJudgeNotificationId && this.submissionId) {
+              bindPendingJudgeNotification(notificationOrigin, pendingJudgeNotificationId, this.submissionId);
+            } else if (pendingJudgeNotificationId) {
+              removePendingJudgeNotification(notificationOrigin, pendingJudgeNotificationId);
             }
             // 定时检查状态
             this.submitting = false;
@@ -1835,6 +1842,9 @@ export default {
             this.checkSubmissionStatus();
           },
           (res) => {
+            if (pendingJudgeNotificationId) {
+              removePendingJudgeNotification(notificationOrigin, pendingJudgeNotificationId);
+            }
             // this.getCaptchaSrc();
             // if (res.data.data.startsWith('Captcha is required')) {
             //   this.captchaRequired = true;

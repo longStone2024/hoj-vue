@@ -691,6 +691,7 @@ import {
   getNotificationSettings,
   getJudgeNotificationQueue,
   removeJudgeNotification,
+  removePendingJudgeNotification,
   claimJudgeNotificationOnce,
   OJ_NOTIFICATION_SETTINGS_EVENT
 } from '@/common/notificationSettings';
@@ -991,9 +992,11 @@ export default {
         for (const entry of queue) {
           if ((document.visibilityState !== 'visible' && !canPollInBackground) || this._isNavBarDestroying || getSelectedOj() !== origin) break;
           if (entry.createdAt && Date.now() - entry.createdAt > 7 * 24 * 60 * 60 * 1000) {
-            removeJudgeNotification(origin, entry.submitId);
+            if (entry.submitId) removeJudgeNotification(origin, entry.submitId);
+            else removePendingJudgeNotification(origin, entry.clientId);
             continue;
           }
+          if (!entry.submitId) continue;
           try {
             const response = await api.getSubmission(entry.submitId);
             const submission = response && response.data && response.data.data && response.data.data.submission;
@@ -1030,7 +1033,7 @@ export default {
                 });
                 notification.onclick = () => {
                   window.focus();
-                  window.open(href, '_blank');
+                  this.$router.push(href).catch(() => {});
                   notification.close();
                 };
                 sentToSystem = true;
@@ -1041,7 +1044,13 @@ export default {
               if (accepted) messageParts.push(this.$createElement('strong', congratulations));
               messageParts.push(this.$createElement('span', resultMessage));
               messageParts.push(this.$createElement('a', {
-                attrs: { href, target: '_blank', rel: 'noopener noreferrer' },
+                attrs: { href },
+                on: {
+                  click: (event) => {
+                    event.preventDefault();
+                    this.$router.push(href).catch(() => {});
+                  }
+                },
                 style: { display: 'block', marginTop: '4px' }
               }, this.$t('m.Notification_OpenJudgeDetails', { submitId: entry.submitId })));
               this.$notify[accepted ? 'success' : 'error']({
