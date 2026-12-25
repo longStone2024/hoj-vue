@@ -3208,7 +3208,6 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-left: auto;
   padding-left: 8px;
   color: #409eff;
   cursor: pointer;

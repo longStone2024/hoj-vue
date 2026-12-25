@@ -1,5 +1,5 @@
 <template>
-  <div class="problem-list">
+  <el-card class="problem-list">
     <vxe-table
       border="inner"
       stripe
@@ -144,7 +144,7 @@
         </template>
       </vxe-table-column>
     </vxe-table>
-  </div>
+  </el-card>
 </template>
 
 <script>

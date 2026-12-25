@@ -51,11 +51,11 @@
             </div>
             <div class="window-filter">
               <span class="filter-label">{{ $t('m.OICompetition_Window') }}</span>
-              <el-radio-group v-model="windowFilter" size="small" @change="loadRank">
-                <el-radio-button label="ALL">{{ $t('m.OICompetition_All') }}</el-radio-button>
-                <el-radio-button label="TODAY">{{ $t('m.OICompetition_Today') }}</el-radio-button>
-                <el-radio-button label="D7">{{ $t('m.OICompetition_D7') }}</el-radio-button>
-                <el-radio-button label="D30">{{ $t('m.OICompetition_D30') }}</el-radio-button>
+              <el-radio-group :value="mode" v-model="windowFilter" size="small" @change="loadRank">
+                <el-radio label="ALL">{{ $t('m.OICompetition_All') }}</el-radio>
+                <el-radio label="TODAY">{{ $t('m.OICompetition_Today') }}</el-radio>
+                <el-radio label="D7">{{ $t('m.OICompetition_D7') }}</el-radio>
+                <el-radio label="D30">{{ $t('m.OICompetition_D30') }}</el-radio>
               </el-radio-group>
             </div>
           </div>
@@ -240,7 +240,7 @@ export default {
 </script>
 
 <style scoped>
-.oi-competition-page { max-width: 1440px; margin: 0 auto; padding: 0 8px 24px; color: var(--hoj-text, #303133); }
+.oi-competition-page { margin: 0 auto; padding: 0 8px 24px; color: var(--hoj-text, #303133); }
 .competition-heading-card, .competition-filter-card, .competition-table-card { border-radius: 12px; }
 .competition-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .competition-heading h1 { margin: 0; font-size: 22px; font-weight: 700; }
