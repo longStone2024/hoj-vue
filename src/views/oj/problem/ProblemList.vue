@@ -372,6 +372,7 @@
 <script>
 import { mapGetters } from 'vuex';
 import api from '@/common/api';
+import storage from '@/common/storage';
 import {
   JUDGE_STATUS,
   JUDGE_STATUS_RESERVE,
@@ -755,14 +756,16 @@ export default {
         const seenKey = `hoj:growth-daily-seen:${getSelectedOj() || 'default'}:${daily.uid || 'me'}:${daily.day}`;
         let alreadySeen = false;
         try {
-          alreadySeen = localStorage.getItem(seenKey) === '1';
+          const seenValue = storage.get(seenKey);
+          alreadySeen = seenValue === '1' || seenValue === 1 || seenValue === true;
         } catch (error) {
-          // Continue without persisting the once-per-day dialog state.
+          // Continue without persisted once-per-day state if browser storage is unavailable.
         }
         if (!alreadySeen && daily.state === 'OPEN') {
           this.dailyDialogVisible = true;
           try {
-            localStorage.setItem(seenKey, '1');
+            // Store this in the selected OJ profile: localStorage.clear() runs on logout/OJ changes.
+            storage.set(seenKey, '1');
           } catch (error) {
             // The recommendation remains available from its button.
           }
