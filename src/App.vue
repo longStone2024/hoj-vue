@@ -127,12 +127,37 @@
       </div>
     </div>
     </div>
+    <el-dialog
+      v-if="frontendReleaseNotes"
+      :title="frontendReleaseNotes.title"
+      :visible.sync="frontendUpdateDialogVisible"
+      class="frontend-release-dialog"
+      width="560px"
+      append-to-body
+      :close-on-click-modal="false"
+    >
+      <div class="frontend-release-notes">
+        <el-tag type="info" effect="plain">{{ frontendReleaseNotes.versionLabel }}: {{ frontendVersion }}</el-tag>
+        <p>{{ frontendReleaseNotes.intro }}</p>
+        <ul>
+          <li v-for="(item, index) in frontendReleaseNotes.items" :key="index">{{ item }}</li>
+        </ul>
+      </div>
+      <span slot="footer">
+        <el-button type="primary" @click="frontendUpdateDialogVisible = false">{{ frontendReleaseNotes.dismissText }}</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import NavBar from "@/components/oj/common/NavBar";
-import { getSelectedOj } from '@/common/oj';
+import {
+  getSelectedOj,
+  VUE_FRONTEND_VERSION,
+  VUE_FRONTEND_VERSION_KEY,
+  getVueFrontendReleaseNotes
+} from '@/common/oj';
 import { getDifficultyConfig } from '@/common/difficulty';
 import { refreshSmartHojStyles, removeSmartHojStyles } from '@/common/smartHoj';
 import { applyTheme } from '@/common/theme';
@@ -152,6 +177,9 @@ export default {
       isAdminView: false,
       showFooter: true,
       languages:[],
+      frontendVersion: VUE_FRONTEND_VERSION,
+      frontendUpdateDialogVisible: false,
+      frontendReleaseNotes: null,
     };
   },
   methods: {
@@ -161,6 +189,23 @@ export default {
       applyTheme(activeOrigin || undefined)
       if (activeOrigin) refreshSmartHojStyles(activeOrigin)
       else removeSmartHojStyles()
+    },
+    checkVueFrontendVersion() {
+      if (!this.selectedOj) return
+      try {
+        const storedVersion = localStorage.getItem(VUE_FRONTEND_VERSION_KEY) || ''
+        if (storedVersion && storedVersion >= this.frontendVersion) return
+        localStorage.setItem(VUE_FRONTEND_VERSION_KEY, this.frontendVersion)
+      } catch (error) {
+        return
+      }
+      this.frontendReleaseNotes = getVueFrontendReleaseNotes(this.webLanguage)
+      this.frontendUpdateDialogVisible = true
+    },
+    onOjSelectionChange(event) {
+      const selected = event && typeof event.detail === 'string' ? event.detail : getSelectedOj()
+      this.selectedOj = selected || ''
+      if (this.selectedOj) this.checkVueFrontendVersion()
     },
     onThemePreferenceChange(event) {
       if (event.key === 'hoj:theme-preference') {
@@ -302,6 +347,7 @@ export default {
     if (this.selectedOj) {
       getDifficultyConfig(this.selectedOj)
       this.autoChangeLanguge();
+      this.$nextTick(() => this.checkVueFrontendVersion());
       this.getWebsiteConfig();
     }
   },
@@ -313,6 +359,18 @@ export default {
 </script>
 
 <style>
+.frontend-release-notes {
+  color: var(--hoj-text, #303133);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.frontend-release-notes p { margin: 16px 0 8px; }
+.frontend-release-notes ul { margin: 0; padding-left: 22px; }
+.frontend-release-notes li { margin: 7px 0; }
+@media (max-width: 620px) {
+  .frontend-release-dialog { width: calc(100% - 32px) !important; }
+}
+
 * {
   -webkit-box-sizing: border-box;
   -moz-box-sizing: border-box;

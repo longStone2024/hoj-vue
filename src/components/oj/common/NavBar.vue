@@ -63,6 +63,9 @@
               ></i
               ><span class="navbar-menu-label">{{ $t('m.NavBar_Group') }}</span></el-menu-item
             >
+            <el-menu-item v-if="oiCompetitionFeatureEnabled" index="/oi-competition">
+              <i class="el-icon-medal"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Competition') }}</span>
+            </el-menu-item>
             <el-menu-item v-if="wikiFeatureEnabled" index="/oiwiki"><i class="el-icon-reading"></i><span class="navbar-menu-label">{{ $t('m.Feature_AlgorithmLearning') }}</span></el-menu-item>
             <el-submenu index="about" popper-class="hoj-navbar-dropdown">
               <template slot="title"
@@ -590,6 +593,17 @@
           </mu-list-item>
 
           <mu-list-item
+            v-if="oiCompetitionFeatureEnabled"
+            button
+            to="/oi-competition"
+            @click="opendrawer = !opendrawer"
+            active-class="mobile-menu-active"
+          >
+            <mu-list-item-action><mu-icon value=":el-icon-medal" size="24"></mu-icon></mu-list-item-action>
+            <mu-list-item-title>{{ $t('m.NavBar_Competition') }}</mu-list-item-title>
+          </mu-list-item>
+
+          <mu-list-item
             v-if="wikiFeatureEnabled"
             button
             to="/oiwiki"
@@ -695,6 +709,10 @@ import {
   claimJudgeNotificationOnce,
   OJ_NOTIFICATION_SETTINGS_EVENT
 } from '@/common/notificationSettings';
+
+const NAVBAR_COLLAPSE_BUFFER = 72;
+const NAVBAR_EXPAND_BUFFER = 128;
+
 export default {
   components: {
     Login,
@@ -775,6 +793,7 @@ export default {
   data() {
     return {
       mentionFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'mentionMe'),
+      oiCompetitionFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'oiCompetition'),
       wikiFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'algorithmLearning'),
       problemFavoriteFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'problemFavorite'),
       navbarAutoFitEnabled: getPageRepairConfig(getSelectedOj()).navbarAutoFit,
@@ -797,6 +816,7 @@ export default {
     ...mapActions(['changeModalStatus']),
     refreshSpecialFeatureFlags() {
       this.mentionFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'mentionMe');
+      this.oiCompetitionFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'oiCompetition');
       this.wikiFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'algorithmLearning');
       this.problemFavoriteFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'problemFavorite');
       this.$nextTick(this.scheduleNavFitCheck);
@@ -812,7 +832,7 @@ export default {
       if (this.mobileNar) {
         const isMobileMode = this.navbarAutoFitEnabled && this.navbarAutoFitMode === 'mobile';
         if (isMobileMode && this._desktopNavRequiredWidth &&
-          screenWidth < Math.max(992, this._desktopNavRequiredWidth + 16)) return;
+          screenWidth < Math.max(992, this._desktopNavRequiredWidth + NAVBAR_EXPAND_BUFFER)) return;
         this.setMobileNavMode(false);
       }
 
@@ -861,19 +881,45 @@ export default {
       const header = document.getElementById('header');
       const menu = header && header.querySelector('.hoj-navbar__menu');
       if (!menu) return null;
-      const wasCollapsed = menu.classList.contains('el-menu--collapse');
-      if (wasCollapsed !== collapsed) menu.classList.toggle('el-menu--collapse', collapsed);
-      const visibleItems = Array.from(menu.children).filter((item) => {
-        const style = window.getComputedStyle(item);
-        return style.display !== 'none' && style.visibility !== 'hidden' && item.getBoundingClientRect().width > 0;
-      });
-      const requiredWidth = visibleItems.reduce((width, item) => {
-        const style = window.getComputedStyle(item);
-        return width + item.getBoundingClientRect().width +
-          (parseFloat(style.marginLeft) || 0) + (parseFloat(style.marginRight) || 0);
-      }, 0) + 16;
+
+      // Measure a hidden clone instead of toggling the live Element menu's
+      // collapse class. Mutating the observed menu to measure it can trigger
+      // ResizeObserver while the fit check is running and cause a collapse loop.
       const availableWidth = menu.getBoundingClientRect().width;
-      if (wasCollapsed !== collapsed) menu.classList.toggle('el-menu--collapse', wasCollapsed);
+      if (!availableWidth) return null;
+      const measureMenu = menu.cloneNode(true);
+      measureMenu.classList.toggle('el-menu--collapse', collapsed);
+      measureMenu.setAttribute('aria-hidden', 'true');
+      measureMenu.style.setProperty('position', 'absolute');
+      measureMenu.style.setProperty('left', '-10000px');
+      measureMenu.style.setProperty('top', '0');
+      measureMenu.style.setProperty('visibility', 'hidden');
+      measureMenu.style.setProperty('pointer-events', 'none');
+      measureMenu.style.setProperty('width', `${availableWidth}px`, 'important');
+      measureMenu.style.setProperty('max-width', 'none', 'important');
+      measureMenu.style.setProperty('box-sizing', 'border-box');
+      header.appendChild(measureMenu);
+
+      let requiredWidth = 0;
+      try {
+        const visibleItems = Array.from(measureMenu.children).filter((item) => {
+          const style = window.getComputedStyle(item);
+          return style.display !== 'none' && style.visibility !== 'hidden' && item.getBoundingClientRect().width > 0;
+        });
+        const menuStyle = window.getComputedStyle(measureMenu);
+        const itemWidths = visibleItems.reduce((width, item) => {
+          const style = window.getComputedStyle(item);
+          return width + item.getBoundingClientRect().width +
+            (parseFloat(style.marginLeft) || 0) + (parseFloat(style.marginRight) || 0);
+        }, 0);
+        const gap = parseFloat(menuStyle.columnGap || menuStyle.gap) || 0;
+        const horizontalPadding = (parseFloat(menuStyle.paddingLeft) || 0) + (parseFloat(menuStyle.paddingRight) || 0);
+        const summedWidth = itemWidths + Math.max(0, visibleItems.length - 1) * gap + horizontalPadding;
+        const overflowWidth = measureMenu.scrollWidth > availableWidth ? measureMenu.scrollWidth : 0;
+        requiredWidth = Math.max(summedWidth, overflowWidth);
+      } finally {
+        header.removeChild(measureMenu);
+      }
       return { requiredWidth: Math.ceil(requiredWidth), availableWidth };
     },
     checkDesktopNavFit() {
@@ -890,13 +936,16 @@ export default {
         this.setMenuCollapsed(true);
       } else if (this.navbarAutoFitMode === 'mobile') {
         this.setMenuCollapsed(false);
-        if (normalMetrics.requiredWidth > normalMetrics.availableWidth + 1) {
+        if (normalMetrics.requiredWidth + NAVBAR_COLLAPSE_BUFFER > normalMetrics.availableWidth) {
           this.setMobileNavMode(true);
         }
-      } else if (normalMetrics.requiredWidth > normalMetrics.availableWidth + 1) {
+      } else if (this.isMenuCollapsed) {
+        // Use separate collapse/expand thresholds to prevent threshold chatter.
+        if (normalMetrics.requiredWidth + NAVBAR_EXPAND_BUFFER <= normalMetrics.availableWidth) {
+          this.setMenuCollapsed(false);
+        }
+      } else if (normalMetrics.requiredWidth + NAVBAR_COLLAPSE_BUFFER > normalMetrics.availableWidth) {
         this.setMenuCollapsed(true);
-      } else {
-        this.setMenuCollapsed(false);
       }
     },
     refreshPageRepairSettings() {
@@ -983,7 +1032,10 @@ export default {
         typeof window !== 'undefined' && 'Notification' in window &&
         window.Notification.permission === 'granted';
       const canPollInBackground = systemNotificationReady && settings.keepActive;
-      if (!settings.judgeResult || (document.visibilityState !== 'visible' && !canPollInBackground)) return;
+      const growthNotificationsEnabled = settings.growthNotification &&
+        isOjSpecialFeatureEnabled(origin, 'badgeDisplay');
+      const hasNotificationFeatureEnabled = settings.judgeResult || growthNotificationsEnabled;
+      if (!hasNotificationFeatureEnabled || (document.visibilityState !== 'visible' && !canPollInBackground)) return;
       const queue = getJudgeNotificationQueue(origin);
       if (!queue.length) return;
 
@@ -991,6 +1043,7 @@ export default {
       try {
         for (const entry of queue) {
           if ((document.visibilityState !== 'visible' && !canPollInBackground) || this._isNavBarDestroying || getSelectedOj() !== origin) break;
+          if (entry.awaitingResult) continue;
           if (entry.createdAt && Date.now() - entry.createdAt > 7 * 24 * 60 * 60 * 1000) {
             if (entry.submitId) removeJudgeNotification(origin, entry.submitId);
             else removePendingJudgeNotification(origin, entry.clientId);
@@ -1013,53 +1066,74 @@ export default {
             ];
             if (pendingStatuses.includes(statusCode)) continue;
 
-            if (!await claimJudgeNotificationOnce(origin, entry.submitId)) continue;
             const accepted = statusCode === JUDGE_STATUS_RESERVE.ac || statusCode === 'ac' || statusCode === 'Accepted';
-            const statusInfo = JUDGE_STATUS[String(statusCode)];
-            const statusText = statusInfo ? statusInfo.short : String(statusCode);
-            const title = this.$t(accepted ? 'm.Notification_JudgeAcceptedTitle' : 'm.Notification_JudgeFailedTitle');
-            const resultMessage = this.$t('m.Notification_JudgeResultMessage', {
-              problemId: entry.problemId || this.$t('m.Notification_UnknownProblem'),
-              status: statusText
-            });
-            const congratulations = accepted ? this.$t('m.Notification_Congratulations') : '';
-            const href = entry.href || `/submission-detail/${encodeURIComponent(entry.submitId)}`;
-            let sentToSystem = false;
-            if (systemNotificationReady) {
+            let growthFeedback = null;
+            if (accepted && growthNotificationsEnabled) {
               try {
-                const notification = new window.Notification(title, {
-                  body: `${congratulations}${congratulations ? ' ' : ''}${resultMessage} (${this.$t('m.Notification_OpenJudgeDetails', { submitId: entry.submitId })})`,
-                  tag: `hoj-judge-result-${entry.submitId}`
-                });
-                notification.onclick = () => {
-                  window.focus();
-                  this.$router.push(href).catch(() => {});
-                  notification.close();
-                };
-                sentToSystem = true;
-              } catch (error) {}
+                const feedbackResponse = await api.getGrowthFeedback(entry.submitId);
+                const feedbackBody = feedbackResponse && feedbackResponse.data;
+                const feedbackData = feedbackBody && feedbackBody.data ? feedbackBody.data : feedbackBody;
+                if (feedbackData && feedbackData.state === 'READY') growthFeedback = feedbackData;
+              } catch (error) {
+                // Judge result notification can still be delivered if growth feedback is unavailable.
+              }
             }
-            if (!sentToSystem) {
-              const messageParts = [];
-              if (accepted) messageParts.push(this.$createElement('strong', congratulations));
-              messageParts.push(this.$createElement('span', resultMessage));
-              messageParts.push(this.$createElement('a', {
-                attrs: { href },
-                on: {
-                  click: (event) => {
-                    event.preventDefault();
-                    this.$router.push(href).catch(() => {});
-                  }
-                },
-                style: { display: 'block', marginTop: '4px' }
-              }, this.$t('m.Notification_OpenJudgeDetails', { submitId: entry.submitId })));
-              this.$notify[accepted ? 'success' : 'error']({
-                title,
-                message: this.$createElement('div', messageParts),
-                position: 'bottom-right',
-                duration: 8000
+
+            // A resubmit can replace this queue entry while either request is in
+            // flight. Ignore the old snapshot instead of notifying for an old cycle.
+            const currentEntry = getJudgeNotificationQueue(origin)
+              .find(item => String(item.submitId) === String(entry.submitId));
+            if (!currentEntry || currentEntry.awaitingResult || currentEntry.cycleId !== entry.cycleId) continue;
+            if (!await claimJudgeNotificationOnce(origin, entry.submitId, entry.cycleId)) continue;
+
+            const href = entry.href || `/submission-detail/${encodeURIComponent(entry.submitId)}`;
+            if (settings.judgeResult) {
+              const statusInfo = JUDGE_STATUS[String(statusCode)];
+              const statusText = statusInfo ? statusInfo.short : String(statusCode);
+              const title = this.$t(accepted ? 'm.Notification_JudgeAcceptedTitle' : 'm.Notification_JudgeFailedTitle');
+              const resultMessage = this.$t('m.Notification_JudgeResultMessage', {
+                problemId: entry.problemId || this.$t('m.Notification_UnknownProblem'),
+                status: statusText
               });
+              const congratulations = accepted ? this.$t('m.Notification_Congratulations') : '';
+              let sentToSystem = false;
+              if (systemNotificationReady) {
+                try {
+                  const notification = new window.Notification(title, {
+                    body: `${congratulations}${congratulations ? ' ' : ''}${resultMessage} (${this.$t('m.Notification_OpenJudgeDetails', { submitId: entry.submitId })})`,
+                    tag: `hoj-judge-result-${entry.submitId}`
+                  });
+                  notification.onclick = () => {
+                    window.focus();
+                    this.$router.push(href).catch(() => {});
+                    notification.close();
+                  };
+                  sentToSystem = true;
+                } catch (error) {}
+              }
+              if (!sentToSystem) {
+                const messageParts = [];
+                if (accepted) messageParts.push(this.$createElement('strong', congratulations));
+                messageParts.push(this.$createElement('span', resultMessage));
+                messageParts.push(this.$createElement('a', {
+                  attrs: { href },
+                  on: {
+                    click: (event) => {
+                      event.preventDefault();
+                      this.$router.push(href).catch(() => {});
+                    }
+                  },
+                  style: { display: 'block', marginTop: '4px' }
+                }, this.$t('m.Notification_OpenJudgeDetails', { submitId: entry.submitId })));
+                this.$notify[accepted ? 'success' : 'error']({
+                  title,
+                  message: this.$createElement('div', messageParts),
+                  position: 'bottom-right',
+                  duration: 8000
+                });
+              }
             }
+            if (growthFeedback) this.notifyGrowthFeedback(growthFeedback, entry, href, systemNotificationReady);
           } catch (error) {
             // Keep the queued submission and retry while this page remains active.
           }
@@ -1067,6 +1141,68 @@ export default {
       } finally {
         this._judgeNotificationPolling = false;
       }
+    },
+    notifyGrowthFeedback(feedback, entry, href, systemNotificationReady) {
+      if (!feedback || feedback.state !== 'READY') return;
+      const messages = [];
+      const badges = Array.isArray(feedback.badges) ? feedback.badges.filter(Boolean) : [];
+      if (badges.length) {
+        const badgeNames = badges.map(code => {
+          const key = `m.Growth_Badge_${code}`;
+          return this.$te(key) ? this.$t(key) : String(code);
+        });
+        messages.push(this.$t('m.Notification_GrowthBadges', { badges: badgeNames.join(', ') }));
+      }
+      const levelUp = Number(feedback.levelUp);
+      const firstXp = Number(feedback.firstXp);
+      const dailyXp = Number(feedback.dailyXp);
+      if (Number.isFinite(levelUp) && levelUp !== 0) {
+        messages.push(this.$t('m.Notification_GrowthLevelUp', { count: levelUp }));
+      }
+      if (Number.isFinite(firstXp) && firstXp !== 0) {
+        messages.push(this.$t('m.Notification_GrowthFirstXp', { count: firstXp }));
+      }
+      if (Number.isFinite(dailyXp) && dailyXp !== 0) {
+        messages.push(this.$t('m.Notification_GrowthDailyXp', { count: dailyXp }));
+      }
+      if (!messages.length) return;
+
+      const title = this.$t('m.Notification_GrowthTitle');
+      const detailLink = this.$t('m.Notification_OpenJudgeDetails', { submitId: entry.submitId });
+      if (systemNotificationReady) {
+        try {
+          const notification = new window.Notification(title, {
+            body: `${messages.join('\n')}\n${detailLink}`,
+            tag: `hoj-growth-feedback-${entry.submitId}`
+          });
+          notification.onclick = () => {
+            window.focus();
+            this.$router.push(href).catch(() => {});
+            notification.close();
+          };
+          return;
+        } catch (error) {}
+      }
+
+      const content = messages.map((message, index) => this.$createElement('div', {
+        key: `growth-message-${index}`,
+        style: { marginBottom: index === messages.length - 1 ? '6px' : '3px' }
+      }, message));
+      content.push(this.$createElement('a', {
+        attrs: { href },
+        on: {
+          click: (event) => {
+            event.preventDefault();
+            this.$router.push(href).catch(() => {});
+          }
+        }
+      }, detailLink));
+      this.$notify.info({
+        title,
+        message: this.$createElement('div', content),
+        position: 'bottom-right',
+        duration: 10000
+      });
     },
     startUnreadMessagePolling(runImmediately) {
       clearInterval(this.msgTimer);

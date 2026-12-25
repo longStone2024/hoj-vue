@@ -317,10 +317,49 @@
               </el-collapse>
             </el-col>
           </el-row>
-          <el-button long id="pick-one" @click="pickone">
-            <i class="fa fa-random"></i>
-            {{ $t('m.Pick_a_random_question') }}
-          </el-button>
+          <div class="problem-list-extra-actions">
+            <el-button id="pick-one" @click="pickone">
+              <i class="fa fa-random"></i>
+              {{ $t('m.Pick_a_random_question') }}
+            </el-button>
+            <el-tag
+              v-if="dailyRecommendation && dailyRecommendation.state === 'DONE'"
+              id="growth-daily-completed"
+              type="success"
+              effect="plain"
+              :title="$t('m.Growth_Daily_Completed')"
+              :aria-label="$t('m.Growth_Daily_Completed')"
+            ><i class="el-icon-circle-check"></i> {{ dailyRecommendation.points }} XP</el-tag>
+            <el-button
+              v-else-if="dailyRecommendation && dailyRecommendation.state === 'OPEN'"
+              id="growth-daily-problem"
+              type="success"
+              plain
+              :loading="dailyLoading"
+              @click="openDailyDialog"
+            >
+              <i class="el-icon-medal"></i>
+              {{ $t('m.Growth_Daily_Title') }} · {{ dailyRecommendation.points }} XP
+            </el-button>
+          </div>
+          <el-dialog
+            :title="$t('m.Growth_Daily_DialogTitle')"
+            :visible.sync="dailyDialogVisible"
+            width="460px"
+            append-to-body
+          >
+            <div v-if="dailyRecommendation" class="growth-daily-dialog-content">
+              <h3>{{ dailyRecommendation.title }}</h3>
+              <p><strong>{{ $t('m.Growth_Daily_Reason') }}：</strong>{{ dailyRecommendation.reason }}</p>
+              <p><strong>{{ $t('m.Growth_Daily_Date') }}：</strong>{{ dailyRecommendation.day }}</p>
+              <p><strong>{{ $t('m.Growth_Daily_Reset') }}：</strong>{{ dailyResetCountdown }}</p>
+              <el-tag type="success" effect="plain">+{{ dailyRecommendation.points }} XP</el-tag>
+            </div>
+            <span slot="footer" class="dialog-footer">
+              <el-button @click="dailyDialogVisible = false">{{ $t('m.Cancel') }}</el-button>
+              <el-button type="primary" @click="goToDailyProblem">{{ $t('m.Growth_Daily_Start') }}</el-button>
+            </span>
+          </el-dialog>
         </template>
         <template v-else>
           <el-empty :description="$t('m.No_Data')"></el-empty>
@@ -344,6 +383,7 @@ import 'element-ui/lib/theme-chalk/display.css';
 import Pagination from '@/components/oj/common/Pagination';
 import { getSelectedOj } from '@/common/oj';
 import { getPageRepairConfig, PAGE_REPAIR_SETTINGS_EVENT } from '@/common/pageRepair';
+import { isOjSpecialFeatureEnabled, OJ_SPECIAL_FEATURES_SETTINGS_EVENT } from '@/common/ojSpecialFeatures';
 export default {
   name: 'ProblemList',
   components: {
@@ -363,6 +403,12 @@ export default {
       limit: 30,
       total: 100,
       isGetStatusOk: false,
+      pointsSystemEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'badgeDisplay'),
+      dailyRecommendation: null,
+      dailyLoading: false,
+      dailyDialogVisible: false,
+      dailySecondsLeft: 0,
+      dailyCountdownTimer: null,
       loadings: {
         table: true,
         tag: true,
@@ -392,6 +438,7 @@ export default {
   },
   created() {
     this.init();
+    window.addEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.updatePointsSystemState);
   },
 
   mounted() {
@@ -421,9 +468,12 @@ export default {
       this.loadings.table = false;
     }, 200);
     this.getData();
+    if (this.isAuthenticated && this.pointsSystemEnabled) this.loadGrowthDaily();
   },
   beforeDestroy() {
+    window.removeEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.updatePointsSystemState);
     window.removeEventListener(PAGE_REPAIR_SETTINGS_EVENT, this.refreshDefaultTagVisibility);
+    if (this.dailyCountdownTimer) clearInterval(this.dailyCountdownTimer);
   },
   methods: {
     init() {
@@ -669,6 +719,78 @@ export default {
       this.query.currentPage = 1;
       this.pushRouter();
     },
+    updatePointsSystemState() {
+      this.pointsSystemEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'badgeDisplay');
+      if (this.pointsSystemEnabled) {
+        if (this.isAuthenticated) this.loadGrowthDaily();
+      } else {
+        this.dailyRecommendation = null;
+        this.dailyDialogVisible = false;
+        if (this.dailyCountdownTimer) clearInterval(this.dailyCountdownTimer);
+        this.dailyCountdownTimer = null;
+      }
+    },
+    async loadGrowthDaily() {
+      if (!this.isAuthenticated || !this.pointsSystemEnabled || this.dailyLoading) return;
+      this.dailyLoading = true;
+      try {
+        const growthResponse = await api.getMyGrowth();
+        const growth = growthResponse && growthResponse.data && growthResponse.data.data;
+        if (!this.pointsSystemEnabled || !growth || growth.enabled !== true) return;
+        const response = await api.getGrowthDaily();
+        const body = response && response.data;
+        const daily = body && body.data ? body.data : body;
+        if (!this.pointsSystemEnabled || !daily || !daily.problemId || !['OPEN', 'DONE'].includes(daily.state)) return;
+        this.dailyRecommendation = daily;
+        if (daily.state === 'OPEN') this.dailySecondsLeft = Math.max(0, Number(daily.secondsLeft) || 0);
+        if (this.dailyCountdownTimer) clearInterval(this.dailyCountdownTimer);
+        this.dailyCountdownTimer = daily.state === 'OPEN' ? setInterval(() => {
+          if (this.dailySecondsLeft > 0) this.dailySecondsLeft -= 1;
+          else {
+            clearInterval(this.dailyCountdownTimer);
+            this.dailyCountdownTimer = null;
+          }
+        }, 1000) : null;
+
+        const seenKey = `hoj:growth-daily-seen:${getSelectedOj() || 'default'}:${daily.uid || 'me'}:${daily.day}`;
+        let alreadySeen = false;
+        try {
+          alreadySeen = localStorage.getItem(seenKey) === '1';
+        } catch (error) {
+          // Continue without persisting the once-per-day dialog state.
+        }
+        if (!alreadySeen && daily.state === 'OPEN') {
+          this.dailyDialogVisible = true;
+          try {
+            localStorage.setItem(seenKey, '1');
+          } catch (error) {
+            // The recommendation remains available from its button.
+          }
+        }
+      } catch (error) {
+        // Daily growth recommendations are optional; keep the problem list usable if unavailable.
+      } finally {
+        this.dailyLoading = false;
+      }
+    },
+    openDailyDialog() {
+      this.dailyDialogVisible = true;
+    },
+    goToDailyProblem() {
+      if (!this.dailyRecommendation) return;
+      this.dailyDialogVisible = false;
+      this.getProblemUri(this.dailyRecommendation.problemId);
+    },
+    formatDailyCountdown() {
+      let seconds = Math.max(0, this.dailySecondsLeft);
+      const days = Math.floor(seconds / 86400);
+      seconds %= 86400;
+      const hours = Math.floor(seconds / 3600);
+      const minutes = Math.floor((seconds % 3600) / 60);
+      const remainder = seconds % 60;
+      const clock = [hours, minutes, remainder].map(value => String(value).padStart(2, '0')).join(':');
+      return days ? `${days}${this.$t('m.Growth_Daily_Days')} ${clock}` : clock;
+    },
     pickone() {
       api.pickone().then((res) => {
         myMessage.success(this.$i18n.t('m.Good_luck_to_you'));
@@ -730,6 +852,9 @@ export default {
   },
   computed: {
     ...mapGetters(['isAuthenticated']),
+    dailyResetCountdown() {
+      return this.formatDailyCountdown();
+    },
     OJName() {
       if (this.query.oj == 'Mine' || !this.$route.query.oj) {
         return this.$i18n.t('m.My_OJ');
@@ -766,6 +891,12 @@ export default {
       if (newVal === true) {
         this.init();
         this.getData();
+        if (this.pointsSystemEnabled) this.loadGrowthDaily();
+      } else {
+        this.dailyRecommendation = null;
+        this.dailyDialogVisible = false;
+        if (this.dailyCountdownTimer) clearInterval(this.dailyCountdownTimer);
+        this.dailyCountdownTimer = null;
       }
     },
   },
@@ -824,8 +955,30 @@ section {
 /deep/ .vxe-input {
   width: 100%;
 }
-#pick-one {
+.problem-list-extra-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-top: 10px;
+}
+#pick-one,
+#growth-daily-problem {
+  margin: 0;
+}
+.growth-daily-dialog-content h3 {
+  margin: 0 0 14px;
+  color: var(--hoj-text, #303133);
+}
+.growth-daily-dialog-content p {
+  line-height: 1.6;
+  margin: 10px 0;
+}
+@media only screen and (max-width: 520px) {
+  .problem-list-extra-actions > .el-button {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
 }
 /deep/ .el-card__header {
   border-bottom: 0px;

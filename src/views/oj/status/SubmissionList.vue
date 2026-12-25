@@ -509,6 +509,14 @@ import {
 import utils from "@/common/utils";
 import Pagination from "@/components/oj/common/Pagination";
 import myMessage from "@/common/message";
+import { getSelectedOj } from "@/common/oj";
+import {
+  getNotificationSettings,
+  requeueJudgeNotification,
+  activateRequeuedJudgeNotification,
+  removeJudgeNotification
+} from "@/common/notificationSettings";
+import { isOjSpecialFeatureEnabled } from "@/common/ojSpecialFeatures";
 import "element-ui/lib/theme-chalk/display.css";
 export default {
   name: "submissionList",
@@ -624,7 +632,20 @@ export default {
       return utils.submissionLengthFormat(length);
     },
     reSubmit(row) {
+      const notificationOrigin = getSelectedOj();
+      const notificationSettings = getNotificationSettings(notificationOrigin);
+      const queueJudgeResult = notificationSettings.judgeResult || (
+        notificationSettings.growthNotification &&
+        isOjSpecialFeatureEnabled(notificationOrigin, 'badgeDisplay')
+      );
+      if (queueJudgeResult) {
+        requeueJudgeNotification(notificationOrigin, {
+          submitId: row.submitId,
+          problemId: row.displayId || row.problemId || row.problemID || row.pid
+        });
+      }
       api.reSubmitRemoteJudge(row.submitId).then((res) => {
+        if (queueJudgeResult) activateRequeuedJudgeNotification(notificationOrigin, row.submitId);
         let xTable = this.$refs.xTable;
         // 重新提交开始，需要将该提交的部分参数初始化
         row.status = res.data.data.status;
@@ -647,6 +668,8 @@ export default {
           // 如果当前未开启自动检查提交状态的定时任务，则开启
           this.checkSubmissionsStatus();
         }
+      }, () => {
+        if (queueJudgeResult) removeJudgeNotification(notificationOrigin, row.submitId);
       });
     },
     getSubmissions() {

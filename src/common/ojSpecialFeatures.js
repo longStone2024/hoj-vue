@@ -14,6 +14,7 @@ export const OJ_SPECIAL_FEATURES = [
   { key: 'mentionMe', labelKey: 'Mention_Me' },
   { key: 'submissionPageJump', labelKey: 'Feature_SubmissionPaginationFix' },
   { key: 'attemptedProblems', labelKey: 'Feature_AttemptedProblems' },
+  { key: 'oiCompetition', labelKey: 'Feature_OICompetition' },
   { key: 'algorithmLearning', labelKey: 'Feature_AlgorithmLearning' }
 ]
 
