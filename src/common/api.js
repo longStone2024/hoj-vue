@@ -347,8 +347,46 @@ const ojApi = {
     return ajax('/api/ai-guide/status', 'get', { params: { pid } })
   },
 
+  getDebugProblemStatus(pid) {
+    return ajax(`/api/debug/problem/${encodeURIComponent(pid)}/status`, 'get')
+  },
+
+  createDebugSession(pid) {
+    return ajax('/api/debug/session', 'post', { data: { pid } })
+  },
+
+  getDebugSessionDiagnosis(sessionId) {
+    return ajax(`/api/debug/session/${encodeURIComponent(sessionId)}/diagnosis`, 'get')
+  },
+
+  sendDebugSessionFeedback(sessionId, userAnswer) {
+    return ajax(`/api/debug/session/${encodeURIComponent(sessionId)}/feedback`, 'post', { data: { userAnswer } })
+  },
+
+  getDebugSessionDeepDiagnosis(sessionId) {
+    return ajax(`/api/debug/session/${encodeURIComponent(sessionId)}/deep-diagnosis`, 'get')
+  },
+
   getMyGrowth() {
     return ajax('/api/growth/me', 'get')
+  },
+
+  getGrowthDaily() {
+    return ajax('/api/growth/daily', 'get')
+  },
+
+  getGrowthFeedback(submitId) {
+    return ajax('/api/growth/feedback', 'get', { params: { submitId } })
+  },
+
+  getOiMePermissions() {
+    return ajax('/api/oi/me/permissions', 'get')
+  },
+
+  getOiGradeCfRank(gradeId, windowName = 'ALL', page = 1, limit = 1000) {
+    return ajax(`/api/oi/grades/${encodeURIComponent(gradeId)}/cf/rank`, 'get', {
+      params: { window: windowName, page, limit }
+    })
   },
 
   updateGrowthPreferences(showcase) {

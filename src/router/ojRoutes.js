@@ -11,6 +11,7 @@ import ContestList from "@/views/oj/contest/ContestList.vue"
 import Problem from "@/views/oj/problem/Problem.vue"
 import ACMRank from "@/views/oj/rank/ACMRank.vue"
 import OIRank from "@/views/oj/rank/OIRank.vue"
+import OICompetition from "@/views/oj/rank/OICompetition.vue"
 import ContestDetails from "@/views/oj/contest/ContestDetails.vue"
 import ACMScoreBoard from "@/views/oj/contest/outside/ACMScoreBoard.vue"
 import OIScoreBoard from "@/views/oj/contest/outside/OIScoreBoard.vue"
@@ -50,6 +51,7 @@ import { getSelectedOj } from '@/common/oj'
 import WikiList from '@/views/oj/wiki/WikiList.vue'
 import WikiArticle from '@/views/oj/wiki/WikiArticle.vue'
 import { isOiwikiEnabled } from '@/common/wiki'
+import { isOjSpecialFeatureEnabled } from '@/common/ojSpecialFeatures'
 
 const ojRoutes = [
   {
@@ -269,6 +271,16 @@ const ojRoutes = [
     name: 'OI Rank',
     component: OIRank,
     meta: { title: 'OI Rank' }
+  },
+  {
+    path: '/oi-competition',
+    name: 'OICompetition',
+    component: OICompetition,
+    beforeEnter: (to, from, next) => {
+      if (isOjSpecialFeatureEnabled(getSelectedOj(), 'oiCompetition')) next()
+      else next('/home')
+    },
+    meta: { title: 'Competition' }
   },
   {
     path: '/reset-password',

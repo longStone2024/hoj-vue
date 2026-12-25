@@ -597,6 +597,165 @@
               </div>
             </el-tab-pane>
 
+            <el-tab-pane v-if="aiDebugPaneVisible" name="aiDebug">
+              <span slot="label"><i class="el-icon-cpu"></i> {{ $t('m.Feature_AiDebug') }}</span>
+              <div
+                class="ai-debug-panel"
+                v-loading="debugStatusLoading || debugSessionCreating || debugDiagnosisLoading || debugDeepLoading || debugFeedbackSending"
+              >
+                <el-alert
+                  v-if="debugError"
+                  class="ai-debug-alert"
+                  type="error"
+                  :closable="false"
+                  show-icon
+                  :title="debugError"
+                ></el-alert>
+
+                <div class="ai-debug-overview" v-if="debugStatus">
+                  <el-tag type="warning" effect="plain">
+                    {{ $t('m.Debug_FailureCount', { count: debugStatus.failureCount }) }}
+                  </el-tag>
+                  <el-tag v-if="debugQuotaRemaining !== undefined" type="info">
+                    {{ $t('m.Debug_Quota', { count: debugQuotaRemaining, total: debugQuotaTotal }) }}
+                  </el-tag>
+                  <el-tag v-if="debugSessionId" type="success">
+                    {{ $t('m.Debug_ActiveSession', { id: debugSessionId }) }}
+                  </el-tag>
+                </div>
+
+                <template v-if="debugStatus && !debugStatus.hasActiveSession">
+                  <el-alert
+                    class="ai-debug-alert"
+                    type="info"
+                    :closable="false"
+                    show-icon
+                    :title="$t(debugCanCreateSession ? 'm.Debug_NoSession' : 'm.Debug_NotAvailable')"
+                  ></el-alert>
+                  <el-button
+                    type="primary"
+                    icon="el-icon-cpu"
+                    :disabled="!debugCanCreateSession"
+                    :loading="debugSessionCreating"
+                    @click="createDebugSession"
+                  >{{ $t('m.Debug_CreateSession') }}</el-button>
+                </template>
+
+                <template v-else-if="debugSessionId">
+                  <el-alert
+                    v-if="debugGenerationPending"
+                    class="ai-debug-alert"
+                    type="info"
+                    :closable="false"
+                    show-icon
+                    :title="$t(debugDiagnosisStatus === 'PENDING_DIAGNOSIS' ? 'm.Debug_Queued' : 'm.Debug_Running')"
+                  ></el-alert>
+
+                  <template v-if="debugDiagnosis">
+                    <el-card v-if="debugDiagnosis.questions && debugDiagnosis.questions.length" shadow="never" class="ai-debug-card">
+                      <div slot="header" class="ai-debug-card-title"><i class="el-icon-question"></i> {{ $t('m.Debug_Questions') }}</div>
+                      <ol class="ai-debug-questions">
+                        <li v-for="(question, index) in debugList(debugDiagnosis.questions)" :key="`debug-question-${index}`">{{ formatDebugItem(question) }}</li>
+                      </ol>
+                    </el-card>
+                    <el-card v-if="debugDiagnosis.hint" shadow="never" class="ai-debug-card">
+                      <div slot="header" class="ai-debug-card-title"><i class="el-icon-light-rain"></i> {{ $t('m.Debug_Hint') }}</div>
+                      <p>{{ formatDebugItem(debugDiagnosis.hint) }}</p>
+                    </el-card>
+                    <el-card v-if="debugDiagnosis.encouragement" shadow="never" class="ai-debug-card">
+                      <div slot="header" class="ai-debug-card-title"><i class="el-icon-star-on"></i> {{ $t('m.Debug_Encouragement') }}</div>
+                      <p>{{ formatDebugItem(debugDiagnosis.encouragement) }}</p>
+                    </el-card>
+                    <el-card v-if="debugDiagnosis.next_step" shadow="never" class="ai-debug-card">
+                      <div slot="header" class="ai-debug-card-title"><i class="el-icon-right"></i> {{ $t('m.Debug_NextStep') }}</div>
+                      <p>{{ formatDebugItem(debugDiagnosis.next_step) }}</p>
+                    </el-card>
+                  </template>
+                  <el-alert
+                    v-else-if="!debugGenerationPending"
+                    class="ai-debug-alert"
+                    type="info"
+                    :closable="false"
+                    show-icon
+                    :title="$t('m.Debug_NoDiagnosis')"
+                  ></el-alert>
+
+                  <el-card shadow="never" class="ai-debug-card ai-debug-deep-card">
+                    <div slot="header" class="ai-debug-deep-heading">
+                      <span class="ai-debug-card-title"><i class="el-icon-document"></i> {{ $t('m.Debug_DeepDiagnosis') }}</span>
+                      <el-button
+                        v-if="!debugDeepDiagnosis"
+                        size="mini"
+                        type="primary"
+                        plain
+                        icon="el-icon-more"
+                        :loading="debugDeepLoading"
+                        @click="fetchDebugDeepDiagnosis(true)"
+                      >{{ $t('m.Debug_RequestDeep') }}</el-button>
+                    </div>
+                    <el-alert
+                      v-if="debugDeepGenerationPending"
+                      class="ai-debug-alert"
+                      type="info"
+                      :closable="false"
+                      show-icon
+                      :title="$t(debugDeepStatus === 'PENDING_DIAGNOSIS' ? 'm.Debug_Queued' : 'm.Debug_Running')"
+                    ></el-alert>
+                    <template v-if="debugDeepDiagnosis">
+                      <el-tag v-if="debugDeepDiagnosis.level" size="small" type="warning" effect="plain">{{ $t('m.Debug_Level') }}: {{ debugDeepDiagnosis.level }}</el-tag>
+                      <div v-if="debugDeepDiagnosis.advice" class="ai-debug-deep-advice">{{ formatDebugItem(debugDeepDiagnosis.advice) }}</div>
+                      <el-collapse v-if="debugDeepDiagnosis.checkpoints && debugDeepDiagnosis.checkpoints.length" class="ai-debug-collapse">
+                        <el-collapse-item
+                          v-for="(checkpoint, index) in debugList(debugDeepDiagnosis.checkpoints)"
+                          :key="`debug-checkpoint-${index}`"
+                          :name="`checkpoint-${index}`"
+                          :title="checkpoint.title || `${$t('m.Debug_Checkpoint')} ${index + 1}`"
+                        >
+                          <p v-if="checkpoint.question"><strong>{{ $t('m.Debug_Question') }}:</strong> {{ formatDebugItem(checkpoint.question) }}</p>
+                          <p v-if="checkpoint.guidance">{{ formatDebugItem(checkpoint.guidance) }}</p>
+                          <p v-if="checkpoint.expected">{{ formatDebugItem(checkpoint.expected) }}</p>
+                          <p v-if="checkpoint.detail">{{ formatDebugItem(checkpoint.detail) }}</p>
+                        </el-collapse-item>
+                      </el-collapse>
+                      <div v-if="debugDeepDiagnosis.common_mistakes && debugDeepDiagnosis.common_mistakes.length" class="ai-debug-list-section">
+                        <h4>{{ $t('m.Debug_CommonMistakes') }}</h4>
+                        <ul><li v-for="(item, index) in debugList(debugDeepDiagnosis.common_mistakes)" :key="`debug-mistake-${index}`">{{ formatDebugItem(item) }}</li></ul>
+                      </div>
+                      <div v-if="debugDeepDiagnosis.boundary_conditions && debugDeepDiagnosis.boundary_conditions.length" class="ai-debug-list-section">
+                        <h4>{{ $t('m.Debug_BoundaryConditions') }}</h4>
+                        <ul><li v-for="(item, index) in debugList(debugDeepDiagnosis.boundary_conditions)" :key="`debug-boundary-${index}`">{{ formatDebugItem(item) }}</li></ul>
+                      </div>
+                      <div v-if="debugDeepDiagnosis.code_review_questions && debugDeepDiagnosis.code_review_questions.length" class="ai-debug-list-section">
+                        <h4>{{ $t('m.Debug_CodeReviewQuestions') }}</h4>
+                        <ul><li v-for="(item, index) in debugList(debugDeepDiagnosis.code_review_questions)" :key="`debug-review-${index}`">{{ formatDebugItem(item) }}</li></ul>
+                      </div>
+                      <p v-if="debugDeepDiagnosis.encouragement" class="ai-debug-encouragement">{{ debugDeepDiagnosis.encouragement }}</p>
+                    </template>
+                  </el-card>
+
+                  <el-card shadow="never" class="ai-debug-card ai-debug-feedback-card">
+                    <div slot="header" class="ai-debug-card-title"><i class="el-icon-chat-dot-round"></i> {{ $t('m.Debug_FeedbackTitle') }}</div>
+                    <el-input
+                      v-model="debugFeedbackText"
+                      type="textarea"
+                      :rows="3"
+                      maxlength="2000"
+                      show-word-limit
+                      :placeholder="$t('m.Debug_FeedbackPlaceholder')"
+                    ></el-input>
+                    <div class="ai-debug-actions">
+                      <el-button
+                        type="primary"
+                        :disabled="!debugFeedbackText.trim()"
+                        :loading="debugFeedbackSending"
+                        @click="sendDebugFeedback"
+                      >{{ $t('m.Debug_SendFeedback') }}</el-button>
+                    </div>
+                  </el-card>
+                </template>
+              </div>
+            </el-tab-pane>
+
             <el-tab-pane v-if="hasProblemData" name="aiGuide">
               <span slot="label"><i class="el-icon-guide"></i> {{ $t('m.Feature_AiGuide') }}</span>
               <div class="ai-guide-panel" v-loading="aiGuideStatusLoading || aiGuideUnlocking || aiGuidePseudocodeUnlocking">
@@ -627,9 +786,25 @@
                     show-icon
                     :title="$t('m.AiGuide_ProblemLocked')"
                   ></el-alert>
+                  <el-button
+                    v-if="!aiGuideData.unlocked"
+                    type="primary"
+                    icon="el-icon-unlock"
+                    :disabled="!(Number(aiGuideData.remaining) > 0)"
+                    :loading="aiGuideUnlocking"
+                    @click="requestAiGuide"
+                  >{{ $t('m.AiGuide_UnlockProblem') }}</el-button>
+                  <el-alert
+                    v-if="!aiGuideData.unlocked && !(Number(aiGuideData.remaining) > 0)"
+                    class="ai-guide-alert"
+                    type="warning"
+                    :closable="false"
+                    show-icon
+                    :title="$t('m.AiGuide_LimitReached')"
+                  ></el-alert>
 
                   <el-alert
-                    v-else-if="aiGuideData.status === 'RUNNING'"
+                    v-if="aiGuideData.unlocked && aiGuideData.status === 'RUNNING'"
                     class="ai-guide-alert"
                     type="info"
                     :closable="false"
@@ -1254,6 +1429,21 @@ export default {
       aiGuidePollingTimer: null,
       aiGuideRequestInFlight: false,
       aiGuideRequestVersion: 0,
+      debugFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'aiDebug'),
+      debugStatus: null,
+      debugDiagnosis: null,
+      debugDeepDiagnosis: null,
+      debugDiagnosisStatus: '',
+      debugDeepStatus: '',
+      debugError: '',
+      debugFeedbackText: '',
+      debugStatusLoading: false,
+      debugSessionCreating: false,
+      debugDiagnosisLoading: false,
+      debugDeepLoading: false,
+      debugFeedbackSending: false,
+      debugPollingTimer: null,
+      debugRequestInFlight: false,
       cphImporting: false,
     };
   },
@@ -1347,6 +1537,7 @@ export default {
         this.getMySubmission();
       }
       if (name === 'aiGuide') this.fetchAiGuideStatus(true);
+      if (name === 'aiDebug') this.fetchDebugStatus(true);
     },
     getAiGuidePid() {
       const problem = this.problemData && this.problemData.problem;
@@ -1404,7 +1595,7 @@ export default {
     async requestAiGuide() {
       const pid = this.getAiGuidePid();
       if (!pid || this.aiGuideRequestInFlight || !this.aiGuideData ||
-        !this.aiGuideData.unlocked || this.aiGuideData.status !== 'NOT_STARTED' ||
+        (this.aiGuideData.unlocked && this.aiGuideData.status !== 'NOT_STARTED') ||
         !(Number(this.aiGuideData.remaining) > 0)) return;
       const requestVersion = ++this.aiGuideRequestVersion;
       this.aiGuideRequestInFlight = true;
@@ -1447,6 +1638,176 @@ export default {
           this.aiGuideStatusLoading = false;
         }
       }
+    },
+    debugList(value) {
+      if (value === undefined || value === null || value === '') return [];
+      return Array.isArray(value) ? value : [value];
+    },
+    formatDebugItem(item) {
+      if (item === undefined || item === null) return '';
+      if (typeof item !== 'object') return String(item);
+      return item.text || item.content || item.description || item.detail || item.guidance || item.question || item.title || JSON.stringify(item);
+    },
+    extractDebugData(response) {
+      const body = response && response.data;
+      return body && body.data && typeof body.data === 'object' ? body.data : body;
+    },
+    getDebugPid() {
+      const problem = this.problemData && this.problemData.problem;
+      return problem && problem.id !== undefined && problem.id !== null && problem.id !== ''
+        ? problem.id
+        : this.problemID;
+    },
+    applyDebugStatus(data) {
+      if (!data || typeof data !== 'object') return;
+      this.debugStatus = data;
+      const activeSessionId = data.activeSessionId || data.sessionId ||
+        (data.session && (data.session.id || data.session.sessionId));
+      if (data.hasActiveSession && activeSessionId) {
+        this.$set(this.debugStatus, 'activeSessionId', activeSessionId);
+        this.debugDiagnosisStatus = data.sessionStatus || this.debugDiagnosisStatus;
+        if (!this.debugDiagnosis && data.diagnosis && typeof data.diagnosis === 'object') {
+          this.debugDiagnosis = data.diagnosis;
+          this.debugDiagnosisStatus = data.diagnosis.status || this.debugDiagnosisStatus;
+        }
+        if (this.debugDiagnosisStatus === 'RUNNING' || this.debugDiagnosisStatus === 'PENDING_DIAGNOSIS') {
+          this.fetchDebugDiagnosis(false);
+        }
+        this.debugDeepStatus = data.deepStatus || this.debugDeepStatus;
+        if (data.deepDiagnosis && typeof data.deepDiagnosis === 'object') {
+          this.debugDeepDiagnosis = data.deepDiagnosis;
+          this.debugDeepStatus = data.deepDiagnosis.deepStatus || data.deepDiagnosis.status || this.debugDeepStatus;
+        }
+        if (this.debugDeepStatus === 'RUNNING' || this.debugDeepStatus === 'PENDING_DIAGNOSIS') {
+          this.fetchDebugDeepDiagnosis(false);
+        }
+      } else {
+        this.debugDiagnosis = null;
+        this.debugDeepDiagnosis = null;
+        this.debugDiagnosisStatus = '';
+        this.debugDeepStatus = '';
+        this.debugFeedbackText = '';
+      }
+      this.updateDebugPolling();
+    },
+    async fetchDebugStatus(showLoading) {
+      const pid = this.getDebugPid();
+      if (!pid || !this.debugFeatureEnabled || this.debugRequestInFlight) return;
+      this.debugRequestInFlight = true;
+      if (showLoading) this.debugStatusLoading = true;
+      this.debugError = '';
+      try {
+        const response = await api.getDebugProblemStatus(pid);
+        if (String(pid) !== String(this.getDebugPid())) return;
+        this.applyDebugStatus(this.extractDebugData(response));
+      } catch (error) {
+        this.debugError = this.$t('m.Debug_LoadFailed');
+      } finally {
+        this.debugRequestInFlight = false;
+        this.debugStatusLoading = false;
+        if (String(pid) !== String(this.getDebugPid()) && this.debugFeatureEnabled) {
+          this.$nextTick(() => this.fetchDebugStatus(false));
+        }
+      }
+    },
+    async createDebugSession() {
+      const pid = this.getDebugPid();
+      if (!pid || !this.debugCanCreateSession || this.debugSessionCreating) return;
+      this.debugSessionCreating = true;
+      this.debugError = '';
+      try {
+        const response = await api.createDebugSession(pid);
+        const data = this.extractDebugData(response) || {};
+        const sessionId = data.sessionId || data.id || data.activeSessionId ||
+          (data.session && (data.session.id || data.session.sessionId));
+        if (sessionId) {
+          this.$set(this.debugStatus || {}, 'activeSessionId', sessionId);
+          if (!this.debugStatus) this.debugStatus = { hasActiveSession: true, activeSessionId: sessionId };
+          else this.$set(this.debugStatus, 'hasActiveSession', true);
+        }
+        await this.fetchDebugStatus(false);
+        if (this.debugSessionId) await this.fetchDebugDiagnosis(true);
+      } catch (error) {
+        this.debugError = this.$t('m.Debug_CreateFailed');
+      } finally {
+        this.debugSessionCreating = false;
+      }
+    },
+    async fetchDebugDiagnosis(showLoading) {
+      const sessionId = this.debugSessionId;
+      if (!sessionId || this.debugDiagnosisLoading) return;
+      this.debugDiagnosisLoading = !!showLoading;
+      try {
+        const response = await api.getDebugSessionDiagnosis(sessionId);
+        const data = this.extractDebugData(response) || {};
+        this.debugDiagnosisStatus = data.status || data.sessionStatus || '';
+        this.debugDiagnosis = data.diagnosis && typeof data.diagnosis === 'object'
+          ? data.diagnosis
+          : (data.questions || data.hint || data.encouragement || data.next_step ? data : null);
+        this.updateDebugPolling();
+      } catch (error) {
+        this.debugError = this.$t('m.Debug_LoadFailed');
+      } finally {
+        this.debugDiagnosisLoading = false;
+      }
+    },
+    async fetchDebugDeepDiagnosis(showLoading) {
+      const sessionId = this.debugSessionId;
+      if (!sessionId || this.debugDeepLoading) return;
+      this.debugDeepLoading = !!showLoading;
+      try {
+        const response = await api.getDebugSessionDeepDiagnosis(sessionId);
+        const data = this.extractDebugData(response) || {};
+        this.debugDeepStatus = data.deepStatus || data.status || '';
+        this.debugDeepDiagnosis = data.deepDiagnosis && typeof data.deepDiagnosis === 'object'
+          ? data.deepDiagnosis
+          : (data.advice || data.checkpoints || data.common_mistakes || data.boundary_conditions || data.code_review_questions ? data : null);
+        this.updateDebugPolling();
+      } catch (error) {
+        this.debugError = this.$t('m.Debug_LoadFailed');
+      } finally {
+        this.debugDeepLoading = false;
+      }
+    },
+    async sendDebugFeedback() {
+      const sessionId = this.debugSessionId;
+      const userAnswer = this.debugFeedbackText.trim();
+      if (!sessionId || !userAnswer || this.debugFeedbackSending) return;
+      this.debugFeedbackSending = true;
+      this.debugError = '';
+      try {
+        await api.sendDebugSessionFeedback(sessionId, userAnswer);
+        this.debugFeedbackText = '';
+        await this.fetchDebugDiagnosis(true);
+      } catch (error) {
+        this.debugError = this.$t('m.Debug_FeedbackFailed');
+      } finally {
+        this.debugFeedbackSending = false;
+      }
+    },
+    updateDebugPolling() {
+      const shouldPoll = this.debugGenerationPending || this.debugDeepGenerationPending;
+      if (shouldPoll && !this.debugPollingTimer) {
+        this.debugPollingTimer = setInterval(() => {
+          if (this.debugGenerationPending) this.fetchDebugDiagnosis(false);
+          if (this.debugDeepGenerationPending) this.fetchDebugDeepDiagnosis(false);
+          this.fetchDebugStatus(false);
+        }, 3000);
+      } else if (!shouldPoll && this.debugPollingTimer) {
+        clearInterval(this.debugPollingTimer);
+        this.debugPollingTimer = null;
+      }
+    },
+    clearDebugState() {
+      if (this.debugPollingTimer) clearInterval(this.debugPollingTimer);
+      this.debugPollingTimer = null;
+      this.debugStatus = null;
+      this.debugDiagnosis = null;
+      this.debugDeepDiagnosis = null;
+      this.debugDiagnosisStatus = '';
+      this.debugDeepStatus = '';
+      this.debugError = '';
+      this.debugFeedbackText = '';
     },
     clearAiGuidePolling() {
       if (this.aiGuidePollingTimer) {
@@ -1785,6 +2146,8 @@ export default {
 
           this.problemData = result;
           this.loadWikiTutorials(result.problem);
+          this.clearDebugState();
+          if (this.debugFeatureEnabled) this.fetchDebugStatus(false);
           const fetchedProblemId = result.problem && result.problem.id;
           this.problemDataLoaded = fetchedProblemId !== undefined &&
             fetchedProblemId !== null && String(fetchedProblemId).trim() !== '';
@@ -2114,7 +2477,12 @@ export default {
       }
       const submitFunc = (data, detailsVisible) => {
         const notificationOrigin = getSelectedOj();
-        const pendingJudgeNotificationId = getNotificationSettings(notificationOrigin).judgeResult
+        const notificationSettings = getNotificationSettings(notificationOrigin);
+        const shouldQueueResult = notificationSettings.judgeResult || (
+          notificationSettings.growthNotification &&
+          isOjSpecialFeatureEnabled(notificationOrigin, 'badgeDisplay')
+        );
+        const pendingJudgeNotificationId = shouldQueueResult
           ? createPendingJudgeNotification(notificationOrigin, this.problemID)
           : null;
         this.statusVisible = true;
@@ -2295,7 +2663,14 @@ export default {
     refreshCfSessionFeature() {
       this.cfSessionFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'cfSession');
       this.problemFavoriteFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'problemFavorite');
+      this.debugFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'aiDebug');
       if (!this.cfSessionFeatureEnabled && this.activeName === 'cfSession') this.activeName = 'problemDetail';
+      if (!this.debugFeatureEnabled) {
+        this.clearDebugState();
+        if (this.activeName === 'aiDebug') this.activeName = 'problemDetail';
+      } else if (this.hasProblemData) {
+        this.fetchDebugStatus(false);
+      }
     },
     async toggleProblemFavorite() {
       if (this.favoriteLoading || !this.problemData.problem || !this.problemData.problem.id) return;
@@ -2424,6 +2799,42 @@ export default {
       const problem = this.problemData && this.problemData.problem
       return normalizeCphTests(problem && problem.examples)
     },
+    aiDebugPaneVisible() {
+      return this.debugFeatureEnabled && this.problemDataLoaded &&
+        Number(this.debugStatus && this.debugStatus.failureCount) > 2;
+    },
+    debugSessionId() {
+      const status = this.debugStatus || {};
+      return status.activeSessionId || status.sessionId ||
+        (status.session && (status.session.id || status.session.sessionId)) || '';
+    },
+    debugQuotaRemaining() {
+      const status = this.debugStatus || {};
+      const quota = status.quota || {};
+      return status.quotaRemaining !== undefined ? status.quotaRemaining :
+        (status.remaining !== undefined ? status.remaining :
+          (status.dailyRemaining !== undefined ? status.dailyRemaining : quota.remaining));
+    },
+    debugQuotaTotal() {
+      const status = this.debugStatus || {};
+      const quota = status.quota || {};
+      return status.dailyLimit !== undefined ? status.dailyLimit :
+        (status.quotaTotal !== undefined ? status.quotaTotal : (quota.total !== undefined ? quota.total : quota.limit));
+    },
+    debugCanCreateSession() {
+      const status = this.debugStatus || {};
+      const enabled = status.debugEnabled !== false && status.debugEnabledForProblem !== false &&
+        status.debugAvailable !== false && status.enabled !== false && status.isEnabled !== false &&
+        status.canDebug !== false && status.canCreateSession !== false &&
+        !(status.quota && status.quota.enabled === false);
+      return enabled && (this.debugQuotaRemaining === undefined || Number(this.debugQuotaRemaining) > 0);
+    },
+    debugGenerationPending() {
+      return ['RUNNING', 'PENDING_DIAGNOSIS'].includes(this.debugDiagnosisStatus);
+    },
+    debugDeepGenerationPending() {
+      return ['RUNNING', 'PENDING_DIAGNOSIS'].includes(this.debugDeepStatus);
+    },
     contest() {
       return this.$store.state.contest.contest;
     },
@@ -2535,6 +2946,7 @@ export default {
   },
   beforeDestroy() {
     this.clearAiGuidePolling();
+    if (this.debugPollingTimer) clearInterval(this.debugPollingTimer);
     window.removeEventListener(EDITOR_SETTINGS_EVENT, this.refreshEditorSettings);
     window.removeEventListener(PROBLEM_TOOLS_SETTINGS_EVENT, this.refreshProblemToolsConfig);
     window.removeEventListener(PAGE_REPAIR_SETTINGS_EVENT, this.refreshPageRepairConfig);
@@ -2554,6 +2966,7 @@ export default {
   watch: {
     $route() {
       this.resetAiGuideState();
+      this.clearDebugState();
       this.activeName = 'problemDetail';
       this.initProblemCodeAndSetting();
       this.submitted = false;
@@ -3028,6 +3441,21 @@ a {
 .wiki-tutorial-heading i { color: #409eff; margin-right: 4px; }
 .wiki-tutorial-item { padding-left: 8px; }
 .wiki-tutorial-item i { color: #909399; margin-right: 5px; }
+.ai-debug-panel { min-height: 180px; padding: 10px 4px; }
+.ai-debug-alert { margin: 0 0 14px; }
+.ai-debug-overview { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.ai-debug-card { margin: 12px 0; border-color: #e4eaf1; }
+.ai-debug-card-title { color: #4a5b70; font-weight: 600; }
+.ai-debug-card-title i { margin-right: 5px; color: #409eff; }
+.ai-debug-card p { white-space: pre-wrap; line-height: 1.65; }
+.ai-debug-questions, .ai-debug-list-section ul { padding-left: 24px; line-height: 1.8; }
+.ai-debug-deep-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ai-debug-deep-advice { margin: 14px 0; white-space: pre-wrap; line-height: 1.7; }
+.ai-debug-collapse { margin-top: 12px; }
+.ai-debug-list-section { margin-top: 16px; }
+.ai-debug-list-section h4 { margin: 0 0 6px; color: #4a5b70; }
+.ai-debug-encouragement { color: #67c23a; }
+.ai-debug-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
 .ai-guide-panel { min-height: 180px; padding: 10px 4px; }
 .ai-guide-alert { margin: 0 0 14px; }
 .ai-guide-quota { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }

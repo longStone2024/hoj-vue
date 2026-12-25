@@ -17,6 +17,16 @@
         </div>
         <el-switch v-model="settings.judgeResult" :disabled="!ojOrigin" :aria-label="$t('m.Notification_JudgeResultTitle')"></el-switch>
       </div>
+      <template v-if="pointsSystemEnabled">
+        <el-divider></el-divider>
+        <div class="module-option">
+          <div>
+            <strong>{{ $t('m.Notification_GrowthTitle') }}</strong>
+            <p>{{ $t('m.Notification_GrowthDesc') }}</p>
+          </div>
+          <el-switch v-model="settings.growthNotification" :disabled="!ojOrigin" :aria-label="$t('m.Notification_GrowthTitle')"></el-switch>
+        </div>
+      </template>
       <el-divider></el-divider>
       <div class="module-option">
         <div>
@@ -89,6 +99,7 @@ import {
   getNotificationSettings,
   saveNotificationSettings
 } from '@/common/notificationSettings'
+import { isOjSpecialFeatureEnabled, OJ_SPECIAL_FEATURES_SETTINGS_EVENT } from '@/common/ojSpecialFeatures'
 
 const PRESET_FREQUENCIES = [30, 60, 180, 300, 600]
 
@@ -103,8 +114,15 @@ export default {
       settings,
       customFrequencySeconds: settings.unreadFrequencySeconds,
       errorMessage: '',
-      systemNotificationError: ''
+      systemNotificationError: '',
+      pointsSystemEnabled: isOjSpecialFeatureEnabled(this.ojOrigin, 'badgeDisplay')
     }
+  },
+  created() {
+    window.addEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshPointsSystemState)
+  },
+  beforeDestroy() {
+    window.removeEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshPointsSystemState)
   },
   computed: {
     frequencyPreset: {
@@ -128,6 +146,7 @@ export default {
     ojOrigin() {
       this.settings = getNotificationSettings(this.ojOrigin)
       this.customFrequencySeconds = this.settings.unreadFrequencySeconds
+      this.refreshPointsSystemState()
       this.errorMessage = ''
       this.systemNotificationError = ''
     },
@@ -145,6 +164,9 @@ export default {
     }
   },
   methods: {
+    refreshPointsSystemState() {
+      this.pointsSystemEnabled = isOjSpecialFeatureEnabled(this.ojOrigin, 'badgeDisplay')
+    },
     applyCustomFrequency(value) {
       const seconds = Number(value)
       if (Number.isFinite(seconds)) this.settings.unreadFrequencySeconds = Math.min(86400, Math.max(1, Math.floor(seconds)))

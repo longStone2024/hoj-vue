@@ -7,6 +7,7 @@ const JUDGE_NOTIFICATION_LOCK_SUFFIX = ':lock'
 
 export const DEFAULT_NOTIFICATION_SETTINGS = {
   judgeResult: false,
+  growthNotification: true,
   hideUnreadMessages: false,
   unreadFrequencySeconds: 120,
   systemNotifications: false,
@@ -18,6 +19,7 @@ export function normalizeNotificationSettings(input) {
   const frequency = Number(source.unreadFrequencySeconds)
   return {
     judgeResult: source.judgeResult === true,
+    growthNotification: source.growthNotification !== false,
     hideUnreadMessages: source.hideUnreadMessages === true,
     unreadFrequencySeconds: Number.isFinite(frequency)
       ? Math.min(86400, Math.max(1, Math.floor(frequency)))
@@ -142,6 +144,45 @@ export function enqueueJudgeNotification(origin, entry) {
   }
 }
 
+/** Queue a fresh result notification cycle for a submission that is being rejudged. */
+export function requeueJudgeNotification(origin, entry) {
+  if (!origin || !entry || !entry.submitId) return false
+  try {
+    const submitId = String(entry.submitId)
+    const queue = getJudgeNotificationQueue(origin).filter(item => String(item.submitId) !== submitId)
+    queue.push({
+      submitId,
+      problemId: String(entry.problemId || ''),
+      href: entry.href || `/submission-detail/${encodeURIComponent(submitId)}`,
+      createdAt: Date.now(),
+      cycleId: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      awaitingResult: true
+    })
+    const sentKey = `${queueKey(origin)}${JUDGE_NOTIFICATION_SENT_SUFFIX}`
+    const sent = readJsonArray(sentKey).map(String).filter(id => id !== submitId)
+    localStorage.setItem(queueKey(origin), JSON.stringify(queue.slice(-100)))
+    localStorage.setItem(sentKey, JSON.stringify(sent))
+    return true
+  } catch (error) {
+    return false
+  }
+}
+
+export function activateRequeuedJudgeNotification(origin, submitId) {
+  if (!origin || !submitId) return false
+  try {
+    const queue = getJudgeNotificationQueue(origin)
+    const entry = queue.find(item => String(item.submitId) === String(submitId))
+    if (!entry) return false
+    delete entry.awaitingResult
+    entry.createdAt = Date.now()
+    localStorage.setItem(queueKey(origin), JSON.stringify(queue))
+    return true
+  } catch (error) {
+    return false
+  }
+}
+
 export function removeJudgeNotification(origin, submitId) {
   try {
     const queue = getJudgeNotificationQueue(origin)
@@ -192,12 +233,13 @@ async function withFallbackStorageLock(origin, callback) {
  * can produce a result notification. Web Locks is used where available, with a
  * short localStorage lease fallback for browsers without it.
  */
-export async function claimJudgeNotificationOnce(origin, submitId) {
+export async function claimJudgeNotificationOnce(origin, submitId, expectedCycleId) {
   if (!origin || !submitId) return false
   const claim = () => {
     const id = String(submitId)
     const queue = getJudgeNotificationQueue(origin)
-    if (!queue.some(item => String(item.submitId) === id)) return false
+    const entry = queue.find(item => String(item.submitId) === id)
+    if (!entry || entry.awaitingResult || (expectedCycleId !== undefined && entry.cycleId !== expectedCycleId)) return false
     const sentKey = `${queueKey(origin)}${JUDGE_NOTIFICATION_SENT_SUFFIX}`
     const sent = readJsonArray(sentKey).map(String)
     if (sent.includes(id)) {
