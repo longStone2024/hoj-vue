@@ -37,6 +37,11 @@ function normalizeFeatures(value) {
  * Return the per-OJ feature flags, grouped by compatibility family.
  * Example: getOjSpecialFeatures(origin).Zzzsh.cfSession
  */
+export function normalizeOjSpecialFeatures(value) {
+  const groups = value && typeof value === 'object' ? value : {}
+  return { [OJ_SPECIAL_FEATURES_GROUP]: normalizeFeatures(groups[OJ_SPECIAL_FEATURES_GROUP]) }
+}
+
 export function getOjSpecialFeatures(origin) {
   try {
     const stored = getOjProfileField(origin, OJ_SPECIAL_FEATURES_PROFILE_FIELD, null)

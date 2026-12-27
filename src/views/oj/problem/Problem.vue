@@ -790,8 +790,8 @@
                     v-if="!aiGuideData.unlocked"
                     type="primary"
                     icon="el-icon-unlock"
-                    :disabled="!(Number(aiGuideData.remaining) > 0)"
-                    :loading="aiGuideUnlocking"
+                    :disabled="!(Number(aiGuideData.remaining) > 0) || aiGuideAnyPending"
+                    :loading="aiGuideUnlocking || aiGuideAnyPending"
                     @click="requestAiGuide"
                   >{{ $t('m.AiGuide_UnlockProblem') }}</el-button>
                   <el-alert
@@ -804,7 +804,7 @@
                   ></el-alert>
 
                   <el-alert
-                    v-if="aiGuideData.unlocked && aiGuideData.status === 'RUNNING'"
+                    v-if="aiGuideGenerationPending"
                     class="ai-guide-alert"
                     type="info"
                     :closable="false"
@@ -868,11 +868,19 @@
                               show-icon
                               :title="$t('m.AiGuide_PseudocodeLocked')"
                             ></el-alert>
+                            <el-alert
+                              v-if="aiGuideAnyPending && !aiGuideGenerationPending"
+                              class="ai-guide-alert"
+                              type="info"
+                              :closable="false"
+                              show-icon
+                              :title="$t('m.AiGuide_Running')"
+                            ></el-alert>
                             <el-button
                               type="primary"
                               icon="el-icon-unlock"
-                              :disabled="!(Number(aiGuideData.remaining) > 0)"
-                              :loading="aiGuidePseudocodeUnlocking"
+                              :disabled="!(Number(aiGuideData.remaining) > 0) || aiGuideAnyPending"
+                              :loading="aiGuidePseudocodeUnlocking || (aiGuideAnyPending && !aiGuideGenerationPending)"
                               @click="requestAiGuidePseudocode"
                             >{{ $t('m.AiGuide_UnlockPseudocode') }}</el-button>
                             <el-alert
@@ -1329,6 +1337,25 @@ import { EDITOR_SETTINGS_EVENT, getEditorSettings } from '@/common/editorSetting
 import Pagination from "@/components/oj/common/Pagination";
 import ProblemHorizontalMenu from "@/components/oj/common/ProblemHorizontalMenu";
 import Markdown from "@/components/oj/common/Markdown";
+
+function isPendingAiStatus(status) {
+  const normalized = String(status || '').trim().toUpperCase()
+  return normalized === 'RUNNING' || normalized.indexOf('PENDING') === 0
+}
+
+function hasPendingAiStatus(value, seen) {
+  if (!value || typeof value !== 'object') return false
+  const visited = seen || []
+  if (visited.indexOf(value) >= 0) return false
+  visited.push(value)
+  if (Array.isArray(value)) return value.some(item => hasPendingAiStatus(item, visited))
+  return Object.keys(value).some((key) => {
+    const entry = value[key]
+    if (/status|state/i.test(key) && isPendingAiStatus(entry)) return true
+    return entry && typeof entry === 'object' && hasPendingAiStatus(entry, visited)
+  })
+}
+
 // 只显示这些状态的图形占用
 const filtedStatus = ["wa", "ce", "ac", "pa", "tle", "mle", "re", "pe"];
 
@@ -1562,7 +1589,7 @@ export default {
         this.aiGuideStepIndex = 0;
         this.aiGuideThoughtVisible = false;
       }
-      if (data.status === 'RUNNING') {
+      if (hasPendingAiStatus(data)) {
         if (!this.aiGuidePollingTimer) {
           this.aiGuidePollingTimer = setInterval(() => {
             this.fetchAiGuideStatus(false);
@@ -1601,10 +1628,12 @@ export default {
       this.aiGuideRequestInFlight = true;
       this.aiGuideUnlocking = true;
       this.aiGuideError = '';
+      let refreshStatusAfterUnlock = false;
       try {
         const response = await api.unlockAiGuide(pid);
         if (requestVersion !== this.aiGuideRequestVersion || String(pid) !== String(this.getAiGuidePid())) return;
         this.applyAiGuideData(this.extractAiGuideData(response));
+        refreshStatusAfterUnlock = true;
       } catch (error) {
         if (requestVersion === this.aiGuideRequestVersion) this.aiGuideError = this.$t('m.AiGuide_RequestFailed');
       } finally {
@@ -1612,6 +1641,7 @@ export default {
           this.aiGuideRequestInFlight = false;
           this.aiGuideUnlocking = false;
           this.aiGuideStatusLoading = false;
+          if (refreshStatusAfterUnlock) this.$nextTick(() => this.fetchAiGuideStatus(false));
         }
       }
     },
@@ -1625,10 +1655,12 @@ export default {
       this.aiGuideRequestInFlight = true;
       this.aiGuidePseudocodeUnlocking = true;
       this.aiGuideError = '';
+      let refreshStatusAfterUnlock = false;
       try {
         const response = await api.unlockAiGuidePseudocode(pid);
         if (requestVersion !== this.aiGuideRequestVersion || String(pid) !== String(this.getAiGuidePid())) return;
         this.applyAiGuideData(this.extractAiGuideData(response));
+        refreshStatusAfterUnlock = true;
       } catch (error) {
         if (requestVersion === this.aiGuideRequestVersion) this.aiGuideError = this.$t('m.AiGuide_PseudocodeRequestFailed');
       } finally {
@@ -1636,6 +1668,7 @@ export default {
           this.aiGuideRequestInFlight = false;
           this.aiGuidePseudocodeUnlocking = false;
           this.aiGuideStatusLoading = false;
+          if (refreshStatusAfterUnlock) this.$nextTick(() => this.fetchAiGuideStatus(false));
         }
       }
     },
@@ -1670,7 +1703,7 @@ export default {
           this.debugDiagnosis = data.diagnosis;
           this.debugDiagnosisStatus = data.diagnosis.status || this.debugDiagnosisStatus;
         }
-        if (this.debugDiagnosisStatus === 'RUNNING' || this.debugDiagnosisStatus === 'PENDING_DIAGNOSIS') {
+        if (isPendingAiStatus(this.debugDiagnosisStatus)) {
           this.fetchDebugDiagnosis(false);
         }
         this.debugDeepStatus = data.deepStatus || this.debugDeepStatus;
@@ -1678,7 +1711,7 @@ export default {
           this.debugDeepDiagnosis = data.deepDiagnosis;
           this.debugDeepStatus = data.deepDiagnosis.deepStatus || data.deepDiagnosis.status || this.debugDeepStatus;
         }
-        if (this.debugDeepStatus === 'RUNNING' || this.debugDeepStatus === 'PENDING_DIAGNOSIS') {
+        if (isPendingAiStatus(this.debugDeepStatus)) {
           this.fetchDebugDeepDiagnosis(false);
         }
       } else {
@@ -1786,7 +1819,7 @@ export default {
       }
     },
     updateDebugPolling() {
-      const shouldPoll = this.debugGenerationPending || this.debugDeepGenerationPending;
+      const shouldPoll = this.debugGenerationPending || this.debugDeepGenerationPending || this.debugStatusPending;
       if (shouldPoll && !this.debugPollingTimer) {
         this.debugPollingTimer = setInterval(() => {
           if (this.debugGenerationPending) this.fetchDebugDiagnosis(false);
@@ -2799,9 +2832,18 @@ export default {
       const problem = this.problemData && this.problemData.problem
       return normalizeCphTests(problem && problem.examples)
     },
+    aiGuideGenerationPending() {
+      return isPendingAiStatus(this.aiGuideData && this.aiGuideData.status);
+    },
+    aiGuideAnyPending() {
+      return hasPendingAiStatus(this.aiGuideData);
+    },
     aiDebugPaneVisible() {
       return this.debugFeatureEnabled && this.problemDataLoaded &&
         Number(this.debugStatus && this.debugStatus.failureCount) > 2;
+    },
+    debugStatusPending() {
+      return hasPendingAiStatus(this.debugStatus);
     },
     debugSessionId() {
       const status = this.debugStatus || {};
@@ -2830,10 +2872,10 @@ export default {
       return enabled && (this.debugQuotaRemaining === undefined || Number(this.debugQuotaRemaining) > 0);
     },
     debugGenerationPending() {
-      return ['RUNNING', 'PENDING_DIAGNOSIS'].includes(this.debugDiagnosisStatus);
+      return isPendingAiStatus(this.debugDiagnosisStatus);
     },
     debugDeepGenerationPending() {
-      return ['RUNNING', 'PENDING_DIAGNOSIS'].includes(this.debugDeepStatus);
+      return isPendingAiStatus(this.debugDeepStatus);
     },
     contest() {
       return this.$store.state.contest.contest;

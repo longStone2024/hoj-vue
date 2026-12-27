@@ -88,14 +88,12 @@
     <p v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</p>
     <div class="settings-footer">
       <span><i class="el-icon-lock"></i> {{ $t('m.Notification_LocalOnly') }}</span>
-      <el-button size="mini" :disabled="!ojOrigin" @click="resetSettings">{{ $t('m.Restore_Default') }}</el-button>
     </div>
   </section>
 </template>
 
 <script>
 import {
-  DEFAULT_NOTIFICATION_SETTINGS,
   getNotificationSettings,
   saveNotificationSettings
 } from '@/common/notificationSettings'
@@ -199,12 +197,6 @@ export default {
         this.settings.keepActive = false
         this.systemNotificationError = this.$t('m.Notification_SystemPermissionFailed')
       }
-    },
-    resetSettings() {
-      this.settings = { ...DEFAULT_NOTIFICATION_SETTINGS }
-      this.customFrequencySeconds = DEFAULT_NOTIFICATION_SETTINGS.unreadFrequencySeconds
-      this.systemNotificationError = ''
-      this.$message.success(this.$t('m.Notification_Restored'))
     }
   }
 }

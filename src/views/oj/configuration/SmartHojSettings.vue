@@ -83,9 +83,6 @@
     </template>
 
     <div v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</div>
-    <div class="settings-footer">
-      <el-button size="mini" :disabled="!ojOrigin" @click="resetSettings">{{ $t('m.Restore_Default') }}</el-button>
-    </div>
   </section>
 </template>
 
@@ -95,7 +92,6 @@ import {
   saveSmartHojConfig,
   refreshSmartHojStyles,
   SMART_HOJ_COLOR_GROUPS,
-  SMART_HOJ_DEFAULT_CONFIG,
   SMART_HOJ_OPTION_LABELS
 } from '@/common/smartHoj'
 import { applyTheme } from '@/common/theme'
@@ -166,11 +162,6 @@ export default {
     setLength(key, value) {
       this.$set(this.config.colors, key, value || 'Default')
     },
-    resetSettings() {
-      this.config = JSON.parse(JSON.stringify(SMART_HOJ_DEFAULT_CONFIG))
-      this.config.enabled = true
-      this.$message.success(this.$t('m.SmartHoj_Restored'))
-    }
   }
 }
 </script>
