@@ -4,16 +4,18 @@
     <el-dialog :visible.sync="visible" :title="$t('m.Config_ImportExport')" width="680px" append-to-body>
       <el-tabs v-model="activeMode" type="card">
         <el-tab-pane :label="$t('m.Config_Import')" name="import">
-          <el-upload
-            action=""
-            accept="application/json,.json"
-            :auto-upload="false"
-            :show-file-list="false"
-            :on-change="readFile"
-          >
-            <el-button size="small" icon="el-icon-upload2">{{ $t('m.Config_ChooseFile') }}</el-button>
-          </el-upload>
-          <el-button size="small" plain class="default-config-button" @click="loadDefaults">{{ $t('m.Config_UseDefaults') }}</el-button>
+          <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px;">
+            <el-upload
+              action=""
+              accept="application/json,.json"
+              :auto-upload="false"
+              :show-file-list="false"
+              :on-change="readFile"
+            >
+              <el-button size="small" icon="el-icon-upload2">{{ $t('m.Config_ChooseFile') }}</el-button>
+            </el-upload>
+            <el-button size="small" @click="loadDefaults">{{ $t('m.Config_UseDefaults') }}</el-button>
+          </div>
           <p v-if="importVersionWarning" class="version-warning"><i class="el-icon-warning"></i> {{ importVersionWarning }}</p>
           <el-tree
             v-if="importTree.length"
