@@ -9,6 +9,7 @@
         <h1 id="configuration-title">{{ initialSetup ? $t('m.Config_ConnectOJ') : $t('m.Configuration_Title') }}</h1>
         <p>{{ initialSetup ? $t('m.Config_ConnectDesc') : $t('m.Configuration_ByOJ') }}</p>
       </div>
+      <ConfigurationTransfer v-if="!initialSetup" :oj-origin="previousOj" />
     </div>
 
     <section v-if="initialSetup" class="connection-guide" :aria-label="$t('m.Config_FirstTimeGuide')">
@@ -97,7 +98,10 @@
       <el-tab-pane :label="$t('m.Notification_SettingsTitle')" name="notifications" :disabled="!previousOj">
         <NotificationSettings :oj-origin="previousOj" />
       </el-tab-pane>
-      <el-tab-pane  :label="$t('m.PageRepair_Title')" name="page-repair" :disabled="!previousOj">
+      <el-tab-pane :label="$t('m.Discussion_SettingsTitle')" name="discussion" :disabled="!previousOj">
+        <DiscussionSettings :oj-origin="previousOj" />
+      </el-tab-pane>
+      <el-tab-pane :label="$t('m.PageRepair_Title')" name="page-repair" :disabled="!previousOj">
         <PageRepairSettings :oj-origin="previousOj" />
       </el-tab-pane>
     </el-tabs>
@@ -113,10 +117,12 @@ import OjSpecialFeatureSettings from '@/views/oj/configuration/OjSpecialFeatureS
 import ProblemToolsSettings from '@/views/oj/configuration/ProblemToolsSettings'
 import PageRepairSettings from '@/views/oj/configuration/PageRepairSettings'
 import NotificationSettings from '@/views/oj/configuration/NotificationSettings'
+import DiscussionSettings from '@/views/oj/configuration/DiscussionSettings.vue'
+import ConfigurationTransfer from '@/views/oj/configuration/ConfigurationTransfer.vue'
 
 export default {
   name: 'ConfigurationPanel',
-  components: { OJSelector, DifficultySettings, OjSpecialFeatureSettings, ProblemToolsSettings, PageRepairSettings, NotificationSettings, EditorSettings, ThemeSettings },
+  components: { OJSelector, DifficultySettings, OjSpecialFeatureSettings, ProblemToolsSettings, PageRepairSettings, NotificationSettings, DiscussionSettings, EditorSettings, ThemeSettings, ConfigurationTransfer },
   props: {
     previousOj: { type: String, default: '' },
     initialSetup: { type: Boolean, default: false }

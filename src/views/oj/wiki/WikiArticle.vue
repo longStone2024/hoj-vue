@@ -11,36 +11,45 @@
         </span>
       </div>
       <template v-if="article">
-        <h1 class="article-title">{{ article.title }}</h1>
-        <div class="article-category">{{ article.stage || article.chapter }}</div>
-        <div class="markdown-wrap"><Markdown :content="body" :is-avoid-xss="true" /></div>
-        <section v-if="questions.length" class="examples">
-          <h2><i class="el-icon-collection-tag"></i> {{ $t('m.Wiki_Examples') }}</h2>
-          <vxe-table 
-            :data="questions" 
-            border="inner"
-            auto-resize 
-            :row-config="{ isHover: true }" 
-            highlight-hover-row
-            @row-click="openProblem"
-            @cell-click="openProblem"
-          >
-            <vxe-table-column v-if="isAuthenticated" :title="$t('m.Status')" width="70" align="center">
-              <template v-slot="{ row }">
-                <el-tooltip :content="statusInfo(row.myStatus).name" placement="top">
-                  <span class="problem-status" :style="{ color: statusInfo(row.myStatus).rgb }">{{ statusInfo(row.myStatus).short }}</span>
-                </el-tooltip>
-              </template>
-            </vxe-table-column>
-            <vxe-table-column field="problemId" :title="$t('m.Problem_ID')" min-width="130" />
-            <vxe-table-column field="title" :title="$t('m.Title')" min-width="240">
-              <template v-slot="{ row }"><span class="example-title">{{ row.title }}</span></template>
-            </vxe-table-column>
-            <vxe-table-column field="difficulty" :title="$t('m.Level')" min-width="120">
-              <template slot-scope="{ row }">{{ difficultyLabel(row.difficulty) }}</template>
-            </vxe-table-column>
-          </vxe-table>
-        </section>
+        <div id="wiki-article-content" class="wiki-article-layout">
+          <div class="wiki-article-main">
+            <h1 class="article-title">{{ article.title }}</h1>
+            <div class="article-category">{{ article.stage || article.chapter }}</div>
+            <div class="markdown-wrap"><Markdown :content="body" :is-avoid-xss="true" /></div>
+            <section v-if="questions.length" class="examples">
+              <h2><i class="el-icon-collection-tag"></i> {{ $t('m.Wiki_Examples') }}</h2>
+              <vxe-table
+                :data="questions"
+                border="inner"
+                auto-resize
+                :row-config="{ isHover: true }"
+                highlight-hover-row
+                @row-click="openProblem"
+                @cell-click="openProblem"
+              >
+                <vxe-table-column v-if="isAuthenticated" :title="$t('m.Status')" width="70" align="center">
+                  <template v-slot="{ row }">
+                    <el-tooltip :content="statusInfo(row.myStatus).name" placement="top">
+                      <span class="problem-status" :style="{ color: statusInfo(row.myStatus).rgb }">{{ statusInfo(row.myStatus).short }}</span>
+                    </el-tooltip>
+                  </template>
+                </vxe-table-column>
+                <vxe-table-column field="problemId" :title="$t('m.Problem_ID')" min-width="130" />
+                <vxe-table-column field="title" :title="$t('m.Title')" min-width="240">
+                  <template v-slot="{ row }"><span class="example-title">{{ row.title }}</span></template>
+                </vxe-table-column>
+                <vxe-table-column field="difficulty" :title="$t('m.Level')" min-width="120">
+                  <template slot-scope="{ row }">{{ difficultyLabel(row.difficulty) }}</template>
+                </vxe-table-column>
+              </vxe-table>
+            </section>
+          </div>
+          <DiscussionOutline
+            :source="body"
+            content-selector="#wiki-article-content"
+            id-prefix="wiki-outline"
+          />
+        </div>
       </template>
       <el-empty v-else-if="!loading && isAuthenticated" :description="$t('m.No_Data')" />
     </el-card>
@@ -49,6 +58,7 @@
 <script>
 import api from '@/common/api'
 import Markdown from '@/components/oj/common/Markdown'
+import DiscussionOutline from '@/components/oj/common/DiscussionOutline.vue'
 import { getWikiArticles, getWikiArticleId, getWikiArticleHref, isOiwikiEnabled, clearWikiInitialization } from '@/common/wiki'
 import { mapActions, mapGetters } from 'vuex'
 import { JUDGE_STATUS } from '@/common/constants'
@@ -64,7 +74,7 @@ function listData(response) {
 }
 export default {
   name: 'WikiArticle',
-  components: { Markdown },
+  components: { Markdown, DiscussionOutline },
   data() { return { loading: false, loadFailed: false, articles: [], article: null, body: '', questions: [] } },
   computed: {
     ...mapGetters(['isAuthenticated']),
@@ -146,6 +156,8 @@ export default {
 </script>
 <style scoped>
 .oiwiki-page { max-width: 1180px; margin: 20px auto; padding: 0 14px; }
+.wiki-article-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+.wiki-article-main { min-width: 0; }
 .article-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .neighbor-links { display: flex; gap: 12px; }
 .article-title { text-align: center; margin: 24px 0 8px; color: #303133; }
@@ -156,4 +168,7 @@ export default {
 .examples h2 i { color: #409eff; }
 .examples .vxe-body--row { cursor: pointer; }
 .example-title { color: #409eff; }
+@media (max-width: 767px) {
+  .wiki-article-layout { grid-template-columns: minmax(0, 1fr); }
+}
 </style>

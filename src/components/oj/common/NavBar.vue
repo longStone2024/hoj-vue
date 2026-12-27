@@ -7,7 +7,7 @@
           mode="horizontal"
           :collapse="isMenuCollapsed"
           router
-          :background-color="navbarDarkMode ? '#545c64' : undefined"
+          :background-color="navbarDarkMode ? 'var(--hoj-surface)' : undefined"
           :active-text-color="navbarDarkMode ? '#ffd04b' : '#2196f3'"
           :text-color="navbarDarkMode ? '#fff' : '#495060'"
         >
@@ -26,117 +26,118 @@
             </el-tooltip>
           </div>
           <template v-if="mode == 'defalut'">
-            <el-menu-item index="/home"
-               :title="$t('m.NavBar_Home')"><i class="el-icon-s-home"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Home') }}</span></el-menu-item
+            <el-menu-item index="/home"><el-tooltip :content="$t('m.NavBar_Home')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-s-home"></i></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.NavBar_Home') }}</span></el-menu-item
             >
-            <el-menu-item index="/problem"
-              ><i class="el-icon-s-grid"></i
-              ><span class="navbar-menu-label">{{ $t('m.NavBar_Problem') }}</span></el-menu-item
+            <el-menu-item index="/problem"><el-tooltip :content="$t('m.NavBar_Problem')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-s-grid"></i
+              ></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.NavBar_Problem') }}</span></el-menu-item
             >
-            <el-menu-item index="/training"
-              ><i class="el-icon-s-claim"></i
-              ><span class="navbar-menu-label">{{ $t('m.NavBar_Training') }}</span></el-menu-item
+            <el-menu-item index="/training"><el-tooltip :content="$t('m.NavBar_Training')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-s-claim"></i
+              ></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.NavBar_Training') }}</span></el-menu-item
             >
-            <el-menu-item index="/contest"
-              ><i class="el-icon-trophy"></i
-              ><span class="navbar-menu-label">{{ $t('m.NavBar_Contest') }}</span></el-menu-item
+            <el-menu-item index="/contest"><el-tooltip :content="$t('m.NavBar_Contest')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-trophy"></i
+              ></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.NavBar_Contest') }}</span></el-menu-item
             >
-            <el-menu-item index="/status"
-              ><i class="el-icon-s-marketing"></i
-              ><span class="navbar-menu-label">{{ $t('m.NavBar_Status') }}</span></el-menu-item
+            <el-menu-item index="/status"><el-tooltip :content="$t('m.NavBar_Status')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-s-marketing"></i
+              ></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.NavBar_Status') }}</span></el-menu-item
             >
             <el-submenu index="rank" popper-class="hoj-navbar-dropdown">
-              <template slot="title"
-                ><i class="el-icon-s-data"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Rank') }}</span></template
-              >
-              <el-menu-item index="/acm-rank"><span class="navbar-menu-label">{{ $t('m.NavBar_ACM_Rank') }}</span></el-menu-item>
-              <el-menu-item index="/oi-rank" :title="$t('m.NavBar_OI_Rank')"><span class="navbar-menu-label">{{ $t('m.NavBar_OI_Rank') }}</span></el-menu-item>
+              <template slot="title"><i class="el-icon-s-data"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Rank') }}</span></template>
+              <el-menu-item index="/acm-rank">
+              <span class="navbar-menu-label">{{ $t('m.NavBar_ACM_Rank') }}</span></el-menu-item>
+              <el-menu-item index="/oi-rank">
+              <span class="navbar-menu-label">{{ $t('m.NavBar_OI_Rank') }}</span></el-menu-item>
             </el-submenu>
             <el-menu-item index="/discussion"
-              v-if="websiteConfig.openPublicDiscussion"
-               :title="$t('m.NavBar_Discussion')"><i class="el-icon-s-comment"></i
-              ><span class="navbar-menu-label">{{ $t('m.NavBar_Discussion') }}</span></el-menu-item
+              v-if="websiteConfig.openPublicDiscussion"><el-tooltip :content="$t('m.NavBar_Discussion')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-s-comment"></i
+              ></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.NavBar_Discussion') }}</span></el-menu-item
             >
-            <el-menu-item index="/group"
-              ><i
+            <el-menu-item index="/group"><el-tooltip :content="$t('m.NavBar_Group')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i
                 class="fa fa-users navbar-icon"
               ></i
-              ><span class="navbar-menu-label">{{ $t('m.NavBar_Group') }}</span></el-menu-item
+              ></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.NavBar_Group') }}</span></el-menu-item
             >
             <el-menu-item v-if="oiCompetitionFeatureEnabled" index="/oi-competition">
-              <i class="el-icon-medal"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Competition') }}</span>
-            </el-menu-item>
-            <el-menu-item v-if="wikiFeatureEnabled" index="/oiwiki"><i class="el-icon-reading"></i><span class="navbar-menu-label">{{ $t('m.Feature_AlgorithmLearning') }}</span></el-menu-item>
+              <el-tooltip :content="$t('m.NavBar_Competition')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-medal"></i></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.NavBar_Competition') }}</span></el-menu-item>
+            <el-menu-item v-if="wikiFeatureEnabled" index="/oiwiki"><el-tooltip :content="$t('m.Feature_AlgorithmLearning')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-reading"></i></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.Feature_AlgorithmLearning') }}</span></el-menu-item>
             <el-submenu index="about" popper-class="hoj-navbar-dropdown">
-              <template slot="title"
-                ><i class="el-icon-info"></i><span class="navbar-menu-label">{{ $t('m.NavBar_About') }}</span></template
-              >
-              <el-menu-item index="/introduction" :title="$t('m.NavBar_Introduction')"><span class="navbar-menu-label">{{ $t('m.NavBar_Introduction') }}</span></el-menu-item>
-              <el-menu-item index="/developer" :title="$t('m.NavBar_Developer')"><span class="navbar-menu-label">{{ $t('m.NavBar_Developer') }}</span></el-menu-item>
+              <template slot="title"><i class="el-icon-info"></i><span class="navbar-menu-label">{{ $t('m.NavBar_About') }}</span></template>
+              <el-menu-item index="/introduction">
+              <span class="navbar-menu-label">{{ $t('m.NavBar_Introduction') }}</span></el-menu-item>
+              <el-menu-item index="/developer">
+              <span class="navbar-menu-label">{{ $t('m.NavBar_Developer') }}</span></el-menu-item>
             </el-submenu>
-            <el-menu-item index="/configuration"
-               :title="$t('m.NavBar_Configuration')"><i
+            <el-menu-item index="/configuration"><el-tooltip :content="$t('m.NavBar_Configuration')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i
                 class="el-icon-setting"
               ></i
-              ><span class="navbar-menu-label">{{ $t('m.NavBar_Configuration') }}</span></el-menu-item
+              ></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.NavBar_Configuration') }}</span></el-menu-item
             >
         </template>
         <template v-else-if="mode == 'training'">
-          <el-menu-item index="/home"
-              ><i class="el-icon-s-home"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Back_Home') }}</span></el-menu-item
+          <el-menu-item index="/home"><el-tooltip :content="$t('m.NavBar_Back_Home')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-s-home"></i></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.NavBar_Back_Home') }}</span></el-menu-item
             >
             <template v-if="$route.params.groupID">
-              <el-menu-item :index="'/group/' + $route.params.groupID"
-              ><i
+              <el-menu-item :index="'/group/' + $route.params.groupID"><el-tooltip :content="$t('m.NavBar_Group_Home')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i
                 class="fa fa-users navbar-icon"
               ></i
-              ><span class="navbar-menu-label">{{ $t('m.NavBar_Group_Home') }}</span></el-menu-item>
+              ></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.NavBar_Group_Home') }}</span></el-menu-item>
             </template>
-            <el-menu-item :index="getTrainingHomePath()"
-               :title="$t('m.NavBar_Training_Home')"><i class="el-icon-s-claim"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Training_Home') }}</span></el-menu-item
+            <el-menu-item :index="getTrainingHomePath()"><el-tooltip :content="$t('m.NavBar_Training_Home')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-s-claim"></i></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.NavBar_Training_Home') }}</span></el-menu-item
             >
-            <el-menu-item :index="getTrainingProblemListPath()"
-              ><i class="fa fa-list navbar-icon"></i><span class="navbar-menu-label">{{ $t('m.Problem_List') }}</span></el-menu-item
+            <el-menu-item :index="getTrainingProblemListPath()"><el-tooltip :content="$t('m.Problem_List')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="fa fa-list navbar-icon"></i></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.Problem_List') }}</span></el-menu-item
             >
         </template>
         <template v-else-if="mode == 'contest'">
-          <el-menu-item index="/home"
-              ><i class="el-icon-s-home"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Back_Home') }}</span></el-menu-item
+          <el-menu-item index="/home"><el-tooltip :content="$t('m.NavBar_Back_Home')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-s-home"></i></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.NavBar_Back_Home') }}</span></el-menu-item
             >
-            <el-menu-item :index="'/contest/' + $route.params.contestID"
-              ><i class="el-icon-trophy"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Contest_Home') }}</span></el-menu-item
+            <el-menu-item :index="'/contest/' + $route.params.contestID"><el-tooltip :content="$t('m.NavBar_Contest_Home')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-trophy"></i></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.NavBar_Contest_Home') }}</span></el-menu-item
             >
-            <el-menu-item :index="'/contest/' + $route.params.contestID + '/problems'"
-              ><i class="fa fa-list navbar-icon"></i><span class="navbar-menu-label">{{ $t('m.Problem_List') }}</span></el-menu-item
+            <el-menu-item :index="'/contest/' + $route.params.contestID + '/problems'"><el-tooltip :content="$t('m.Problem_List')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="fa fa-list navbar-icon"></i></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.Problem_List') }}</span></el-menu-item
             >
-            <el-menu-item :index="'/contest/' + $route.params.contestID + '/submissions?onlyMine=true'"
-              ><i class="el-icon-menu"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Contest_Own_Submission') }}</span></el-menu-item
+            <el-menu-item :index="'/contest/' + $route.params.contestID + '/submissions?onlyMine=true'"><el-tooltip :content="$t('m.NavBar_Contest_Own_Submission')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-menu"></i></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.NavBar_Contest_Own_Submission') }}</span></el-menu-item
             >
-            <el-menu-item :index="'/contest/' + $route.params.contestID + '/rank'"
-              ><i class="fa fa-bar-chart navbar-icon"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Contest_Rank') }}</span></el-menu-item
+            <el-menu-item :index="'/contest/' + $route.params.contestID + '/rank'"><el-tooltip :content="$t('m.NavBar_Contest_Rank')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="fa fa-bar-chart navbar-icon"></i></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.NavBar_Contest_Rank') }}</span></el-menu-item
             >
         </template>
         <template v-else-if="mode == 'group'">
-          <el-menu-item index="/home"
-              ><i class="el-icon-s-home"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Back_Home') }}</span></el-menu-item
+          <el-menu-item index="/home"><el-tooltip :content="$t('m.NavBar_Back_Home')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-s-home"></i></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.NavBar_Back_Home') }}</span></el-menu-item
             >
             <template v-if="$route.params.groupID">
-              <el-menu-item :index="'/group/' + $route.params.groupID"
-              ><i
+              <el-menu-item :index="'/group/' + $route.params.groupID"><el-tooltip :content="$t('m.NavBar_Group_Home')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i
                 class="fa fa-users navbar-icon"
               ></i
-              ><span class="navbar-menu-label">{{ $t('m.NavBar_Group_Home') }}</span></el-menu-item>
+              ></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.NavBar_Group_Home') }}</span></el-menu-item>
             </template>
-            <el-menu-item :index="'/group/' + $route.params.groupID + '/problem'"
-              ><i class="fa fa-list navbar-icon"></i><span class="navbar-menu-label">{{ $t('m.Problem_List') }}</span></el-menu-item
+            <el-menu-item :index="'/group/' + $route.params.groupID + '/problem'"><el-tooltip :content="$t('m.Problem_List')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="fa fa-list navbar-icon"></i></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.Problem_List') }}</span></el-menu-item
             >
         </template>
 
           <template v-if="!isAuthenticated">
             <div class="btn-menu">
-              <el-button 
-                type="primary" 
-                size="medium" 
+              <el-button
+                type="primary"
+                size="medium"
                 round
                 @click="handleBtnClick('Login')"
                 ><span class="navbar-menu-label">{{ $t('m.NavBar_Login') }}</span>
@@ -255,7 +256,7 @@
       <mu-appbar
         class="mobile-nav hoj-navbar"
         color="primary"
-        :style="navbarDarkMode ? { backgroundColor: '#545c64', color: '#fff' } : null"
+        :style="navbarDarkMode ? { backgroundColor: 'var(--hoj-surface)', color: '#fff' } : null"
       >
         <mu-button icon slot="left" @click="opendrawer = !opendrawer">
           <i class="el-icon-s-unfold"></i>
@@ -452,7 +453,7 @@
         :open.sync="opendrawer"
         :docked="false"
         :right="false"
-        :style="navbarDarkMode ? { backgroundColor: '#545c64', color: '#fff' } : null"
+        :style="navbarDarkMode ? { backgroundColor: 'var(--hoj-surface)', color: '#fff' } : null"
       >
         <mu-list toggle-nested>
           <mu-list-item
@@ -672,9 +673,9 @@
 
         </mu-list>
       </mu-drawer>
-    </div>  
+    </div>
     </template>
-    
+
     <el-dialog
       :visible.sync="modalVisible"
       width="370px"
@@ -887,6 +888,12 @@ export default {
       // ResizeObserver while the fit check is running and cause a collapse loop.
       const availableWidth = menu.getBoundingClientRect().width;
       if (!availableWidth) return null;
+      const liveItems = Array.from(menu.children).filter((item) => {
+        const style = window.getComputedStyle(item);
+        return style.display !== 'none' && style.visibility !== 'hidden' && item.getBoundingClientRect().width > 0;
+      });
+      const liveTops = liveItems.map(item => item.getBoundingClientRect().top);
+      const wrapped = liveTops.length > 1 && Math.max(...liveTops) - Math.min(...liveTops) > 3;
       const measureMenu = menu.cloneNode(true);
       measureMenu.classList.toggle('el-menu--collapse', collapsed);
       measureMenu.setAttribute('aria-hidden', 'true');
@@ -895,9 +902,17 @@ export default {
       measureMenu.style.setProperty('top', '0');
       measureMenu.style.setProperty('visibility', 'hidden');
       measureMenu.style.setProperty('pointer-events', 'none');
-      measureMenu.style.setProperty('width', `${availableWidth}px`, 'important');
+      measureMenu.style.setProperty('display', 'inline-flex', 'important');
+      measureMenu.style.setProperty('flex-wrap', 'nowrap', 'important');
+      measureMenu.style.setProperty('white-space', 'nowrap', 'important');
+      measureMenu.style.setProperty('width', 'max-content', 'important');
+      measureMenu.style.setProperty('min-width', 'max-content', 'important');
       measureMenu.style.setProperty('max-width', 'none', 'important');
       measureMenu.style.setProperty('box-sizing', 'border-box');
+      Array.from(measureMenu.children).forEach((item) => {
+        item.style.setProperty('flex', '0 0 auto', 'important');
+        item.style.setProperty('white-space', 'nowrap', 'important');
+      });
       header.appendChild(measureMenu);
 
       let requiredWidth = 0;
@@ -915,12 +930,12 @@ export default {
         const gap = parseFloat(menuStyle.columnGap || menuStyle.gap) || 0;
         const horizontalPadding = (parseFloat(menuStyle.paddingLeft) || 0) + (parseFloat(menuStyle.paddingRight) || 0);
         const summedWidth = itemWidths + Math.max(0, visibleItems.length - 1) * gap + horizontalPadding;
-        const overflowWidth = measureMenu.scrollWidth > availableWidth ? measureMenu.scrollWidth : 0;
-        requiredWidth = Math.max(summedWidth, overflowWidth);
+        const intrinsicWidth = measureMenu.getBoundingClientRect().width;
+        requiredWidth = Math.max(summedWidth, measureMenu.scrollWidth, intrinsicWidth);
       } finally {
         header.removeChild(measureMenu);
       }
-      return { requiredWidth: Math.ceil(requiredWidth), availableWidth };
+      return { requiredWidth: Math.ceil(requiredWidth), availableWidth, wrapped };
     },
     checkDesktopNavFit() {
       if (this._isNavBarDestroying || this.mobileNar) return;
@@ -936,9 +951,12 @@ export default {
         this.setMenuCollapsed(true);
       } else if (this.navbarAutoFitMode === 'mobile') {
         this.setMenuCollapsed(false);
-        if (normalMetrics.requiredWidth + NAVBAR_COLLAPSE_BUFFER > normalMetrics.availableWidth) {
+        if (normalMetrics.wrapped || normalMetrics.requiredWidth + NAVBAR_COLLAPSE_BUFFER > normalMetrics.availableWidth) {
           this.setMobileNavMode(true);
         }
+      } else if (normalMetrics.wrapped) {
+        // A real two-row layout is already a visible overflow state; collapse immediately.
+        this.setMenuCollapsed(true);
       } else if (this.isMenuCollapsed) {
         // Use separate collapse/expand thresholds to prevent threshold chatter.
         if (normalMetrics.requiredWidth + NAVBAR_EXPAND_BUFFER <= normalMetrics.availableWidth) {
@@ -1390,6 +1408,18 @@ export default {
   max-width: 100vw;
   box-sizing: border-box;
   z-index: 2000;
+}
+.navbar-tooltip-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.hoj-navbar__menu.el-menu--collapse > .el-menu-item .navbar-tooltip-trigger {
+  display: inline-flex !important;
+  width: 24px !important;
+  height: auto !important;
+  overflow: visible !important;
+  visibility: visible !important;
 }
 .hoj-navbar__menu {
   /* Smart HOJ applies 7% side margins to horizontal menus. Let the block

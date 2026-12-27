@@ -88,14 +88,12 @@
     <p v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</p>
     <div class="settings-footer">
       <span><i class="el-icon-lock"></i> {{ $t('m.Editor_LocalOnly') }}</span>
-      <el-button size="mini" :disabled="!ojOrigin" @click="resetSettings">{{ $t('m.Restore_Default') }}</el-button>
     </div>
   </section>
 </template>
 
 <script>
 import {
-  DEFAULT_EDITOR_SETTINGS,
   getEditorSettings,
   saveEditorSettings
 } from '@/common/editorSettings'
@@ -133,10 +131,6 @@ export default {
     translateSettingsError(error) {
       const key = error && error.message
       return key && key.startsWith('m.') ? this.$t(key) : this.$t('m.Editor_SaveFailed')
-    },
-    resetSettings() {
-      this.settings = JSON.parse(JSON.stringify(DEFAULT_EDITOR_SETTINGS))
-      this.$message.success(this.$t('m.Editor_Restored'))
     }
   }
 }

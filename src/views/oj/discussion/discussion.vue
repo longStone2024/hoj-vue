@@ -1,6 +1,6 @@
 <template>
   <div class="smart-hoj-scoped">
-    <div class="container" v-loading="loading">
+    <div id="discussion-detail-content" class="container" v-loading="loading">
       <div class="title-article" style="text-align: left">
         <h1 class="title" id="sharetitle">
           <span>{{ discussion.title }}</span>
@@ -108,11 +108,18 @@
           >
         </div>
       </div>
-      <div class="body-article">
-        <Markdown 
-          :isAvoidXss="discussion.role != 'root'&&discussion.role != 'admin'" 
-          :content="discussionContent">
-        </Markdown>
+      <div class="discussion-outline-layout">
+        <div class="body-article">
+          <Markdown
+            :isAvoidXss="discussion.role != 'root'&&discussion.role != 'admin'"
+            :content="discussionContent">
+          </Markdown>
+        </div>
+        <DiscussionOutline
+          :source="discussionContent"
+          content-selector="#discussion-detail-content"
+          id-prefix="discussion-outline"
+        />
       </div>
     </div>
     <el-dialog
@@ -221,6 +228,7 @@ import { mapGetters, mapActions } from 'vuex';
 const Editor = () => import('@/components/admin/Editor.vue');
 const comment = () => import('@/components/oj/comment/comment');
 import Markdown from '@/components/oj/common/Markdown';
+import DiscussionOutline from '@/components/oj/common/DiscussionOutline.vue';
 import { rewriteRelativeMarkdownImageUrls } from '@/common/ojMarkdown';
 
 export default {
@@ -228,6 +236,7 @@ export default {
     comment,
     Avatar,
     Markdown,
+    DiscussionOutline,
     Editor,
   },
   data() {
@@ -451,16 +460,26 @@ export default {
   }
 }
 
+.discussion-outline-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  padding: 0 16px 16px;
+}
 .body-article {
+  min-width: 0;
   background: #fff;
   overflow: hidden;
   width: 100%;
-  padding: 20px 20px;
+  padding: 20px;
   text-align: left;
   font-size: 14px;
   line-height: 1.6;
 }
-
+@media screen and (max-width: 767px) {
+  .discussion-outline-layout { grid-template-columns: minmax(0, 1fr); }
+}
 
 
 /* Smart HOJ component-owned rules; scoped automatically by Vue Loader. */
