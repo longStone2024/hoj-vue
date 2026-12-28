@@ -1,5 +1,10 @@
 <template>
   <section class="difficulty-settings">
+    <el-card shadow="never" class="module-card difficulty-level-card">
+      <div slot="header" class="configuration-section-heading">
+        <i class="el-icon-s-data"></i>
+        <div><strong>{{ $t('m.Difficulty_Presets') }}</strong><p>{{ $t('m.Difficulty_Description') }}</p></div>
+      </div>
     <el-radio-group v-model="config.mode" class="preset-options" :aria-label="$t('m.Difficulty_Presets')">
       <el-radio :label="1">{{ $t('m.Difficulty_Builtin') }}</el-radio>
       <el-radio :label="2">{{ $t('m.Difficulty_Classic') }}</el-radio>
@@ -7,6 +12,7 @@
       <el-radio :label="4">{{ $t('m.Difficulty_Custom') }}</el-radio>
     </el-radio-group>
 
+    <p class="difficulty-note">{{ $t('m.Difficulty_LevelMappingNote') }}</p>
     <div class="preset-summary">
       <template v-if="config.mode === 1">{{ $t('m.Difficulty_SummaryBuiltin') }}</template>
       <template v-else-if="config.mode === 2">{{ $t('m.Difficulty_SummaryClassic') }}</template>
@@ -26,7 +32,7 @@
         <el-button size="small" type="primary" plain :disabled="config.customLevels.length >= 20" @click="addLevel">{{ $t('m.Difficulty_AddLevel') }}</el-button>
       </div>
     </div>
-        <el-card>
+      <div class="levels-table-wrap">
       <vxe-table
         ref="levelsTable"
         class="levels-table"
@@ -106,14 +112,15 @@
           </template>
         </vxe-table-column>
       </vxe-table>
+      </div>
     </el-card>
 
     <p v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</p>
-    <p class="storage-note"><i class="el-icon-info"></i> {{ $t('m.Difficulty_StorageNote') }}</p>
   </section>
 </template>
 
 <script>
+import myMessage from '@/common/message'
 import {
   getColorRgb,
   getDifficultyConfig,
@@ -199,7 +206,7 @@ export default {
           if (!normalized.length) throw new Error('m.Difficulty_Error_AtLeastOne')
           this.config = { mode: 4, customLevels: normalized }
           this.errorMessage = ''
-          this.$message.success(this.$t('m.Difficulty_ImportSuccess'))
+          myMessage.success(this.$t('m.Difficulty_ImportSuccess'))
         } catch (error) {
           this.errorMessage = error.message && error.message.startsWith('m.') ? this.$t(error.message) : this.$t('m.Difficulty_Error_InvalidJson')
         }
@@ -240,7 +247,8 @@ export default {
 </script>
 
 <style scoped>
-.preset-options { display: flex; flex-wrap: wrap; margin-bottom: 13px; }
+.preset-options { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 13px; }
+.preset-options .el-radio { display: block; margin-right: 0; }
 .preset-summary { margin: 0 0 14px; color: #7b8999; font-size: 12px; }
 .custom-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 14px 0 9px; }
 .custom-toolbar > div:first-child { display: flex; align-items: baseline; gap: 8px; }
@@ -253,10 +261,8 @@ export default {
 code { color: #58697c; font-family: Menlo, Consolas, monospace; font-size: 11px; }
 .remove-level { color: #d45a5a; }
 .error-message { margin: 11px 0 0; color: #df5656; font-size: 12px; }
-.storage-note { margin: 13px 0 0; color: #9aa5b2; font-size: 11px; }
-.storage-note i { margin-right: 4px; }
+.difficulty-note { margin: 0 0 13px; color: #9aa5b2; font-size: 11px; }
 @media (max-width: 680px) {
-  .preset-options { display: grid; grid-template-columns: 1fr 1fr; }
   .toolbar-actions { width: 100%; }
 }
 </style>

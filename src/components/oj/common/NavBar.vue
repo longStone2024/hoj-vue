@@ -68,6 +68,8 @@
               <span class="navbar-menu-label">{{ $t('m.NavBar_Competition') }}</span></el-menu-item>
             <el-menu-item v-if="wikiFeatureEnabled" index="/oiwiki"><el-tooltip :content="$t('m.Feature_AlgorithmLearning')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-reading"></i></span></el-tooltip>
               <span class="navbar-menu-label">{{ $t('m.Feature_AlgorithmLearning') }}</span></el-menu-item>
+            <el-menu-item v-if="networkClipboardFeatureEnabled" index="/clipboard"><el-tooltip :content="$t('m.Clipboard_Title')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-connection"></i></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.Clipboard_Title') }}</span></el-menu-item>
             <el-submenu index="about" popper-class="hoj-navbar-dropdown">
               <template slot="title"><i class="el-icon-info"></i><span class="navbar-menu-label">{{ $t('m.NavBar_About') }}</span></template>
               <el-menu-item index="/introduction">
@@ -616,6 +618,17 @@
           </mu-list-item>
 
           <mu-list-item
+            v-if="networkClipboardFeatureEnabled"
+            button
+            to="/clipboard"
+            @click="opendrawer = !opendrawer"
+            active-class="mobile-menu-active"
+          >
+            <mu-list-item-action><mu-icon value=":el-icon-connection" size="24"></mu-icon></mu-list-item-action>
+            <mu-list-item-title>{{ $t('m.Clipboard_Title') }}</mu-list-item-title>
+          </mu-list-item>
+
+          <mu-list-item
             button
             :ripple="false"
             nested
@@ -797,6 +810,7 @@ export default {
       oiCompetitionFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'oiCompetition'),
       wikiFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'algorithmLearning'),
       problemFavoriteFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'problemFavorite'),
+      networkClipboardFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'networkClipboard'),
       navbarAutoFitEnabled: getPageRepairConfig(getSelectedOj()).navbarAutoFit,
       navbarAutoFitMode: getPageRepairConfig(getSelectedOj()).navbarLayoutMode,
       isMenuCollapsed: false,
@@ -820,6 +834,7 @@ export default {
       this.oiCompetitionFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'oiCompetition');
       this.wikiFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'algorithmLearning');
       this.problemFavoriteFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'problemFavorite');
+      this.networkClipboardFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'networkClipboard');
       this.$nextTick(this.scheduleNavFitCheck);
     },
     page_width() {

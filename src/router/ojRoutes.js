@@ -47,6 +47,7 @@ import GroupSetting from '@/views/oj/group/children/GroupSetting.vue'
 import GroupRank from '@/views/oj/group/children/GroupRank.vue'
 import NotFound from "@/views/404.vue"
 import ConfigurationPanel from '@/views/oj/configuration/ConfigurationPanel.vue'
+import NetworkClipboard from '@/views/oj/NetworkClipboard.vue'
 import { getSelectedOj } from '@/common/oj'
 import WikiList from '@/views/oj/wiki/WikiList.vue'
 import WikiArticle from '@/views/oj/wiki/WikiArticle.vue'
@@ -75,6 +76,13 @@ const ojRoutes = [
     name: 'Home',
     component: Home,
     meta: { title: 'Home' }
+  },
+  {
+    path: '/clipboard',
+    name: 'NetworkClipboard',
+    component: NetworkClipboard,
+    meta: { title: 'Network Clipboard' },
+    beforeEnter: (to, from, next) => isOjSpecialFeatureEnabled(getSelectedOj(), 'networkClipboard') ? next() : next('/home')
   },
   {
     path: '/problem',

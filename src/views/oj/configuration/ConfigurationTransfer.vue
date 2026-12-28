@@ -89,7 +89,8 @@ import {
   getOjSpecialFeatures
 } from '@/common/ojSpecialFeatures'
 import { getThemePreference, setThemePreference, LIGHT_THEME } from '@/common/theme'
-import { getDiscussionQuickJumpEnabled } from '@/common/discussionQuickJump'
+import { getDiscussionQuickJumpEnabled, getDiscussionCopyMarkdownEnabled } from '@/common/discussionQuickJump'
+import myMessage from '@/common/message'
 
 const leaf = (path, labelKey) => ({ path, labelKey })
 const group = (key, labelKey, children) => ({ key, labelKey, children })
@@ -122,8 +123,9 @@ const TRANSFER_TREE = [
   ]),
   group('editor', 'Config_GroupEditor', [
     leaf('editor.submissionEditor', 'Editor_SubmissionTitle'),
+    leaf('editor.clipboardEditor', 'Editor_ClipboardTitle'),
     leaf('editor.readOnlyEditor', 'Editor_ReadOnlyTitle'),
-    leaf('editor.markdownEditor', 'Editor_MarkdownModule'),
+    leaf('editor.markdownEditor', 'Editor_VditorTitle'),
     leaf('editor.enableImageUpload', 'Editor_ImageUploadTitle'),
     leaf('editor.enableFileUpload', 'Editor_FileUploadTitle'),
     leaf('editor.uploadMode', 'Editor_UploadModeTitle'),
@@ -137,8 +139,11 @@ const TRANSFER_TREE = [
     leaf('notifications.systemNotifications', 'Notification_SystemTitle'),
     leaf('notifications.keepActive', 'Notification_KeepActiveTitle')
   ]),
-  group('discussionDisplay', 'Config_GroupDiscussion', [
-    leaf('discussionDisplay.quickJump', 'Discussion_QuickJump')
+  group('discussionPage', 'Discussion_Page', [
+    group('discussionDisplay', 'Discussion_SettingsTitle', [
+      leaf('discussionDisplay.quickJump', 'Discussion_QuickJump'),
+      leaf('discussionDisplay.copyMarkdown', 'Discussion_CopyMarkdown')
+    ])
   ]),
   group('practicality', 'Config_GroupPracticality', [
     group('pageRepair', 'Config_GroupPageRepair', [
@@ -164,6 +169,7 @@ const FIELD_PATHS = {
   editorSettings: 'editor',
   notifications: 'notifications',
   discussionQuickJump: 'discussionDisplay.quickJump',
+  discussionCopyMarkdown: 'discussionDisplay.copyMarkdown',
   pageRepair: 'practicality.pageRepair',
   difficultyConfig: 'practicality.difficulty',
   ojSpecialFeatures: 'practicality.ojSpecialFeatures'
@@ -276,7 +282,7 @@ export default {
         problemTools: getProblemToolsConfig(origin),
         editor: getEditorSettings(origin),
         notifications: getNotificationSettings(origin),
-        discussionDisplay: { quickJump: getDiscussionQuickJumpEnabled(origin) },
+        discussionDisplay: { quickJump: getDiscussionQuickJumpEnabled(origin), copyMarkdown: getDiscussionCopyMarkdownEnabled(origin) },
         practicality: {
           pageRepair: getPageRepairConfig(origin),
           difficulty: getDifficultyConfig(origin),
@@ -305,7 +311,7 @@ export default {
         problemTools: profile.problemTools,
         editor: profile.editorSettings,
         notifications: profile.notifications,
-        discussionDisplay: { quickJump: profile.discussionQuickJump },
+        discussionDisplay: { quickJump: profile.discussionQuickJump, copyMarkdown: profile.discussionCopyMarkdown },
         practicality: {
           pageRepair: profile.pageRepair,
           difficulty: profile.difficultyConfig,
@@ -327,7 +333,7 @@ export default {
             ? this.$t('m.Config_VersionMismatch', { imported: version || 'unknown', current: VUE_FRONTEND_VERSION })
             : ''
         } catch (error) {
-          this.$message.error(this.$t('m.Config_InvalidJson'))
+          myMessage.error(this.$t('m.Config_InvalidJson'))
           this.importSettings = null
           this.importTree = []
           this.importChecked = []
@@ -341,7 +347,7 @@ export default {
         problemTools: clone(DEFAULT_PROBLEM_TOOLS_CONFIG),
         editor: clone(DEFAULT_EDITOR_SETTINGS),
         notifications: clone(DEFAULT_NOTIFICATION_SETTINGS),
-        discussionDisplay: { quickJump: false },
+        discussionDisplay: { quickJump: false, copyMarkdown: false },
         practicality: {
           pageRepair: clone(DEFAULT_PAGE_REPAIR_CONFIG),
           difficulty: { mode: DEFAULT_DIFFICULTY_MODE, customLevels: [] },
@@ -350,7 +356,7 @@ export default {
       }
       this.importVersionWarning = ''
       this.buildImportTree(defaults)
-      this.$message.info(this.$t('m.Config_DefaultsLoaded'))
+      myMessage.info(this.$t('m.Config_DefaultsLoaded'))
     },
     applyImport() {
       if (!this.importSettings || !this.$refs.importTree) return
@@ -372,6 +378,7 @@ export default {
       if (Array.from(selectedPaths).some(path => path.startsWith('editor.'))) patch.editorSettings = normalizeEditorSettings(current.editor)
       if (Array.from(selectedPaths).some(path => path.startsWith('notifications.'))) patch.notifications = normalizeNotificationSettings(current.notifications)
       if (selectedPaths.has('discussionDisplay.quickJump')) patch.discussionQuickJump = current.discussionDisplay.quickJump
+      if (selectedPaths.has('discussionDisplay.copyMarkdown')) patch.discussionCopyMarkdown = current.discussionDisplay.copyMarkdown
       if (Array.from(selectedPaths).some(path => path.startsWith('practicality.pageRepair.'))) patch.pageRepair = normalizePageRepairConfig(current.practicality.pageRepair)
       if (Array.from(selectedPaths).some(path => path.startsWith('practicality.difficulty.'))) {
         try {
@@ -391,8 +398,11 @@ export default {
       if (selectedPaths.has('discussionDisplay.quickJump')) {
         window.dispatchEvent(new CustomEvent('hoj:discussion-quick-jump-changed', { detail: current.discussionDisplay.quickJump }))
       }
+      if (selectedPaths.has('discussionDisplay.copyMarkdown')) {
+        window.dispatchEvent(new CustomEvent('hoj:discussion-copy-markdown-changed', { detail: current.discussionDisplay.copyMarkdown }))
+      }
       const applied = selectedValues.length
-      this.$message.success(this.$t('m.Config_ImportComplete', { count: applied }))
+      myMessage.success(this.$t('m.Config_ImportComplete', { count: applied }))
       this.visible = false
       if (applied > 0) window.setTimeout(() => window.location.reload(), 650)
     },

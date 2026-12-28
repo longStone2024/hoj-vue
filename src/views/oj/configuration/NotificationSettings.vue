@@ -1,15 +1,10 @@
 <template>
   <section class="notification-settings">
-    <div class="notification-intro">
-      <div>
-        <h2>{{ $t('m.Notification_SettingsTitle') }}</h2>
-        <p>{{ $t('m.Notification_SettingsDesc') }}</p>
-      </div>
-      <el-tag size="mini" type="info" class="oj-tag">{{ ojOrigin || $t('m.OJ_NotSelected') }}</el-tag>
-    </div>
-
     <el-card shadow="never" class="module-card">
-      <div slot="header" class="module-heading"><i class="el-icon-bell"></i><strong>{{ $t('m.Notification_SectionTitle') }}</strong></div>
+      <div slot="header" class="configuration-section-heading">
+        <i class="el-icon-bell"></i>
+        <div><strong>{{ $t('m.Notification_SectionTitle') }}</strong><p>{{ $t('m.Notification_SectionDescription') }}</p></div>
+      </div>
       <div class="module-option">
         <div>
           <strong>{{ $t('m.Notification_JudgeResultTitle') }}</strong>
@@ -18,7 +13,6 @@
         <el-switch v-model="settings.judgeResult" :disabled="!ojOrigin" :aria-label="$t('m.Notification_JudgeResultTitle')"></el-switch>
       </div>
       <template v-if="pointsSystemEnabled">
-        <el-divider></el-divider>
         <div class="module-option">
           <div>
             <strong>{{ $t('m.Notification_GrowthTitle') }}</strong>
@@ -27,7 +21,6 @@
           <el-switch v-model="settings.growthNotification" :disabled="!ojOrigin" :aria-label="$t('m.Notification_GrowthTitle')"></el-switch>
         </div>
       </template>
-      <el-divider></el-divider>
       <div class="module-option">
         <div>
           <strong>{{ $t('m.Notification_HideUnreadTitle') }}</strong>
@@ -35,7 +28,6 @@
         </div>
         <el-switch v-model="settings.hideUnreadMessages" :disabled="!ojOrigin" :aria-label="$t('m.Notification_HideUnreadTitle')"></el-switch>
       </div>
-      <el-divider></el-divider>
       <div class="module-option frequency-option">
         <div>
           <strong>{{ $t('m.Notification_FrequencyTitle') }}</strong>
@@ -59,7 +51,10 @@
     </el-card>
 
     <el-card shadow="never" class="module-card">
-      <div slot="header" class="module-heading"><i class="el-icon-monitor"></i><strong>{{ $t('m.Notification_SystemSectionTitle') }}</strong></div>
+      <div slot="header" class="configuration-section-heading">
+        <i class="el-icon-monitor"></i>
+        <div><strong>{{ $t('m.Notification_SystemSectionTitle') }}</strong><p>{{ $t('m.Notification_SystemSectionDescription') }}</p></div>
+      </div>
       <div class="module-option">
         <div>
           <strong>{{ $t('m.Notification_SystemTitle') }}</strong>
@@ -67,7 +62,6 @@
         </div>
         <el-switch :value="settings.systemNotifications" :disabled="!ojOrigin" :aria-label="$t('m.Notification_SystemTitle')" @change="setSystemNotifications"></el-switch>
       </div>
-      <el-divider></el-divider>
       <div class="module-option" :class="{ muted: !settings.systemNotifications }">
         <div>
           <strong>{{ $t('m.Notification_KeepActiveTitle') }}</strong>
@@ -86,9 +80,6 @@
     </el-card>
 
     <p v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</p>
-    <div class="settings-footer">
-      <span><i class="el-icon-lock"></i> {{ $t('m.Notification_LocalOnly') }}</span>
-    </div>
   </section>
 </template>
 
@@ -204,13 +195,7 @@ export default {
 
 <style scoped>
 .notification-settings { color: #344256; }
-.notification-intro { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.notification-intro h2 { margin: 0 0 5px; font-size: 17px; }
-.notification-intro p { margin: 0; color: #7e8a99; font-size: 12px; line-height: 1.55; }
-.oj-tag { max-width: 44%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .module-card { margin-bottom: 14px; border-color: #e8edf3; border-radius: 12px; }
-.module-heading { display: flex; align-items: center; gap: 8px; color: #344256; font-size: 14px; }
-.module-heading i { color: #478fc9; font-size: 17px; }
 .module-option { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .module-option strong { font-size: 13px; }
 .module-option p { margin: 5px 0 0; color: #8491a1; font-size: 12px; line-height: 1.55; }
@@ -221,10 +206,8 @@ export default {
 .custom-frequency { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .custom-frequency .el-input-number { width: 120px; }
 .system-notification-error { margin-top: 16px; }
-.settings-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #9aa4b1; font-size: 11px; }
 .error-message { color: #e45656; font-size: 12px; }
 @media (max-width: 680px) {
-  .notification-intro { align-items: flex-start; }
   .module-option { align-items: flex-start; }
   .frequency-controls { flex-wrap: wrap; }
   .frequency-select { max-width: 145px; }

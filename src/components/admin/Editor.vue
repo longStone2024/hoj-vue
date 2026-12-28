@@ -53,6 +53,7 @@
 
 <script>
 import { mapGetters } from 'vuex'
+import myMessage from '@/common/message'
 import Vditor from 'vditor'
 import 'vditor/dist/index.css'
 import { addCodeBtn } from '@/common/codeblock'
@@ -326,7 +327,7 @@ export default {
       const oj = getSelectedOj()
       if (!this.canUploadVditorImage) return false
       if (file.size > MAX_VDITOR_IMAGE_SIZE) {
-        this.$message.error(`${file.name} 大小超过 4MB 限制`)
+        myMessage.error(`${file.name} 大小超过 4MB 限制`)
         return false
       }
       try {
@@ -351,7 +352,7 @@ export default {
         this.vditorInstance.insertValue(`\n![${file.name}](${oj + result.link})\n`)
         return true
       } catch (error) {
-        this.$message.error(this.$t('m.Editor_UploadFailed'))
+        myMessage.error(this.$t('m.Editor_UploadFailed'))
         return false
       }
     },
@@ -377,7 +378,7 @@ export default {
         this.vditorInstance.insertValue(`\n[${file.name}](${oj + result.link})\n`)
         return true
       } catch (error) {
-        this.$message.error(this.$t('m.Editor_UploadFailed'))
+        myMessage.error(this.$t('m.Editor_UploadFailed'))
         return false
       }
     },
@@ -413,7 +414,7 @@ export default {
         if (!result || !result.link || !this.$refs.md) return
         this.$refs.md.$img2Url(pos, result.link)
         if (result.fileId != null) this.img_file[result.link] = result.fileId
-      }).catch(() => this.$message.error(this.$t('m.Editor_UploadFailed')))
+      }).catch(() => myMessage.error(this.$t('m.Editor_UploadFailed')))
     },
     $imgDel(pos) {
       const fileId = this.img_file[pos[0]]
@@ -448,7 +449,7 @@ export default {
           subfix: '',
           str: ''
         })
-      }).catch(() => this.$message.error(this.$t('m.Editor_UploadFailed')))
+      }).catch(() => myMessage.error(this.$t('m.Editor_UploadFailed')))
         .finally(() => { event.target.value = '' })
     }
   },

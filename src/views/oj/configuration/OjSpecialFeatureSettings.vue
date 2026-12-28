@@ -1,20 +1,26 @@
 <template>
   <section class="oj-special-feature-settings">
-    <p class="settings-note">{{ $t('m.OJ_FeaturesSavedPerInstance') }}</p>
-    <el-card class="feature-family">
-      <div slot="header" class="family-heading home-title">
-        <div class="panel-title">{{ OJ_SPECIAL_FEATURES_GROUP }}</div>
+    <el-card class="feature-family" shadow="never">
+      <div slot="header" class="configuration-section-heading">
+        <i class="el-icon-set-up"></i>
+        <div>
+          <strong>{{ $t('m.OJ_FeatureGroupTitle') }}</strong>
+          <p><code>{{ OJ_SPECIAL_FEATURES_GROUP }}</code> {{ $t('m.OJ_FeatureGroupDesc') }}</p>
+        </div>
+      </div>
+      <div class="feature-actions">
         <el-checkbox
-          class="select-all-features"
           :value="allFeaturesChecked"
           :indeterminate="someFeaturesEnabled && !allFeaturesChecked"
           @change="setAllFeatures"
         >{{ $t('m.Select_All_OJFeatures') }}</el-checkbox>
       </div>
       <div class="feature-list">
-        <span>{{ $t('m.Zzzsh_Description') }}</span>
         <div v-for="feature in OJ_SPECIAL_FEATURES" :key="feature.key" class="feature-row">
-          <span>{{ $t('m.' + feature.labelKey) }}</span>
+          <div>
+            <strong>{{ $t('m.' + feature.labelKey) }}</strong>
+            <p>{{ feature.descriptionKey ? $t('m.' + feature.descriptionKey) : $t('m.OJ_FeatureToggleDesc', { feature: $t('m.' + feature.labelKey) }) }}</p>
+          </div>
           <el-switch
             v-model="config[OJ_SPECIAL_FEATURES_GROUP][feature.key]"
             :active-text="$t('m.Enabled')"
@@ -91,19 +97,10 @@ export default {
 
 <style scoped>
 .oj-special-feature-settings { color: #344256; }
-.settings-note { margin: 0 0 13px; color: #8492a3; font-size: 12px; line-height: 1.6; }
-.feature-family { overflow: hidden; border: 1px solid #e8edf3; border-radius: 9px; }
-.family-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
-.family-heading strong { color: #344256; font-size: 13px; }
-.family-heading span { color: #8a98a9; font-size: 11px; }
-.select-all-features { margin-left: auto; white-space: nowrap; }
-.feature-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.feature-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; padding: 8px 14px; border-bottom: 1px solid #f0f2f5; }
-.feature-row span { font-size: 13px; }
+.feature-family { overflow: hidden; }
+.feature-list { display: grid; grid-template-columns: minmax(0, 1fr); }
+.feature-row > div { min-width: 0; }
 .feature-row ::v-deep .el-switch__label { font-size: 10px; }
 .error-message { margin: 11px 0 0; color: #df5656; font-size: 12px; }
 .error-message i { margin-right: 4px; }
-@media (max-width: 680px) {
-  .feature-list { grid-template-columns: 1fr; }
-}
 </style>

@@ -71,6 +71,16 @@
             :title="$t('m.Report')"
             ><i class="fa fa-envira"></i><span>{{ $t('m.Report') }}</span></a
           >
+          <button
+            v-if="copyMarkdownEnabled"
+            type="button"
+            class="copy-discussion-markdown"
+            :title="$t('m.Discussion_CopyMarkdown')"
+            @click="copyDiscussionMarkdown"
+          >
+            <i class="el-icon-document-copy"></i>
+            <span>{{ $t('m.Discussion_CopyMarkdown') }}</span>
+          </button>
           <a
             @click="toLikeDiscussion(discussion.id, true)"
             class="like"
@@ -230,6 +240,7 @@ const comment = () => import('@/components/oj/comment/comment');
 import Markdown from '@/components/oj/common/Markdown';
 import DiscussionOutline from '@/components/oj/common/DiscussionOutline.vue';
 import { rewriteRelativeMarkdownImageUrls } from '@/common/ojMarkdown';
+import { getDiscussionCopyMarkdownEnabled } from '@/common/discussionQuickJump';
 
 export default {
   components: {
@@ -258,13 +269,53 @@ export default {
         content: '',
       },
       loading: false,
+      copyMarkdownEnabled: getDiscussionCopyMarkdownEnabled(),
     };
   },
   mounted() {
+    window.addEventListener('hoj:discussion-copy-markdown-changed', this.onCopyMarkdownSettingChanged);
     this.init();
+  },
+  beforeDestroy() {
+    window.removeEventListener('hoj:discussion-copy-markdown-changed', this.onCopyMarkdownSettingChanged);
   },
   methods: {
     ...mapActions(['changeDomTitle']),
+    onCopyMarkdownSettingChanged(event) {
+      this.copyMarkdownEnabled = !!(event && event.detail);
+    },
+    async copyDiscussionMarkdown() {
+      const markdown = String(this.discussion && this.discussion.content || '');
+      try {
+        let copied = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(markdown);
+            copied = true;
+          } catch (error) {
+            // Fall back for browsers that expose Clipboard API but deny permission.
+          }
+        }
+        if (!copied) {
+          const field = document.createElement('textarea');
+          field.value = markdown;
+          field.setAttribute('readonly', '');
+          field.style.position = 'fixed';
+          field.style.opacity = '0';
+          document.body.appendChild(field);
+          try {
+            field.select();
+            copied = document.execCommand('copy');
+          } finally {
+            document.body.removeChild(field);
+          }
+        }
+        if (!copied) throw new Error('copy failed');
+        myMessage.success(this.$i18n.t('m.Copied_successfully'));
+      } catch (error) {
+        myMessage.error(this.$i18n.t('m.Copied_failed'));
+      }
+    },
     init() {
       this.routeName = this.$route.name;
       this.discussionID = this.$route.params.discussionID || '';
@@ -441,6 +492,19 @@ export default {
   font-weight: bold;
   font-size: 14px;
 }
+.title-article .title-msg .copy-discussion-markdown {
+  position: absolute;
+  top: 27px;
+  right: 145px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #409eff;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+.title-article .title-msg .copy-discussion-markdown:hover { color: #66b1ff; }
 .title-article .title-msg a.like {
   position: absolute;
   top: 30px;
@@ -457,6 +521,10 @@ export default {
   .title-article .title-msg a.like {
     top: 24px !important;
     right: 12px !important;
+  }
+  .title-article .title-msg .copy-discussion-markdown {
+    top: 24px !important;
+    right: 80px !important;
   }
 }
 

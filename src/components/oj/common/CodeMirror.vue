@@ -684,6 +684,17 @@ export default {
       },
       mode: {
         C: "text/x-csrc",
+        'C++': 'text/x-c++src',
+        Python3: 'python',
+        Python2: 'python',
+        Java: 'text/x-java',
+        Pascal: 'text/x-pascal',
+        txt: 'text/plain',
+        cpp: 'text/x-c++src',
+        c: 'text/x-csrc',
+        py: 'python',
+        pas: 'text/x-pascal',
+        java: 'text/x-java'
       },
       themes: [
         { label: "monokai", value: "monokai" },

@@ -12,6 +12,14 @@
       <ConfigurationTransfer v-if="!initialSetup" :oj-origin="previousOj" />
     </div>
 
+    <el-alert
+      class="configuration-storage-notice"
+      type="info"
+      :closable="false"
+      show-icon
+      :title="$t('m.Config_LocalOnlyNotice')"
+    ></el-alert>
+
     <section v-if="initialSetup" class="connection-guide" :aria-label="$t('m.Config_FirstTimeGuide')">
       <el-steps :active="setupStep - 1" finish-status="success" align-center class="setup-steps">
         <el-step :title="$t('m.Config_StepAddress')"></el-step>
@@ -70,21 +78,16 @@
     </section>
 
     <el-tabs v-else v-model="activeTab" class="configuration-tabs" type="card">
-      <el-tab-pane  :label="$t('m.Config_OJInstances')" name="oj">
+      <el-tab-pane :label="$t('m.Config_OJInstances')" name="oj">
         <el-card shadow="never" class="tab-card">
-          <div slot="header" class="section-heading"><i class="el-icon-connection"></i><strong>{{ $t('m.Config_ManageOJ') }}</strong></div>
+          <div slot="header" class="configuration-section-heading">
+            <i class="el-icon-connection"></i>
+            <div><strong>{{ $t('m.Config_ManageOJ') }}</strong><p>{{ $t('m.Config_ManageOJDesc') }}</p></div>
+          </div>
           <OJSelector :previous-oj="previousOj" @preview="setDifficultyOj" />
-          <el-divider v-if="difficultyOjOrigin"></el-divider>
-          <section v-if="difficultyOjOrigin" class="oj-difficulty-section">
-            <div class="section-heading difficulty-heading"><i class="el-icon-s-data"></i><strong>{{ $t('m.Difficulty_Title') }}</strong><el-tag size="mini" type="info">{{ difficultyOjOrigin }}</el-tag></div>
-            <DifficultySettings :oj-origin="difficultyOjOrigin" />
-          </section>
-          <el-divider v-if="difficultyOjOrigin"></el-divider>
-          <section v-if="difficultyOjOrigin" class="oj-special-features-section">
-            <div class="section-heading difficulty-heading"><i class="el-icon-set-up"></i><strong>{{ $t('m.OJ_SpecialFeatures') }}</strong><el-tag size="mini" type="info">{{ difficultyOjOrigin }}</el-tag></div>
-            <OjSpecialFeatureSettings :oj-origin="difficultyOjOrigin" />
-          </section>
         </el-card>
+        <DifficultySettings v-if="difficultyOjOrigin" :oj-origin="difficultyOjOrigin" />
+        <OjSpecialFeatureSettings v-if="difficultyOjOrigin" :oj-origin="difficultyOjOrigin" />
       </el-tab-pane>
       <el-tab-pane  :label="$t('m.Config_Theme')" name="theme">
         <ThemeSettings :oj-origin="previousOj" />
@@ -98,7 +101,7 @@
       <el-tab-pane :label="$t('m.Notification_SettingsTitle')" name="notifications" :disabled="!previousOj">
         <NotificationSettings :oj-origin="previousOj" />
       </el-tab-pane>
-      <el-tab-pane :label="$t('m.Discussion_SettingsTitle')" name="discussion" :disabled="!previousOj">
+      <el-tab-pane :label="$t('m.Discussion_Page')" name="discussion-page" :disabled="!previousOj">
         <DiscussionSettings :oj-origin="previousOj" />
       </el-tab-pane>
       <el-tab-pane :label="$t('m.PageRepair_Title')" name="page-repair" :disabled="!previousOj">
@@ -109,6 +112,7 @@
 </template>
 
 <script>
+import './configurationDesign.css'
 import OJSelector from '@/views/oj/configuration/OJSelector'
 import DifficultySettings from '@/views/oj/configuration/DifficultySettings'
 import EditorSettings from '@/views/oj/configuration/EditorSettings'
@@ -178,12 +182,6 @@ export default {
 .reconfigure-alert { margin-top: 20px; }
 .reconfigure-alert ::v-deep .el-alert__title { font-size: 12px; line-height: 1.65; }
 .tab-card { margin-bottom: 14px; border-color: #e7edf4; border-radius: 10px; }
-.oj-difficulty-section { padding: 0 2px 4px; }
-.difficulty-heading { margin-bottom: 12px; }
-.section-heading { display: flex; align-items: center; gap: 9px; color: #344256; }
-.section-heading i { color: #4389c7; font-size: 16px; }
-.section-heading strong { font-size: 14px; }
-.section-heading .el-tag { margin-left: auto; max-width: 45%; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 680px) {
   .configuration-card { margin: 10px auto 24px; }
   .configuration-card.initial-setup-page { margin: 10px auto; }

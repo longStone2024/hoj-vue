@@ -15,7 +15,9 @@ export const OJ_SPECIAL_FEATURES = [
   { key: 'submissionPageJump', labelKey: 'Feature_SubmissionPaginationFix' },
   { key: 'attemptedProblems', labelKey: 'Feature_AttemptedProblems' },
   { key: 'oiCompetition', labelKey: 'Feature_OICompetition' },
-  { key: 'algorithmLearning', labelKey: 'Feature_AlgorithmLearning' }
+  { key: 'algorithmLearning', labelKey: 'Feature_AlgorithmLearning' },
+  { key: 'networkClipboard', labelKey: 'Feature_NetworkClipboard' },
+  { key: 'zzzshUiDesign', labelKey: 'Feature_ZzzshUiDesign', descriptionKey: 'Feature_ZzzshUiDesignDesc' }
 ]
 
 function createDefaultFeatures() {

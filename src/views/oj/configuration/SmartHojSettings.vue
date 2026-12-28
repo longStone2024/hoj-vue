@@ -1,30 +1,32 @@
 <template>
   <section class="smart-hoj-settings">
-    <div class="settings-intro">
-      <div>
-        <h2>{{ $t('m.SmartHoj_SettingsTitle') }}</h2>
-        <p>{{ $t('m.SmartHoj_Intro') }}</p>
-      </div>
-      <el-tag size="mini" type="info" class="oj-tag">{{ ojOrigin || $t('m.OJ_NotSelected') }}</el-tag>
-    </div>
-    <p class="host-note"><i class="el-icon-info"></i> {{ $t('m.SmartHoj_HostNote') }}</p>
-
     <template v-if="config.enabled">
       <el-card shadow="never" class="settings-card">
-        <div slot="header" class="card-heading"><strong>{{ $t('m.SmartHoj_BaseEffects') }}</strong><span>{{ $t('m.SmartHoj_OriginalOptionsNote') }}</span></div>
+        <div slot="header" class="configuration-section-heading">
+          <i class="el-icon-magic-stick"></i>
+          <div><strong>{{ $t('m.SmartHoj_BaseEffects') }}</strong><p>{{ $t('m.SmartHoj_OriginalOptionsNote') }}</p></div>
+        </div>
+        <p class="host-note"><i class="el-icon-info"></i> {{ $t('m.SmartHoj_HostNote') }}</p>
         <div class="switch-grid">
           <div v-for="item in optionLabels" :key="item[0]" class="switch-item">
-            <span>{{ $t('m.' + item[1]) }}</span>
+            <div>
+              <strong>{{ $t('m.' + item[1]) }}</strong>
+              <p>{{ $t('m.SmartHoj_OptionDescription', { option: $t('m.' + item[1]) }) }}</p>
+            </div>
             <el-switch v-model="config.options[item[0]]" size="mini" :aria-label="$t('m.' + item[1])"></el-switch>
           </div>
         </div>
       </el-card>
 
       <el-card shadow="never" class="settings-card">
-        <div slot="header" class="card-heading"><strong>{{ $t('m.SmartHoj_ThemeBackground') }}</strong><span>{{ $t('m.SmartHoj_ThemeBackgroundNote') }}</span></div>
+        <div slot="header" class="configuration-section-heading">
+          <i class="el-icon-picture-outline"></i>
+          <div><strong>{{ $t('m.SmartHoj_ThemeBackground') }}</strong><p>{{ $t('m.SmartHoj_ThemeBackgroundNote') }}</p></div>
+        </div>
         <div class="theme-grid">
           <label class="form-field">
             <span>{{ $t('m.SmartHoj_BuiltinStyle') }}</span>
+            <small>{{ $t('m.SmartHoj_FieldDescription', { field: $t('m.SmartHoj_BuiltinStyle') }) }}</small>
             <el-select v-model="config.builtinStyle" size="small" :aria-label="$t('m.SmartHoj_BuiltinStyle')">
               <el-option label="Default" value="Default"></el-option>
               <el-option label="Classic" value="Classic"></el-option>
@@ -34,12 +36,14 @@
           </label>
           <label class="form-field">
             <span>{{ $t('m.SmartHoj_BuiltinBackground') }}</span>
+            <small>{{ $t('m.SmartHoj_FieldDescription', { field: $t('m.SmartHoj_BuiltinBackground') }) }}</small>
             <el-select v-model="config.builtinBackground" size="small" :aria-label="$t('m.SmartHoj_BuiltinBackground')">
               <el-option v-for="background in backgrounds" :key="background" :label="background" :value="background" :disabled="isBackgroundUnavailable(background)"></el-option>
             </el-select>
           </label>
           <label class="form-field">
             <span>{{ $t('m.SmartHoj_ImageSource') }}</span>
+            <small>{{ $t('m.SmartHoj_FieldDescription', { field: $t('m.SmartHoj_ImageSource') }) }}</small>
             <el-select v-model="config.imageSource" size="small" :aria-label="$t('m.SmartHoj_ImageSource')" @change="handleImageSourceChange">
               <el-option label="Source 1" value="Source1"></el-option>
               <el-option label="Source 2" value="Source2"></el-option>
@@ -49,16 +53,23 @@
           </label>
           <label class="form-field custom-background">
             <span>{{ $t('m.SmartHoj_CustomBackground') }}</span>
+            <small>{{ $t('m.SmartHoj_FieldDescription', { field: $t('m.SmartHoj_CustomBackground') }) }}</small>
             <el-input v-model.trim="config.customBackground" size="small" clearable placeholder="https://example.com/background.jpg"></el-input>
           </label>
         </div>
       </el-card>
 
       <el-card v-for="group in colorGroups" :key="group.titleKey" shadow="never" class="settings-card">
-        <div slot="header" class="card-heading"><strong>{{ $t('m.' + group.titleKey) }}</strong><span>{{ $t('m.SmartHoj_ColorAdjustNote') }}</span></div>
+        <div slot="header" class="configuration-section-heading">
+          <i class="el-icon-brush"></i>
+          <div><strong>{{ $t('m.' + group.titleKey) }}</strong><p>{{ $t('m.SmartHoj_ColorAdjustNote') }}</p></div>
+        </div>
         <div class="color-grid">
           <div v-for="field in group.fields" :key="field[0]" class="color-item">
-            <span class="field-label">{{ $t('m.' + field[1]) }}</span>
+            <div>
+              <strong class="field-label">{{ $t('m.' + field[1]) }}</strong>
+              <p>{{ $t('m.SmartHoj_FieldDescription', { field: $t('m.' + field[1]) }) }}</p>
+            </div>
             <el-color-picker
               v-if="field[2] === 'color'"
               :value="fieldValue(field[0])"
@@ -168,30 +179,20 @@ export default {
 
 <style scoped>
 .smart-hoj-settings { color: #344256; }
-.settings-intro { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.settings-intro h2 { margin: 0 0 5px; font-size: 17px; }
-.settings-intro p { margin: 0; color: #7e8a99; font-size: 12px; line-height: 1.55; }
-.oj-tag { max-width: 44%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .settings-card { margin-bottom: 13px; border-color: #e8edf3; border-radius: 12px; }
 .host-note { margin: 13px 0 0; color: #8b96a5; font-size: 11px; line-height: 1.6; }
-.card-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.card-heading strong { color: #344256; font-size: 13px; }
-.card-heading span { color: #9aa4b1; font-size: 11px; }
-.switch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
-.switch-item { display: flex; min-height: 39px; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #f0f2f5; color: #526175; font-size: 12px; }
-.theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
-.form-field { display: flex; min-width: 0; flex-direction: column; gap: 7px; color: #66758a; font-size: 12px; }
+.switch-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.switch-item:last-child, .color-item:last-child { border-bottom: 0; }
+.switch-item { display: flex; min-height: 58px; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f2f5; color: #526175; font-size: 12px; }
+.switch-item strong, .field-label { color: #344256; font-size: 12px; font-weight: 600; }
+.switch-item p, .form-field small, .color-item p { margin: 4px 0 0; color: #8491a1; font-size: 11px; line-height: 1.5; }
+.theme-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.form-field { display: flex; min-width: 0; flex-direction: column; gap: 3px; color: #66758a; font-size: 12px; }
 .form-field .el-select, .custom-background .el-input { width: 100%; }
-.color-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 22px; }
-.color-item { display: flex; min-height: 41px; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #f0f2f5; }
+.color-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.color-item { display: flex; min-height: 58px; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #f0f2f5; }
+.color-item > div { min-width: 0; }
 .field-label { color: #526175; font-size: 12px; }
 .length-input { width: 112px; }
-.settings-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 3px 2px 0; color: #9aa4b1; font-size: 11px; }
 .error-message { margin: 8px 0; color: #e45656; font-size: 12px; }
-@media (max-width: 620px) {
-  .settings-intro { align-items: flex-start; }
-  .settings-intro p { max-width: 245px; }
-  .switch-grid, .color-grid, .theme-grid { grid-template-columns: 1fr; }
-  .card-heading span { max-width: 42%; text-align: right; }
-}
 </style>

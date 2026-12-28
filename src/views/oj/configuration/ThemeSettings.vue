@@ -1,12 +1,9 @@
 <template>
   <section class="theme-settings">
     <el-card shadow="never" class="theme-settings-card">
-      <div class="theme-heading">
-        <div class="theme-icon"><i :class="mode === 'dark' ? 'el-icon-moon' : mode === 'smart-hoj' ? 'el-icon-magic-stick' : 'el-icon-sunny'"></i></div>
-        <div class="theme-copy">
-          <strong>{{ $t('m.Theme_SettingsTitle') }}</strong>
-          <p>{{ $t('m.Theme_SettingsDesc') }}</p>
-        </div>
+      <div slot="header" class="configuration-section-heading">
+        <i :class="mode === 'dark' ? 'el-icon-moon' : mode === 'smart-hoj' ? 'el-icon-magic-stick' : 'el-icon-sunny'"></i>
+        <div><strong>{{ $t('m.Theme_ModeCardTitle') }}</strong><p>{{ $t('m.Theme_ModeCardDesc') }}</p></div>
       </div>
       <el-radio-group :value="mode" class="theme-options" :aria-label="$t('m.Theme_SettingsTitle')" @input="changeMode">
         <el-radio label="light">{{ $t('m.Theme_Light') }}</el-radio>
@@ -14,8 +11,6 @@
         <el-radio label="smart-hoj" :disabled="!ojOrigin">{{ $t('m.Theme_SmartHoj') }}</el-radio>
       </el-radio-group>
       <p v-if="!ojOrigin" class="mode-note">{{ $t('m.Theme_SelectOjFirst') }}</p>
-      <p v-else-if="mode === 'smart-hoj'" class="mode-note">{{ $t('m.Theme_SmartHojEnabled') }}</p>
-      <p v-else class="mode-note">{{ $t('m.Theme_LocalPreference') }}</p>
       <div v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</div>
     </el-card>
 
@@ -106,13 +101,10 @@ export default {
 <style scoped>
 .theme-settings { color: #344256; }
 .theme-settings-card { margin-bottom: 14px; border-color: #e7edf4; border-radius: 14px; }
-.theme-heading { display: flex; align-items: center; gap: 13px; }
-.theme-icon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 12px; background: #fff3d6; color: #d99a22; font-size: 19px; }
-.theme-copy { flex: 1; min-width: 0; }
-.theme-copy strong { color: #344256; font-size: 14px; }
-.theme-copy p { margin: 5px 0 0; color: #7c8998; font-size: 12px; line-height: 1.55; }
-.theme-options { display: flex; flex-wrap: wrap; margin: 20px 0 0 55px; }
-.mode-note { margin: 11px 0 0 55px; color: #7c8998; font-size: 12px; }
-.error-message { margin: 12px 0 0 55px; color: #e45656; font-size: 12px; }
-@media (max-width: 560px) { .theme-options { margin-left: 0; } .mode-note, .error-message { margin-left: 0; } }
+
+.theme-options { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; margin: 18px 0 0; }
+.theme-options .el-radio { display: block; margin-right: 0; }
+.mode-note { margin: 11px 0 0; color: #7c8998; font-size: 12px; }
+.error-message { margin: 12px 0 0; color: #e45656; font-size: 12px; }
+
 </style>

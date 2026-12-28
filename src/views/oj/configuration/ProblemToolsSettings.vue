@@ -1,14 +1,10 @@
 <template>
-  <section class="problem-tools-settings" aria-labelledby="problem-tools-title">
-    <div class="settings-intro">
-      <div>
-        <h2 id="problem-tools-title">{{ $t('m.ProblemTools_Title') }}</h2>
-        <p>{{ $t('m.ProblemTools_Description') }}</p>
-      </div>
-      <el-tag size="mini" type="info" class="oj-tag">{{ ojOrigin || $t('m.OJ_NotSelected') }}</el-tag>
-    </div>
-
+  <section class="problem-tools-settings">
     <el-card shadow="never" class="tool-card">
+      <div slot="header" class="configuration-section-heading">
+        <i class="el-icon-connection"></i>
+        <div><strong>{{ $t('m.ProblemTools_IntegrationCardTitle') }}</strong><p>{{ $t('m.ProblemTools_IntegrationCardDesc') }}</p></div>
+      </div>
       <div class="option-row">
         <div>
           <strong>{{ $t('m.ProblemTools_CphImport') }}</strong>
@@ -45,15 +41,12 @@
         </div>
         <el-switch v-model="config.copyMarkdownEnabled"  :active-text="$t('m.Enabled')" :inactive-text="$t('m.Disabled')" :disabled="!ojOrigin" :aria-label="$t('m.ProblemTools_CopyMarkdownAria')"></el-switch>
       </div>
-      <p class="connection-note"><i class="el-icon-info"></i> {{ $t('m.ProblemTools_CphNote') }}</p>
     </el-card>
 
     <el-card shadow="never" class="tool-card language-tool-card">
-      <div slot="header" class="tool-card-heading">
-        <div>
-          <strong>{{ $t('m.ProblemTools_SelectLanguageTitle') }}</strong>
-          <span>{{ $t('m.ProblemTools_SelectLanguageDesc') }}</span>
-        </div>
+      <div slot="header" class="configuration-section-heading">
+        <i class="el-icon-cpu"></i>
+        <div><strong>{{ $t('m.ProblemTools_SelectLanguageTitle') }}</strong><p>{{ $t('m.ProblemTools_SelectLanguageDesc') }}</p></div>
       </div>
       <div class="option-row">
         <div>
@@ -122,25 +115,15 @@ export default {
 
 <style scoped>
 .problem-tools-settings { color: #344256; }
-.settings-intro { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.settings-intro h2 { margin: 0 0 5px; font-size: 17px; }
-.settings-intro p { margin: 0; color: #7e8a99; font-size: 12px; line-height: 1.6; }
-.oj-tag { max-width: 44%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tool-card { margin-bottom: 14px; border-color: #e8edf3; border-radius: 12px; }
-.tool-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.tool-card-heading > div { display: flex; flex-direction: column; gap: 5px; }
-.tool-card-heading strong, .option-row strong { color: #344256; font-size: 13px; }
-.tool-card-heading span, .option-row p { color: #8491a1; font-size: 11px; line-height: 1.55; }
+.option-row strong { color: #344256; font-size: 13px; }
+.option-row p { color: #8491a1; font-size: 11px; line-height: 1.55; }
 .option-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid #f0f2f5; }
 .option-row p { margin: 5px 0 0; }
 .option-row .el-input-number { flex: 0 0 160px; }
-.connection-note { margin: 12px 0 0; color: #8b96a5; font-size: 11px; line-height: 1.6; }
-.connection-note i { margin-right: 4px; }
 .error-message { margin: 10px 0; color: #e45656; font-size: 12px; }
 .error-message i { margin-right: 4px; }
 @media (max-width: 620px) {
-  .settings-intro { align-items: flex-start; }
-  .settings-intro p { max-width: 245px; }
-  .tool-card-heading, .option-row { align-items: flex-start; }
+  .option-row { align-items: flex-start; }
 }
 </style>
