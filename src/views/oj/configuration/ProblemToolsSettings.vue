@@ -71,6 +71,37 @@
       </div>
     </el-card>
 
+    <el-card shadow="never" class="tool-card">
+      <div slot="header" class="configuration-section-heading">
+        <i class="el-icon-monitor"></i>
+        <div><strong>{{ $t('m.ProblemTools_OnlineJudgeTitle') }}</strong><p>{{ $t('m.ProblemTools_OnlineJudgeDesc') }}</p></div>
+      </div>
+      <div class="option-row">
+        <div>
+          <strong>{{ $t('m.ProblemTools_AutoSampleJudge') }}</strong>
+          <p>{{ $t('m.ProblemTools_AutoSampleJudgeDesc') }}</p>
+        </div>
+        <el-switch v-model="config.autoSampleJudgeEnabled" :active-text="$t('m.Enabled')" :inactive-text="$t('m.Disabled')" :disabled="!ojOrigin" :aria-label="$t('m.ProblemTools_AutoSampleJudge')"></el-switch>
+      </div>
+      <div class="option-row">
+        <div>
+          <strong>{{ $t('m.ProblemTools_AutoSampleJudgeExpansion') }}</strong>
+          <p>{{ $t('m.ProblemTools_AutoSampleJudgeExpansionDesc') }}</p>
+        </div>
+        <el-select
+          v-model="config.autoSampleJudgeExpansion"
+          :disabled="!ojOrigin || !config.autoSampleJudgeEnabled"
+          :aria-label="$t('m.ProblemTools_AutoSampleJudgeExpansion')"
+        >
+          <el-option value="firstFailed" :label="$t('m.AutoJudge_ExpandFirstFailed')"></el-option>
+          <el-option value="always" :label="$t('m.AutoJudge_ExpandAlways')"></el-option>
+          <el-option value="never" :label="$t('m.AutoJudge_ExpandNever')"></el-option>
+          <el-option value="failed" :label="$t('m.AutoJudge_ExpandFailed')"></el-option>
+          <el-option value="first" :label="$t('m.AutoJudge_ExpandFirst')"></el-option>
+        </el-select>
+      </div>
+    </el-card>
+
     <p v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</p>
   </section>
 </template>

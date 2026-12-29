@@ -28,6 +28,7 @@ import DiscussionList from "@/views/oj/discussion/discussionList.vue"
 import Discussion from "@/views/oj/discussion/discussion.vue"
 import Introduction from "@/views/oj/about/Introduction.vue"
 import Developer from "@/views/oj/about/Developer.vue"
+import ElementMarkdownGuide from '@/views/oj/about/ElementMarkdownGuide.vue'
 import Message from "@/views/oj/message/message.vue"
 import UserMsg from "@/views/oj/message/UserMsg.vue"
 import SysMsg from "@/views/oj/message/SysMsg.vue"
@@ -459,6 +460,12 @@ const ojRoutes = [
     path: '/developer',
     meta: {title: 'Developer'},
     component:Developer,
+  },
+  {
+    path: '/element-markdown-guide',
+    name: 'ElementMarkdownGuide',
+    component: ElementMarkdownGuide,
+    meta: { title: 'Element Markdown Guide' }
   },
   {
     name:'Message',

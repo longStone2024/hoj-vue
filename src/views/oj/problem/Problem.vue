@@ -1006,6 +1006,8 @@
               :better-cf-language-select="isNonContestCodeforcesProblem && problemToolsConfig.betterCfLanguageSelect"
               :is-codeforces-problem="isNonContestCodeforcesProblem"
               :has-problem-data="hasProblemData"
+              :auto-sample-judge-enabled="problemToolsConfig.autoSampleJudgeEnabled"
+              :auto-sample-judge-expansion="problemToolsConfig.autoSampleJudgeExpansion"
               :allow-unavailable-languages="allowUnavailableLanguagesForCurrentProblem"
               :tabSize.sync="tabSize"
               @resetCode="onResetToTemplate"

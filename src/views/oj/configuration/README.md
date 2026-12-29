@@ -23,8 +23,8 @@
 - `ConfigurationPanel.vue`：主 tabs、统一浏览器存储提示、初次连接流程及 OJ 管理卡片。
 - OJ 实例：OJ 选择器、题目难度、OJ 特殊功能。特殊功能分组必须继续显示兼容标识 `Zzzsh`；各功能开关单列逐行。
 - 外观主题：主题卡片及 Smart HOJ 子卡片。Smart HOJ 的基础开关、主题背景、颜色/尺寸设置均单列逐项。
-- 题目工具：CPH 集成、语言选择，两张独立二级卡片。
-- 编辑器：代码编辑器、云剪贴板输入（启用时使用 Monaco，关闭时使用 CodeMirror）和 Vditor Markdown 编辑器配置；不显示“Markdown 模块”tag。
+- 题目工具：CPH 集成、语言选择、在线评测，三张独立二级卡片。
+- 编辑器：代码编辑器、云剪贴板输入（启用时使用 Monaco，关闭时使用 CodeMirror）、新 Markdown 规则（Element Markdown 与默认开启的安全模式）和 Vditor Markdown 编辑器配置；Element Markdown 启用时禁用 Vditor。
 - 通知：通知选项和系统通知，两张独立二级卡片。
 - 讨论显示：快速跳转和复制讨论内容设置；“复制讨论内容”设置项下方保留额外分割线。
 - 页面修复与实用性：外观修复和实用性修复，两张独立二级卡片。

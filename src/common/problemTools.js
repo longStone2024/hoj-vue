@@ -10,7 +10,9 @@ export const DEFAULT_PROBLEM_TOOLS_CONFIG = {
   copyMarkdownEnabled: false,
   allowUnavailableLanguages: false,
   betterThemeLanguageSelect: false,
-  betterCfLanguageSelect: false
+  betterCfLanguageSelect: false,
+  autoSampleJudgeEnabled: false,
+  autoSampleJudgeExpansion: 'firstFailed'
 }
 
 export function normalizeProblemToolsConfig(config) {
@@ -19,6 +21,10 @@ export function normalizeProblemToolsConfig(config) {
   const cphPort = Number.isInteger(requestedCphPort) && requestedCphPort >= 1 && requestedCphPort <= 65535
     ? requestedCphPort
     : DEFAULT_PROBLEM_TOOLS_CONFIG.cphPort
+  const supportedAutoSampleJudgeExpansions = ['firstFailed', 'always', 'never', 'failed', 'first']
+  const autoSampleJudgeExpansion = supportedAutoSampleJudgeExpansions.includes(source.autoSampleJudgeExpansion)
+    ? source.autoSampleJudgeExpansion
+    : DEFAULT_PROBLEM_TOOLS_CONFIG.autoSampleJudgeExpansion
   return {
     cphEnabled: source.cphEnabled === true,
     cphPort,
@@ -26,7 +32,9 @@ export function normalizeProblemToolsConfig(config) {
     copyMarkdownEnabled: source.copyMarkdownEnabled === true,
     allowUnavailableLanguages: source.allowUnavailableLanguages === true,
     betterThemeLanguageSelect: source.betterThemeLanguageSelect === true,
-    betterCfLanguageSelect: source.betterCfLanguageSelect === true
+    betterCfLanguageSelect: source.betterCfLanguageSelect === true,
+    autoSampleJudgeEnabled: source.autoSampleJudgeEnabled === true,
+    autoSampleJudgeExpansion
   }
 }
 

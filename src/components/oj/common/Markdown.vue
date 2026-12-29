@@ -1,6 +1,14 @@
 <template>
+  <EmMarkdown
+    v-if="editorSettings.markdownEditor === 'element'"
+    :source="content || ''"
+    :scope="scope"
+    :actions="actions"
+    :options="elementMarkdownOptions"
+    @diagnostics="$emit('diagnostics', $event)"
+  ></EmMarkdown>
   <div
-    v-if="isAvoidXss"
+    v-else-if="isAvoidXss"
     key="avoidXssOn"
     v-dompurify-html="html"
     v-highlight
@@ -17,31 +25,31 @@
   ></div>
 </template>
 <script>
+import EmMarkdown from '@/components/EmMarkdown.vue'
+import { getSelectedOj } from '@/common/oj'
+import { EDITOR_SETTINGS_EVENT, getEditorSettings } from '@/common/editorSettings'
+
 export default {
-  name: "Markdown",
+  name: 'Markdown',
+  components: { EmMarkdown },
   props: {
-    isAvoidXss: {
-      default: false,
-      type: Boolean,
-    },
-    content: {
-      require: true,
-      type: String,
-    },
+    isAvoidXss: { default: false, type: Boolean },
+    content: { required: true, type: String },
+    scope: { type: Object, default: () => ({}) },
+    actions: { type: Object, default: () => ({}) },
+    options: { type: Object, default: () => ({ allowExpressions: false }) }
   },
-  data(){
-    return{
-        pdfLogo: require('@/assets/pdf-logo.svg'),
+  data() {
+    return {
+      pdfLogo: require('@/assets/pdf-logo.svg'),
+      editorSettings: getEditorSettings(getSelectedOj())
     }
   },
   computed: {
-    html: function () {
-      if (this.content == null || this.content == undefined) {
-        return "";
-      }
-      let res = this.$markDown.render(this.content);
-      // 获取pdf链接生成预览模块
-      res = res.replace(
+    html() {
+      if (this.content == null) return ''
+      let result = this.$markDown.render(this.content)
+      result = result.replace(
         /<a.*?href="(.*?.pdf)".*?>(.*?)<\/a>/gi,
         `<p></p>
         <file-card>
@@ -53,17 +61,34 @@ export default {
                 <p><a href="$1" target="_blank">Download</a></p>
             </div>
         </file-card>
-        <object data="$1" type="application/pdf" width="100%" height="800px"> 
-            <embed src="$1"> 
-            This browser does not support PDFs. Please download the PDF to view it: <a href="$1" target="_blank">Download PDF</a>.</p> 
-            </embed> 
-        </object>   
+        <object data="$1" type="application/pdf" width="100%" height="800px">
+            <embed src="$1">
+            This browser does not support PDFs. Please download the PDF to view it: <a href="$1" target="_blank">Download PDF</a>.</p>
+            </embed>
+        </object>
         `
-      );
-      return res;
+      )
+      return result
     },
+    elementMarkdownOptions() {
+      const safeMode = typeof this.options.safeMode === 'boolean'
+        ? this.options.safeMode
+        : this.isAvoidXss ? this.editorSettings.elementMarkdownSafeMode : false
+      return { ...this.options, allowExpressions: this.options.allowExpressions === true || safeMode === false, safeMode }
+    }
   },
-};
+  created() {
+    window.addEventListener(EDITOR_SETTINGS_EVENT, this.reloadEditorSettings)
+  },
+  beforeDestroy() {
+    window.removeEventListener(EDITOR_SETTINGS_EVENT, this.reloadEditorSettings)
+  },
+  methods: {
+    reloadEditorSettings() {
+      this.editorSettings = getEditorSettings(getSelectedOj())
+    }
+  }
+}
 </script>
 <style>
 file-card .pdf-svg {
@@ -109,9 +134,5 @@ file-card .filename {
   display: -webkit-box;
   -webkit-box-orient: vertical;
 }
-file-card p {
-  margin: 0;
-  line-height: 1;
-  font-family: "Roboto";
-}
+file-card p { margin: 0; line-height: 1; font-family: "Roboto"; }
 </style>

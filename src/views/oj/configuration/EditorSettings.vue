@@ -36,15 +36,54 @@
 
     <el-card shadow="never" class="module-card">
       <div slot="header" class="configuration-section-heading">
-        <i class="el-icon-document"></i>
-        <div><strong>{{ $t('m.Editor_VditorTitle') }}</strong><p>{{ $t('m.Editor_VditorDesc') }}</p></div>
+        <i class="el-icon-magic-stick"></i>
+        <div><strong>{{ $t('m.Editor_NewMarkdownRulesTitle') }}</strong><p>{{ $t('m.Editor_NewMarkdownRulesDesc') }}</p></div>
       </div>
       <div class="module-option">
         <div>
-          <strong>{{ $t('m.Editor_EnableVditor') }}</strong>
-          <p>{{ $t('m.Editor_VditorDesc') }}</p>
+          <strong>
+            {{ $t('m.Editor_ElementMarkdownTitle') }}
+            <button
+              type="button"
+              class="element-markdown-info-button"
+              :aria-label="$t('m.Editor_ElementMarkdownGuideTitle')"
+              :title="$t('m.Editor_ElementMarkdownGuideTitle')"
+              @click.stop="$router.push('/element-markdown-guide')"
+            ><i class="header-icon el-icon-info"></i></button>
+          </strong>
+          <p>{{ $t('m.Editor_ElementMarkdownDesc') }}</p>
         </div>
-        <el-switch v-model="settings.markdownEditor" active-value="vditor" inactive-value="mavon" :disabled="!ojOrigin"></el-switch>
+        <el-switch
+          v-model="settings.markdownEditor"
+          active-value="element"
+          inactive-value="mavon"
+          :disabled="!ojOrigin"
+          :aria-label="$t('m.Editor_ElementMarkdownTitle')"
+        ></el-switch>
+      </div>
+      <div class="module-option">
+        <div>
+          <strong>{{ $t('m.Editor_ElementMarkdownSafeModeTitle') }}</strong>
+          <p>{{ $t('m.Editor_ElementMarkdownSafeModeDesc') }}</p>
+        </div>
+        <el-switch
+          v-model="settings.elementMarkdownSafeMode"
+          :disabled="!ojOrigin"
+          :aria-label="$t('m.Editor_ElementMarkdownSafeModeTitle')"
+        ></el-switch>
+      </div>
+    </el-card>
+    <el-card shadow="never" class="module-card">
+      <div slot="header" class="configuration-section-heading">
+        <i class="el-icon-document"></i>
+        <div><strong>{{ $t('m.Editor_VditorTitle') }}</strong><p>{{ $t('m.Editor_VditorDesc') }}</p></div>
+      </div>
+      <div class="module-option" :class="{ muted: settings.markdownEditor === 'element' }">
+        <div>
+          <strong>{{ $t('m.Editor_EnableVditor') }}</strong>
+          <p>{{ settings.markdownEditor === 'element' ? $t('m.Editor_VditorUnavailable') : $t('m.Editor_VditorDesc') }}</p>
+        </div>
+        <el-switch v-model="settings.markdownEditor" active-value="vditor" inactive-value="mavon" :disabled="!ojOrigin || settings.markdownEditor === 'element'" :aria-label="$t('m.Editor_EnableVditor')"></el-switch>
       </div>
       <div class="module-option sub-option" :class="{ muted: settings.markdownEditor !== 'vditor' }">
         <div>
@@ -130,6 +169,8 @@ export default {
 <style scoped>
 .editor-settings { color: #344256; }
 .module-card { margin-bottom: 14px; border-color: #e8edf3; border-radius: 12px; }
+.element-markdown-info-button { display: inline-flex; align-items: center; justify-content: center; margin-left: 5px; padding: 0; border: 0; color: #409eff; background: transparent; cursor: pointer; vertical-align: middle; }
+.element-markdown-info-button:focus-visible { outline: 2px solid #409eff; outline-offset: 2px; border-radius: 3px; }
 .monaco-performance-alert { margin-bottom: 14px; }
 .module-option { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .module-option strong { font-size: 13px; }

@@ -46,7 +46,7 @@
               <span class="navbar-menu-label">{{ $t('m.NavBar_Status') }}</span></el-menu-item
             >
             <el-submenu index="rank" popper-class="hoj-navbar-dropdown">
-              <template slot="title"><i class="el-icon-s-data"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Rank') }}</span></template>
+              <template slot="title"><span class="navbar-menu-label">{{ $t('m.NavBar_Rank') }}</span></template>
               <el-menu-item index="/acm-rank">
               <span class="navbar-menu-label">{{ $t('m.NavBar_ACM_Rank') }}</span></el-menu-item>
               <el-menu-item index="/oi-rank">
@@ -58,7 +58,7 @@
               <span class="navbar-menu-label">{{ $t('m.NavBar_Discussion') }}</span></el-menu-item
             >
             <el-menu-item index="/group"><el-tooltip :content="$t('m.NavBar_Group')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i
-                class="fa fa-users navbar-icon"
+                class="el-icon-user-solid"
               ></i
               ></span></el-tooltip>
               <span class="navbar-menu-label">{{ $t('m.NavBar_Group') }}</span></el-menu-item
@@ -71,11 +71,14 @@
             <el-menu-item v-if="networkClipboardFeatureEnabled" index="/clipboard"><el-tooltip :content="$t('m.Clipboard_Title')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-connection"></i></span></el-tooltip>
               <span class="navbar-menu-label">{{ $t('m.Clipboard_Title') }}</span></el-menu-item>
             <el-submenu index="about" popper-class="hoj-navbar-dropdown">
-              <template slot="title"><i class="el-icon-info"></i><span class="navbar-menu-label">{{ $t('m.NavBar_About') }}</span></template>
+              <template slot="title"><span class="navbar-menu-label">{{ $t('m.NavBar_About') }}</span></template>
               <el-menu-item index="/introduction">
               <span class="navbar-menu-label">{{ $t('m.NavBar_Introduction') }}</span></el-menu-item>
               <el-menu-item index="/developer">
               <span class="navbar-menu-label">{{ $t('m.NavBar_Developer') }}</span></el-menu-item>
+              <el-menu-item index="/element-markdown-guide">
+                <span class="navbar-menu-label">{{ $t('m.NavBar_ElementMarkdownGuide') }}</span>
+              </el-menu-item>
             </el-submenu>
             <el-menu-item index="/configuration"><el-tooltip :content="$t('m.NavBar_Configuration')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i
                 class="el-icon-setting"
@@ -90,7 +93,7 @@
             >
             <template v-if="$route.params.groupID">
               <el-menu-item :index="'/group/' + $route.params.groupID"><el-tooltip :content="$t('m.NavBar_Group_Home')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i
-                class="fa fa-users navbar-icon"
+                class="el-icon-user-solid"
               ></i
               ></span></el-tooltip>
               <span class="navbar-menu-label">{{ $t('m.NavBar_Group_Home') }}</span></el-menu-item>
@@ -98,7 +101,7 @@
             <el-menu-item :index="getTrainingHomePath()"><el-tooltip :content="$t('m.NavBar_Training_Home')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-s-claim"></i></span></el-tooltip>
               <span class="navbar-menu-label">{{ $t('m.NavBar_Training_Home') }}</span></el-menu-item
             >
-            <el-menu-item :index="getTrainingProblemListPath()"><el-tooltip :content="$t('m.Problem_List')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="fa fa-list navbar-icon"></i></span></el-tooltip>
+            <el-menu-item :index="getTrainingProblemListPath()"><el-tooltip :content="$t('m.Problem_List')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-s-grid"></i></span></el-tooltip>
               <span class="navbar-menu-label">{{ $t('m.Problem_List') }}</span></el-menu-item
             >
         </template>
@@ -109,13 +112,13 @@
             <el-menu-item :index="'/contest/' + $route.params.contestID"><el-tooltip :content="$t('m.NavBar_Contest_Home')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-trophy"></i></span></el-tooltip>
               <span class="navbar-menu-label">{{ $t('m.NavBar_Contest_Home') }}</span></el-menu-item
             >
-            <el-menu-item :index="'/contest/' + $route.params.contestID + '/problems'"><el-tooltip :content="$t('m.Problem_List')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="fa fa-list navbar-icon"></i></span></el-tooltip>
+            <el-menu-item :index="'/contest/' + $route.params.contestID + '/problems'"><el-tooltip :content="$t('m.Problem_List')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-s-grid"></i></span></el-tooltip>
               <span class="navbar-menu-label">{{ $t('m.Problem_List') }}</span></el-menu-item
             >
             <el-menu-item :index="'/contest/' + $route.params.contestID + '/submissions?onlyMine=true'"><el-tooltip :content="$t('m.NavBar_Contest_Own_Submission')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-menu"></i></span></el-tooltip>
               <span class="navbar-menu-label">{{ $t('m.NavBar_Contest_Own_Submission') }}</span></el-menu-item
             >
-            <el-menu-item :index="'/contest/' + $route.params.contestID + '/rank'"><el-tooltip :content="$t('m.NavBar_Contest_Rank')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="fa fa-bar-chart navbar-icon"></i></span></el-tooltip>
+            <el-menu-item :index="'/contest/' + $route.params.contestID + '/rank'"><el-tooltip :content="$t('m.NavBar_Contest_Rank')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-s-data"></i></span></el-tooltip>
               <span class="navbar-menu-label">{{ $t('m.NavBar_Contest_Rank') }}</span></el-menu-item
             >
         </template>
@@ -125,12 +128,12 @@
             >
             <template v-if="$route.params.groupID">
               <el-menu-item :index="'/group/' + $route.params.groupID"><el-tooltip :content="$t('m.NavBar_Group_Home')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i
-                class="fa fa-users navbar-icon"
+                class="el-icon-user-solid"
               ></i
               ></span></el-tooltip>
               <span class="navbar-menu-label">{{ $t('m.NavBar_Group_Home') }}</span></el-menu-item>
             </template>
-            <el-menu-item :index="'/group/' + $route.params.groupID + '/problem'"><el-tooltip :content="$t('m.Problem_List')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="fa fa-list navbar-icon"></i></span></el-tooltip>
+            <el-menu-item :index="'/group/' + $route.params.groupID + '/problem'"><el-tooltip :content="$t('m.Problem_List')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-s-grid"></i></span></el-tooltip>
               <span class="navbar-menu-label">{{ $t('m.Problem_List') }}</span></el-menu-item
             >
         </template>
@@ -532,7 +535,6 @@
             @toggle-nested="openSideMenu = arguments[0] ? 'rank' : ''"
           >
             <mu-list-item-action>
-              <mu-icon value=":el-icon-s-data" size="24"></mu-icon>
             </mu-list-item-action>
             <mu-list-item-title>{{ $t('m.NavBar_Rank') }}</mu-list-item-title>
             <mu-list-item-action>
@@ -576,7 +578,7 @@
             active-class="mobile-menu-active"
           >
             <mu-list-item-action>
-              <mu-icon value=":fa fa-comments" size="24"></mu-icon>
+              <mu-icon value=":el-icon-s-comment" size="24"></mu-icon>
             </mu-list-item-action>
             <mu-list-item-title>{{
               $t('m.NavBar_Discussion')
@@ -590,7 +592,7 @@
             active-class="mobile-menu-active"
           >
             <mu-list-item-action>
-              <mu-icon value=":fa fa-users" size="24"></mu-icon>
+              <mu-icon value=":el-icon-user-solid" size="24"></mu-icon>
             </mu-list-item-action>
             <mu-list-item-title>{{ $t('m.NavBar_Group') }}</mu-list-item-title>
           </mu-list-item>
@@ -636,7 +638,6 @@
             @toggle-nested="openSideMenu = arguments[0] ? 'about' : ''"
           >
             <mu-list-item-action>
-              <mu-icon value=":el-icon-info" size="24"></mu-icon>
             </mu-list-item-action>
             <mu-list-item-title>{{ $t('m.NavBar_About') }}</mu-list-item-title>
             <mu-list-item-action>
@@ -669,6 +670,16 @@
               <mu-list-item-title>{{
                 $t('m.NavBar_Developer')
               }}</mu-list-item-title>
+            </mu-list-item>
+            <mu-list-item
+              button
+              :ripple="false"
+              slot="nested"
+              to="/element-markdown-guide"
+              @click="opendrawer = !opendrawer"
+              active-class="mobile-menu-active"
+            >
+              <mu-list-item-title>{{ $t('m.NavBar_ElementMarkdownGuide') }}</mu-list-item-title>
             </mu-list-item>
           </mu-list-item>
 
@@ -1582,5 +1593,8 @@ export default {
   margin-right: 5px !important;
   width: 24px !important;
   text-align: center !important;
+}
+</style>
+r !important;
 }
 </style>

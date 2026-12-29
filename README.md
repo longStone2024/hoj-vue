@@ -17,6 +17,7 @@ All new and modified HOJ screens must follow the existing Element UI patterns in
 - Use `el-card` for page content and related feature panels. Keep page sections visually consistent with the surrounding OJ/admin pages; avoid introducing a separate visual system for one feature.
 - Put the card title in `slot="header"`, use the existing `panel-title home-title` title treatment, and place related header actions on the same row. Keep title/icon and action spacing consistent across sibling cards.
 - Use Element UI controls and the project's existing grid (`el-row` / `el-col`) for responsive layouts. On phones, cards and form controls must stack without horizontal overflow. Any navbar feature entry must be added to both desktop and mobile navigation in the same logical position.
+- Menu-bar labels must be brief and easy to understand. Keep desktop and mobile labels synchronized. Every non-dropdown menu item must use an `el-icon`; dropdown menu items must not have icons.
 - Let the original HOJ layout and Smart HOJ provide the page/container width. **Do not add custom `max-width`, fixed `width`, centered-width wrappers, or other CSS width constraints** unless the existing design for that exact component requires it. Keep responsive spacing inside the native page layout.
 - Check foreground, card, input, editor, and hover states in both dark mode and Smart HOJ themes. Prefer existing theme variables and scoped Smart HOJ patterns; do not hard-code light-only surfaces or text colors.
 

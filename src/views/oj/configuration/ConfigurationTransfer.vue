@@ -125,7 +125,8 @@ const TRANSFER_TREE = [
     leaf('editor.submissionEditor', 'Editor_SubmissionTitle'),
     leaf('editor.clipboardEditor', 'Editor_ClipboardTitle'),
     leaf('editor.readOnlyEditor', 'Editor_ReadOnlyTitle'),
-    leaf('editor.markdownEditor', 'Editor_VditorTitle'),
+    leaf('editor.markdownEditor', 'Editor_MarkdownModeTitle'),
+    leaf('editor.elementMarkdownSafeMode', 'Editor_ElementMarkdownSafeModeTitle'),
     leaf('editor.enableImageUpload', 'Editor_ImageUploadTitle'),
     leaf('editor.enableFileUpload', 'Editor_FileUploadTitle'),
     leaf('editor.uploadMode', 'Editor_UploadModeTitle'),
@@ -207,7 +208,7 @@ function validIncomingValue(path, value) {
   if (path === 'notifications.unreadFrequencySeconds') return Number.isInteger(value) && value >= 1 && value <= 86400
   if (path === 'editor.submissionEditor') return ['codemirror', 'monaco'].includes(value)
   if (path === 'editor.readOnlyEditor') return ['highlight', 'monaco'].includes(value)
-  if (path === 'editor.markdownEditor') return ['mavon', 'vditor'].includes(value)
+  if (path === 'editor.markdownEditor') return ['mavon', 'vditor', 'element'].includes(value)
   if (path === 'editor.uploadMode') return ['admin', 'group'].includes(value)
   if (path === 'appearance.smartHoj.builtinStyle') return ['Default', 'Classic', 'Material', 'Skeuomorphism'].includes(value)
   if (path === 'appearance.smartHoj.imageSource') return ['Source1', 'Source2', 'Source3', 'Source4'].includes(value)

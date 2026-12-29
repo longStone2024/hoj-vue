@@ -109,6 +109,9 @@ module.exports={
   },
   //去除生产环境的productionSourceMap
   productionSourceMap: false,
+  transpileDependencies: [
+    /(remark|micromark|mdast-util|unist-util|vfile|devlop)/
+  ],
 
   chainWebpack: config => {
     // ============注入cdn start============
@@ -127,6 +130,15 @@ module.exports={
 
   },
   configureWebpack: (config) => {
+    // Webpack 4 does not resolve package.json "imports" / subpath "exports".
+    // Map the small browser compatibility modules used by unified/remark.
+    Object.assign(config.resolve.alias, {
+      '#minpath': path.resolve(__dirname, 'node_modules/vfile/lib/minpath.browser.js'),
+      '#minproc': path.resolve(__dirname, 'node_modules/vfile/lib/minproc.browser.js'),
+      '#minurl': path.resolve(__dirname, 'node_modules/vfile/lib/minurl.browser.js'),
+      'unist-util-visit-parents/do-not-use-color': path.resolve(__dirname, 'node_modules/unist-util-visit-parents/lib/color.js'),
+      devlop: path.resolve(__dirname, 'node_modules/devlop/lib/default.js')
+    })
     config.plugins.push(new MonacoWebpackPlugin({
       languages: [
         'c', 'cpp', 'csharp', 'css', 'go', 'haskell', 'html', 'java', 'javascript',
