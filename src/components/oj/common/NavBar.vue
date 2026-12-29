@@ -64,10 +64,17 @@
               <span class="navbar-menu-label">{{ $t('m.NavBar_Group') }}</span></el-menu-item
             >
             <el-menu-item v-if="oiCompetitionFeatureEnabled" index="/oi-competition">
-              <el-tooltip :content="$t('m.NavBar_Competition')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-medal"></i></span></el-tooltip>
+              <el-tooltip :content="$t('m.NavBar_Competition')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-trophy"></i></span></el-tooltip>
               <span class="navbar-menu-label">{{ $t('m.NavBar_Competition') }}</span></el-menu-item>
-            <el-menu-item v-if="wikiFeatureEnabled" index="/oiwiki"><el-tooltip :content="$t('m.Feature_AlgorithmLearning')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-reading"></i></span></el-tooltip>
+            <el-menu-item v-if="wikiFeatureEnabled && !visualizationFeatureEnabled" index="/oiwiki"><el-tooltip :content="$t('m.Feature_AlgorithmLearning')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-reading"></i></span></el-tooltip>
               <span class="navbar-menu-label">{{ $t('m.Feature_AlgorithmLearning') }}</span></el-menu-item>
+            <el-menu-item v-if="visualizationFeatureEnabled && !wikiFeatureEnabled" index="/visualization"><el-tooltip :content="$t('m.Feature_AlgorithmVisualization')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-view"></i></span></el-tooltip>
+              <span class="navbar-menu-label">{{ $t('m.Feature_AlgorithmVisualization') }}</span></el-menu-item>
+            <el-submenu v-if="wikiFeatureEnabled && visualizationFeatureEnabled" index="algorithm" popper-class="hoj-navbar-dropdown">
+              <template slot="title"><span class="navbar-menu-label">{{ $t('m.NavBar_Algorithm') }}</span></template>
+              <el-menu-item index="/oiwiki"><span class="navbar-menu-label">{{ $t('m.Feature_AlgorithmLearning') }}</span></el-menu-item>
+              <el-menu-item index="/visualization"><span class="navbar-menu-label">{{ $t('m.Feature_AlgorithmVisualization') }}</span></el-menu-item>
+            </el-submenu>
             <el-menu-item v-if="networkClipboardFeatureEnabled" index="/clipboard"><el-tooltip :content="$t('m.Clipboard_Title')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-connection"></i></span></el-tooltip>
               <span class="navbar-menu-label">{{ $t('m.Clipboard_Title') }}</span></el-menu-item>
             <el-submenu index="about" popper-class="hoj-navbar-dropdown">
@@ -604,12 +611,12 @@
             @click="opendrawer = !opendrawer"
             active-class="mobile-menu-active"
           >
-            <mu-list-item-action><mu-icon value=":el-icon-medal" size="24"></mu-icon></mu-list-item-action>
+            <mu-list-item-action><mu-icon value=":el-icon-trophy" size="24"></mu-icon></mu-list-item-action>
             <mu-list-item-title>{{ $t('m.NavBar_Competition') }}</mu-list-item-title>
           </mu-list-item>
 
           <mu-list-item
-            v-if="wikiFeatureEnabled"
+            v-if="wikiFeatureEnabled && !visualizationFeatureEnabled"
             button
             to="/oiwiki"
             @click="opendrawer = !opendrawer"
@@ -617,6 +624,37 @@
           >
             <mu-list-item-action><mu-icon value=":el-icon-reading" size="24"></mu-icon></mu-list-item-action>
             <mu-list-item-title>{{ $t('m.Feature_AlgorithmLearning') }}</mu-list-item-title>
+          </mu-list-item>
+
+          <mu-list-item
+            v-if="visualizationFeatureEnabled && !wikiFeatureEnabled"
+            button
+            to="/visualization"
+            @click="opendrawer = !opendrawer"
+            active-class="mobile-menu-active"
+          >
+            <mu-list-item-action><mu-icon value=":el-icon-view" size="24"></mu-icon></mu-list-item-action>
+            <mu-list-item-title>{{ $t('m.Feature_AlgorithmVisualization') }}</mu-list-item-title>
+          </mu-list-item>
+
+          <mu-list-item
+            v-if="wikiFeatureEnabled && visualizationFeatureEnabled"
+            button
+            :ripple="false"
+            nested
+            :open="openSideMenu === 'algorithm'"
+            @toggle-nested="openSideMenu = arguments[0] ? 'algorithm' : ''"
+          >
+            <mu-list-item-title>{{ $t('m.NavBar_Algorithm') }}</mu-list-item-title>
+            <mu-list-item-action>
+              <mu-icon class="toggle-icon" size="24" value=":el-icon-arrow-down"></mu-icon>
+            </mu-list-item-action>
+            <mu-list-item button :ripple="false" slot="nested" to="/oiwiki" @click="opendrawer = !opendrawer" active-class="mobile-menu-active">
+              <mu-list-item-title>{{ $t('m.Feature_AlgorithmLearning') }}</mu-list-item-title>
+            </mu-list-item>
+            <mu-list-item button :ripple="false" slot="nested" to="/visualization" @click="opendrawer = !opendrawer" active-class="mobile-menu-active">
+              <mu-list-item-title>{{ $t('m.Feature_AlgorithmVisualization') }}</mu-list-item-title>
+            </mu-list-item>
           </mu-list-item>
 
           <mu-list-item
@@ -723,6 +761,7 @@ import Avatar from 'vue-avatar';
 import api from '@/common/api';
 import { getSelectedOj } from '@/common/oj';
 import { isOjSpecialFeatureEnabled, OJ_SPECIAL_FEATURES_SETTINGS_EVENT } from '@/common/ojSpecialFeatures';
+import { isAlgorithmVisualizationEnabled } from '@/common/visualization'
 import { SMART_HOJ_STYLES_CHANGED_EVENT } from '@/common/smartHoj';
 import { getPageRepairConfig, PAGE_REPAIR_SETTINGS_EVENT } from '@/common/pageRepair';
 import { JUDGE_STATUS, JUDGE_STATUS_RESERVE } from '@/common/constants';
@@ -820,6 +859,7 @@ export default {
       mentionFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'mentionMe'),
       oiCompetitionFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'oiCompetition'),
       wikiFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'algorithmLearning'),
+      visualizationFeatureEnabled: isAlgorithmVisualizationEnabled(getSelectedOj()),
       problemFavoriteFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'problemFavorite'),
       networkClipboardFeatureEnabled: isOjSpecialFeatureEnabled(getSelectedOj(), 'networkClipboard'),
       navbarAutoFitEnabled: getPageRepairConfig(getSelectedOj()).navbarAutoFit,
@@ -844,6 +884,7 @@ export default {
       this.mentionFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'mentionMe');
       this.oiCompetitionFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'oiCompetition');
       this.wikiFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'algorithmLearning');
+      this.visualizationFeatureEnabled = isAlgorithmVisualizationEnabled(getSelectedOj());
       this.problemFavoriteFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'problemFavorite');
       this.networkClipboardFeatureEnabled = isOjSpecialFeatureEnabled(getSelectedOj(), 'networkClipboard');
       this.$nextTick(this.scheduleNavFitCheck);

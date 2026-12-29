@@ -286,6 +286,12 @@ const ojApi = {
   getWikiQuestions(ids) {
     return ajax('/api/wiki/questions', 'get', { params: { ids: ids.join(',') } })
   },
+  getVisualizationList() {
+    return ajax('/api/visualization', 'get')
+  },
+  getVisualization(id) {
+    return ajax(`/api/visualization/${encodeURIComponent(id)}`, 'get')
+  },
 
   // Problem List页的相关请求
   getProblemTagList(oj) {

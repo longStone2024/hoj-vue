@@ -52,7 +52,10 @@ import NetworkClipboard from '@/views/oj/NetworkClipboard.vue'
 import { getSelectedOj } from '@/common/oj'
 import WikiList from '@/views/oj/wiki/WikiList.vue'
 import WikiArticle from '@/views/oj/wiki/WikiArticle.vue'
+import VisualizationList from '@/views/oj/visualization/VisualizationList.vue'
+import VisualizationDetail from '@/views/oj/visualization/VisualizationDetail.vue'
 import { isOiwikiEnabled } from '@/common/wiki'
+import { isAlgorithmVisualizationEnabled } from '@/common/visualization'
 import { isOjSpecialFeatureEnabled } from '@/common/ojSpecialFeatures'
 
 const ojRoutes = [
@@ -510,6 +513,16 @@ const ojRoutes = [
         meta: { requireAuth: true,title: 'Mine Message' }
       },
     ]
+  },
+  {
+    path: '/visualization', name: 'VisualizationList', component: VisualizationList,
+    beforeEnter: (to, from, next) => isAlgorithmVisualizationEnabled() ? next() : next('/home'),
+    meta: { title: 'Algorithm Visualization' }
+  },
+  {
+    path: '/visualization/:id', name: 'VisualizationDetail', component: VisualizationDetail,
+    beforeEnter: (to, from, next) => isAlgorithmVisualizationEnabled() ? next() : next('/home'),
+    meta: { title: 'Algorithm Visualization' }
   },
   {
     path: '/oiwiki', name: 'WikiList', component: WikiList,

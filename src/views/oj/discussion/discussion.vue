@@ -125,13 +125,13 @@
             :content="discussionContent">
           </Markdown>
         </div>
-        <DiscussionOutline
-          :source="discussionContent"
-          content-selector="#discussion-detail-content"
-          id-prefix="discussion-outline"
-        />
       </div>
     </div>
+    <DiscussionOutline
+      :source="discussionContent"
+      content-selector="#discussion-detail-content"
+      id-prefix="discussion-outline"
+    />
     <el-dialog
       :title="$t('m.Report')"
       :visible.sync="showReportDialog"
