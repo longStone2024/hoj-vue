@@ -28,6 +28,7 @@ import DiscussionList from "@/views/oj/discussion/discussionList.vue"
 import Discussion from "@/views/oj/discussion/discussion.vue"
 import Introduction from "@/views/oj/about/Introduction.vue"
 import Developer from "@/views/oj/about/Developer.vue"
+import ElementMarkdownGuide from '@/views/oj/about/ElementMarkdownGuide.vue'
 import Message from "@/views/oj/message/message.vue"
 import UserMsg from "@/views/oj/message/UserMsg.vue"
 import SysMsg from "@/views/oj/message/SysMsg.vue"
@@ -47,10 +48,14 @@ import GroupSetting from '@/views/oj/group/children/GroupSetting.vue'
 import GroupRank from '@/views/oj/group/children/GroupRank.vue'
 import NotFound from "@/views/404.vue"
 import ConfigurationPanel from '@/views/oj/configuration/ConfigurationPanel.vue'
+import NetworkClipboard from '@/views/oj/NetworkClipboard.vue'
 import { getSelectedOj } from '@/common/oj'
 import WikiList from '@/views/oj/wiki/WikiList.vue'
 import WikiArticle from '@/views/oj/wiki/WikiArticle.vue'
+import VisualizationList from '@/views/oj/visualization/VisualizationList.vue'
+import VisualizationDetail from '@/views/oj/visualization/VisualizationDetail.vue'
 import { isOiwikiEnabled } from '@/common/wiki'
+import { isAlgorithmVisualizationEnabled } from '@/common/visualization'
 import { isOjSpecialFeatureEnabled } from '@/common/ojSpecialFeatures'
 
 const ojRoutes = [
@@ -75,6 +80,13 @@ const ojRoutes = [
     name: 'Home',
     component: Home,
     meta: { title: 'Home' }
+  },
+  {
+    path: '/clipboard',
+    name: 'NetworkClipboard',
+    component: NetworkClipboard,
+    meta: { title: 'Network Clipboard' },
+    beforeEnter: (to, from, next) => isOjSpecialFeatureEnabled(getSelectedOj(), 'networkClipboard') ? next() : next('/home')
   },
   {
     path: '/problem',
@@ -453,6 +465,12 @@ const ojRoutes = [
     component:Developer,
   },
   {
+    path: '/element-markdown-guide',
+    name: 'ElementMarkdownGuide',
+    component: ElementMarkdownGuide,
+    meta: { title: 'Element Markdown Guide' }
+  },
+  {
     name:'Message',
     path:'/message/',
     component:Message,
@@ -495,6 +513,16 @@ const ojRoutes = [
         meta: { requireAuth: true,title: 'Mine Message' }
       },
     ]
+  },
+  {
+    path: '/visualization', name: 'VisualizationList', component: VisualizationList,
+    beforeEnter: (to, from, next) => isAlgorithmVisualizationEnabled() ? next() : next('/home'),
+    meta: { title: 'Algorithm Visualization' }
+  },
+  {
+    path: '/visualization/:id', name: 'VisualizationDetail', component: VisualizationDetail,
+    beforeEnter: (to, from, next) => isAlgorithmVisualizationEnabled() ? next() : next('/home'),
+    meta: { title: 'Algorithm Visualization' }
   },
   {
     path: '/oiwiki', name: 'WikiList', component: WikiList,

@@ -1,0 +1,8 @@
+export { default as EmMarkdown } from './components/EmMarkdown.vue'
+export { default as EmNode } from './components/EmNode'
+export { normalizeFences } from './core/normalize-fences'
+export { remarkElement } from './core/remark-element'
+export { parseElementMarkdown } from './core/parse'
+export { parseForExpression, parseStaticValue, parseStyle } from './core/values'
+export { FORM_COMPONENTS, isFormComponent } from './core/catalog'
+export { SYNTAX_GUIDE, SYNTAX_RULES } from './core/syntax-guide'

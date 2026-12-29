@@ -1,17 +1,9 @@
 <template>
   <section class="editor-settings">
-    <div class="editor-intro">
-      <div>
-        <h2>{{ $t('m.Editor_SettingsTitle') }}</h2>
-        <p>{{ $t('m.Editor_SettingsDesc') }}</p>
-      </div>
-      <el-tag size="mini" type="info" class="oj-tag">{{ ojOrigin || $t('m.OJ_NotSelected') }}</el-tag>
-    </div>
-
     <el-card shadow="never" class="module-card">
-      <div slot="header" class="module-heading">
-        <div><i class="el-icon-edit-outline"></i> <strong>{{ $t('m.Editor_MonacoTitle') }}</strong></div>
-        <el-tag size="mini" type="success">{{ $t('m.Editor_CodeModule') }}</el-tag>
+      <div slot="header" class="configuration-section-heading">
+        <i class="el-icon-edit-outline"></i>
+        <div><strong>{{ $t('m.Editor_MonacoTitle') }}</strong><p>{{ $t('m.Editor_MonacoDescription') }}</p></div>
       </div>
       <el-alert
         class="monaco-performance-alert el-alert--danger"
@@ -27,7 +19,12 @@
         </div>
         <el-switch v-model="settings.submissionEditor" active-value="monaco" inactive-value="codemirror" :disabled="!ojOrigin"></el-switch>
       </div>
-      <el-divider></el-divider>
+      <div class="module-option">
+        <div>
+          <strong>{{ $t('m.Editor_ClipboardTitle') }}</strong>
+        </div>
+        <el-switch v-model="settings.clipboardEditor" active-value="monaco" inactive-value="codemirror" :disabled="!ojOrigin"></el-switch>
+      </div>
       <div class="module-option">
         <div>
           <strong>{{ $t('m.Editor_ReadOnlyTitle') }}</strong>
@@ -38,18 +35,56 @@
     </el-card>
 
     <el-card shadow="never" class="module-card">
-      <div slot="header" class="module-heading">
-        <div><i class="el-icon-document"></i> <strong>{{ $t('m.Editor_VditorTitle') }}</strong></div>
-        <el-tag size="mini" type="warning">{{ $t('m.Editor_MarkdownModule') }}</el-tag>
+      <div slot="header" class="configuration-section-heading">
+        <i class="el-icon-magic-stick"></i>
+        <div><strong>{{ $t('m.Editor_NewMarkdownRulesTitle') }}</strong><p>{{ $t('m.Editor_NewMarkdownRulesDesc') }}</p></div>
       </div>
       <div class="module-option">
         <div>
-          <strong>{{ $t('m.Editor_EnableVditor') }}</strong>
-          <p>{{ $t('m.Editor_VditorDesc') }}</p>
+          <strong>
+            {{ $t('m.Editor_ElementMarkdownTitle') }}
+            <button
+              type="button"
+              class="element-markdown-info-button"
+              :aria-label="$t('m.Editor_ElementMarkdownGuideTitle')"
+              :title="$t('m.Editor_ElementMarkdownGuideTitle')"
+              @click.stop="$router.push('/element-markdown-guide')"
+            ><i class="header-icon el-icon-info"></i></button>
+          </strong>
+          <p>{{ $t('m.Editor_ElementMarkdownDesc') }}</p>
         </div>
-        <el-switch v-model="settings.markdownEditor" active-value="vditor" inactive-value="mavon" :disabled="!ojOrigin"></el-switch>
+        <el-switch
+          v-model="settings.markdownEditor"
+          active-value="element"
+          inactive-value="mavon"
+          :disabled="!ojOrigin"
+          :aria-label="$t('m.Editor_ElementMarkdownTitle')"
+        ></el-switch>
       </div>
-      <el-divider></el-divider>
+      <div class="module-option">
+        <div>
+          <strong>{{ $t('m.Editor_ElementMarkdownSafeModeTitle') }}</strong>
+          <p>{{ $t('m.Editor_ElementMarkdownSafeModeDesc') }}</p>
+        </div>
+        <el-switch
+          v-model="settings.elementMarkdownSafeMode"
+          :disabled="!ojOrigin"
+          :aria-label="$t('m.Editor_ElementMarkdownSafeModeTitle')"
+        ></el-switch>
+      </div>
+    </el-card>
+    <el-card shadow="never" class="module-card">
+      <div slot="header" class="configuration-section-heading">
+        <i class="el-icon-document"></i>
+        <div><strong>{{ $t('m.Editor_VditorTitle') }}</strong><p>{{ $t('m.Editor_VditorDesc') }}</p></div>
+      </div>
+      <div class="module-option" :class="{ muted: settings.markdownEditor === 'element' }">
+        <div>
+          <strong>{{ $t('m.Editor_EnableVditor') }}</strong>
+          <p>{{ settings.markdownEditor === 'element' ? $t('m.Editor_VditorUnavailable') : $t('m.Editor_VditorDesc') }}</p>
+        </div>
+        <el-switch v-model="settings.markdownEditor" active-value="vditor" inactive-value="mavon" :disabled="!ojOrigin || settings.markdownEditor === 'element'" :aria-label="$t('m.Editor_EnableVditor')"></el-switch>
+      </div>
       <div class="module-option sub-option" :class="{ muted: settings.markdownEditor !== 'vditor' }">
         <div>
           <strong>{{ $t('m.Editor_ImageUploadTitle') }}</strong>
@@ -57,7 +92,6 @@
         </div>
         <el-switch v-model="settings.enableImageUpload" :disabled="!ojOrigin || settings.markdownEditor !== 'vditor'"></el-switch>
       </div>
-      <el-divider></el-divider>
       <div class="module-option sub-option" :class="{ muted: settings.markdownEditor !== 'vditor' }">
         <div>
           <strong>{{ $t('m.Editor_FileUploadTitle') }}</strong>
@@ -65,7 +99,6 @@
         </div>
         <el-switch v-model="settings.enableFileUpload" :disabled="!ojOrigin || settings.markdownEditor !== 'vditor'"></el-switch>
       </div>
-      <el-divider></el-divider>
       <div class="module-option sub-option" :class="{ muted: settings.markdownEditor !== 'vditor' }">
         <div>
           <strong>{{ $t('m.Editor_UploadModeTitle') }}</strong>
@@ -86,9 +119,6 @@
     </el-card>
 
     <p v-if="errorMessage" class="error-message"><i class="el-icon-warning-outline"></i> {{ errorMessage }}</p>
-    <div class="settings-footer">
-      <span><i class="el-icon-lock"></i> {{ $t('m.Editor_LocalOnly') }}</span>
-    </div>
   </section>
 </template>
 
@@ -138,15 +168,10 @@ export default {
 
 <style scoped>
 .editor-settings { color: #344256; }
-.editor-intro { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.editor-intro h2 { margin: 0 0 5px; font-size: 17px; }
-.editor-intro p { margin: 0; color: #7e8a99; font-size: 12px; line-height: 1.55; }
-.oj-tag { max-width: 44%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .module-card { margin-bottom: 14px; border-color: #e8edf3; border-radius: 12px; }
+.element-markdown-info-button { display: inline-flex; align-items: center; justify-content: center; margin-left: 5px; padding: 0; border: 0; color: #409eff; background: transparent; cursor: pointer; vertical-align: middle; }
+.element-markdown-info-button:focus-visible { outline: 2px solid #409eff; outline-offset: 2px; border-radius: 3px; }
 .monaco-performance-alert { margin-bottom: 14px; }
-.module-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.module-heading > div { display: flex; align-items: center; gap: 8px; color: #344256; font-size: 14px; }
-.module-heading i { color: #478fc9; font-size: 17px; }
 .module-option { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .module-option strong { font-size: 13px; }
 .module-option p { margin: 5px 0 0; color: #8491a1; font-size: 12px; line-height: 1.55; }
@@ -154,10 +179,8 @@ export default {
 .upload-mode-select { width: 190px; flex: 0 0 auto; }
 .group-id-input { width: 190px; flex: 0 0 auto; }
 .sub-option.muted { opacity: .55; }
-.settings-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #9aa4b1; font-size: 11px; }
 .error-message { color: #e45656; font-size: 12px; }
 @media (max-width: 600px) {
-  .editor-intro { align-items: flex-start; }
   .module-option { align-items: flex-start; }
 }
 </style>

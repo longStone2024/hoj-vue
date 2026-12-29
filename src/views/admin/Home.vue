@@ -39,6 +39,9 @@
           <el-menu-item index="/admin/switch">{{
             $t('m.System_Switch')
           }}</el-menu-item>
+          <el-menu-item v-if="aiManagementEnabled" index="/admin/ai-management">{{
+            $t('m.AI_Management')
+          }}</el-menu-item>
         </el-submenu>
         <!-- <el-submenu index="problem" v-if="hasProblemPermission"> -->
         <el-submenu index="problem">
@@ -278,6 +281,17 @@
               <mu-list-item-title>{{
                 $t('m.System_Switch')
               }}</mu-list-item-title>
+            </mu-list-item>
+            <mu-list-item
+              v-if="aiManagementEnabled"
+              button
+              :ripple="false"
+              slot="nested"
+              to="/admin/ai-management"
+              @click="opendrawer = !opendrawer"
+              active-class="mobile-menu-active"
+            >
+              <mu-list-item-title>{{ $t('m.AI_Management') }}</mu-list-item-title>
             </mu-list-item>
           </mu-list-item>
 
@@ -543,19 +557,31 @@ import api from '@/common/api';
 import mMessage from '@/common/message';
 import Avatar from 'vue-avatar';
 import { languages, getLangLabelByValue } from '@/i18n';
+import { getSelectedOj } from '@/common/oj';
+import { getOjSpecialFeatures, OJ_SPECIAL_FEATURES_GROUP, OJ_SPECIAL_FEATURES_SETTINGS_EVENT } from '@/common/ojSpecialFeatures';
 export default {
   name: 'app',
   mounted() {
     this.languages = languages;
     this.currentPath = this.$route.path;
     this.getBreadcrumb();
+    this.refreshAiManagementVisibility();
+    window.addEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshAiManagementVisibility);
+    window.addEventListener('storage', this.refreshAiManagementVisibility);
+    window.addEventListener('hoj-oj-selected', this.refreshAiManagementVisibility);
     window.onresize = () => {
       this.page_width();
     };
     this.page_width();
   },
+  beforeDestroy() {
+    window.removeEventListener(OJ_SPECIAL_FEATURES_SETTINGS_EVENT, this.refreshAiManagementVisibility);
+    window.removeEventListener('storage', this.refreshAiManagementVisibility);
+    window.removeEventListener('hoj-oj-selected', this.refreshAiManagementVisibility);
+  },
   data() {
     return {
+      aiManagementEnabled: false,
       openusermenu: false,
       openSideMenu: '',
       katexVisible: false,
@@ -572,6 +598,10 @@ export default {
     Avatar,
   },
   methods: {
+    refreshAiManagementVisibility() {
+      const features = getOjSpecialFeatures(getSelectedOj())[OJ_SPECIAL_FEATURES_GROUP] || {};
+      this.aiManagementEnabled = features.aiGuide === true || features.aiDebug === true;
+    },
     handleCommand(command) {
       if (command === 'logout') {
         api.admin_logout().then((res) => {

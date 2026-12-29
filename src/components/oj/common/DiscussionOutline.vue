@@ -1,7 +1,8 @@
 <template>
   <aside
     ref="outlineTools"
-    :class="['discussion-outline-tools', { 'is-mobile-floating': isMobileViewport && quickJumpEnabled, 'is-dragging': isDragging }]"
+    class="smart-hoj-scoped"
+    :class="['discussion-outline-tools', { 'is-mobile-floating': isNarrowContainer && quickJumpEnabled, 'is-dragging': isDragging }]"
     :style="floatingStyle"
   >
     <el-card
@@ -16,9 +17,9 @@
         @mousedown.stop="startDrag"
         @touchstart.stop="startDrag"
       >
-        <span>{{ $t('m.Discussion_PreviewMenu') }}</span>
+        <span class="panel-title">{{ $t('m.Discussion_PreviewMenu') }}</span>
         <el-button
-          v-if="isMobileViewport"
+          v-if="isNarrowContainer"
           type="text"
           size="mini"
           :title="$t('m.Discussion_Minimize')"
@@ -36,7 +37,7 @@
     </el-card>
 
     <el-button
-      v-if="quickJumpEnabled && isMobileViewport && !previewVisible"
+      v-if="quickJumpEnabled && isNarrowContainer && !previewVisible"
       class="discussion-outline-restore"
       size="mini"
       type="primary"
@@ -73,10 +74,11 @@ export default {
       quickJumpEnabled,
       previewVisible: quickJumpEnabled,
       headings: [],
-      isMobileViewport: typeof window !== 'undefined' && window.innerWidth < 768,
+      isNarrowContainer: false,
       isDragging: false,
       dragOffset: null,
-      floatPosition: null
+      floatPosition: null,
+      _outlineResizeObserver: null
     }
   },
   computed: {
@@ -105,11 +107,18 @@ export default {
   mounted() {
     window.addEventListener(DISCUSSION_QUICK_JUMP_EVENT, this.onPreferenceChanged)
     window.addEventListener('resize', this.onViewportResize)
-    this.$nextTick(this.refreshHeadings)
+    this.$nextTick(() => {
+      this.observeContentWidth()
+      this.refreshHeadings()
+    })
   },
   beforeDestroy() {
     window.removeEventListener(DISCUSSION_QUICK_JUMP_EVENT, this.onPreferenceChanged)
     window.removeEventListener('resize', this.onViewportResize)
+    if (this._outlineResizeObserver) {
+      this._outlineResizeObserver.disconnect()
+      this._outlineResizeObserver = null
+    }
     this.stopDrag()
   },
   methods: {
@@ -118,11 +127,32 @@ export default {
       this.previewVisible = this.quickJumpEnabled
       if (this.quickJumpEnabled) this.$nextTick(this.refreshHeadings)
     },
-    onViewportResize() {
-      this.isMobileViewport = window.innerWidth < 768
-      if (!this.isMobileViewport) {
-        this.floatPosition = null
+    observeContentWidth() {
+      const container = document.querySelector(this.contentSelector)
+      if (!container) return
+      this.updateResponsiveMode(container.getBoundingClientRect().width)
+      if (typeof ResizeObserver === 'undefined') return
+      if (this._outlineResizeObserver) this._outlineResizeObserver.disconnect()
+      this._outlineResizeObserver = new ResizeObserver((entries) => {
+        const entry = entries && entries[0]
+        if (entry) this.updateResponsiveMode(entry.contentRect.width)
+      })
+      this._outlineResizeObserver.observe(container)
+    },
+    updateResponsiveMode(width) {
+      const isMobile = width < 768
+      if (isMobile === this.isNarrowContainer) return
+      this.isNarrowContainer = isMobile
+      this.floatPosition = null
+      if (!isMobile) {
+        this.previewVisible = this.quickJumpEnabled
         this.stopDrag()
+      }
+    },
+    onViewportResize() {
+      if (!this._outlineResizeObserver) {
+        const container = document.querySelector(this.contentSelector)
+        if (container) this.updateResponsiveMode(container.getBoundingClientRect().width)
       }
     },
     refreshHeadings() {
@@ -215,7 +245,4 @@ export default {
 .discussion-outline-tools.is-mobile-floating .discussion-outline-card ::v-deep .el-card__body { max-height: calc(100vh - 100px); overflow: auto; }
 .discussion-outline-tools.is-mobile-floating .discussion-outline-list { max-height: calc(100vh - 190px); }
 .discussion-outline-restore { float: right; box-shadow: 0 6px 20px rgba(0, 0, 0, .2); }
-@media (max-width: 767px) {
-  .discussion-outline-tools.is-mobile-floating { width: 280px; max-width: calc(100vw - 24px); }
-}
 </style>

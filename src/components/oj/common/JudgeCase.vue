@@ -4,10 +4,9 @@
     :class="isSubtask?'subtask-list-card':'default-list-card'"
   >
     <template v-if="!isSubtask">
-      <div slot="header">
-        <span class="panel-title home-title">
-          {{$t('m.Test_point_details')}}
-        </span>
+      <div slot="header" class="judge-case-header">
+        <span class="panel-title home-title">{{$t('m.Test_point_details')}}</span>
+        <el-tag v-if="downloadQuota && !isSubtask" size="small" type="info">{{ $t('m.Case_DownloadQuota', { used: downloadQuota.used, limit: downloadQuota.limit }) }}</el-tag>
       </div>
     </template>
     <el-row :gutter="10">
@@ -52,6 +51,16 @@
                 <i class="el-icon-success"></i>
               </span>
             </div>
+            <el-button
+              v-if="downloadQuota && submitId && item.id != null"
+              class="case-download-button"
+              type="primary"
+              size="mini"
+              icon="el-icon-download"
+              :disabled="!canDownloadCase(item)"
+              :title="canDownloadCase(item) ? '' : $t('m.Case_DownloadQuotaExceeded')"
+              @click.stop="downloadCase(item)"
+            >{{ $t('m.Case_Download') }}</el-button>
           </div>
 
           <div
@@ -73,6 +82,16 @@
                 <i class="el-icon-error"></i>
               </span>
             </div>
+            <el-button
+              v-if="downloadQuota && submitId && item.id != null"
+              class="case-download-button"
+              type="primary"
+              size="mini"
+              icon="el-icon-download"
+              :disabled="!canDownloadCase(item)"
+              :title="canDownloadCase(item) ? '' : $t('m.Case_DownloadQuotaExceeded')"
+              @click.stop="downloadCase(item)"
+            >{{ $t('m.Case_Download') }}</el-button>
           </div>
         </el-tooltip>
       </el-col>
@@ -81,7 +100,9 @@
 </template>
 
 <script>
+import api from "@/common/api";
 import utils from "@/common/utils";
+import myMessage from "@/common/message";
 import { JUDGE_STATUS, JUDGE_STATUS_RESERVE } from "@/common/constants";
 export default {
   name: "judgeCase",
@@ -93,6 +114,14 @@ export default {
     isSubtask: {
       default: false,
       type: Boolean,
+    },
+    submitId: {
+      type: [String, Number],
+      default: '',
+    },
+    downloadQuota: {
+      type: Object,
+      default: null,
     },
   },
   data() {
@@ -106,6 +135,49 @@ export default {
     this.JUDGE_STATUS_RESERVE = Object.assign({}, JUDGE_STATUS_RESERVE);
   },
   methods: {
+    isCaseUnlocked(item) {
+      const unlocked = this.downloadQuota && this.downloadQuota.unlocked
+      return Boolean(unlocked && item && item.id != null && unlocked[String(item.id)])
+    },
+    canDownloadCase(item) {
+      if (!this.downloadQuota || !item || item.id == null || !this.submitId) return false
+      if (this.isCaseUnlocked(item)) return true
+      const used = Number(this.downloadQuota.used)
+      const limit = Number(this.downloadQuota.limit)
+      return Number.isFinite(used) && Number.isFinite(limit) && used < limit
+    },
+    async downloadCase(item) {
+      if (!this.canDownloadCase(item)) return
+      try {
+        const response = await api.downloadWrongCase(this.submitId, item.id)
+        const contentType = String(response.headers && response.headers['content-type'] || '').toLowerCase()
+        let payload = null
+        if (response.data instanceof Blob && contentType.includes('json')) {
+          try { payload = JSON.parse(await response.data.text()) } catch (error) { payload = null }
+        }
+        if (response.status !== 200 || (payload && Number(payload.status) !== 200)) {
+          myMessage.error(payload && payload.msg ? payload.msg : this.$t('m.Error'))
+          return
+        }
+        const disposition = response.headers && response.headers['content-disposition'] || ''
+        const encodedName = disposition.match(/filename\*=UTF-8''([^;]+)/i)
+        const plainName = disposition.match(/filename="?([^";]+)"?/i)
+        const filename = encodedName ? decodeURIComponent(encodedName[1]) : plainName ? plainName[1] : `test-case-${item.id}.zip`
+        const blob = response.data instanceof Blob ? response.data : new Blob([response.data], { type: contentType || 'application/octet-stream' })
+        const url = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = filename
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+        window.setTimeout(() => window.URL.revokeObjectURL(url), 1000)
+        myMessage.success(this.$t('m.Case_DownloadSuccess'))
+        this.$emit('case-downloaded')
+      } catch (error) {
+        // The shared API interceptor already reports transport errors.
+      }
+    },
     submissionTimeFormat(time) {
       return utils.submissionTimeFormat(time);
     },
@@ -126,6 +198,8 @@ export default {
 </script>
 
 <style scoped>
+.judge-case-header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.case-download-button { margin-top:6px; }
 .el-row--flex {
   flex-wrap: wrap;
 }

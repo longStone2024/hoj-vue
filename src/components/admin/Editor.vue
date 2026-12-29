@@ -1,5 +1,5 @@
 <template>
-  <div class="mavonEditor">
+  <div class="mavonEditor" :class="{ 'element-markdown-enabled': editorSettings.markdownEditor === 'element' }">
     <div v-if="editorSettings.markdownEditor === 'vditor'" class="vditor-editor">
       <div ref="vditorContainer"></div>
     </div>
@@ -8,10 +8,14 @@
       ref="md"
       @imgAdd="$imgAdd"
       @imgDel="$imgDel"
+      @previewToggle="onMavonPreviewToggle"
+      @subfieldToggle="onMavonSubfieldToggle"
+      @htmlCode="onMavonHtmlCode"
+      @fullScreen="onMavonFullscreenToggle"
       :ishljs="true"
       :html="openHtml"
       :autofocus="false"
-      :toolbars="toolbars"
+      :toolbars="mavonToolbars"
       v-model="currentValue"
       codeStyle="arduino-light"
     >
@@ -27,6 +31,17 @@
         </button>
       </template>
     </mavon-editor>
+    <EmMarkdown
+      v-if="editorSettings.markdownEditor === 'element'"
+      v-show="elementMarkdownPreviewVisible && !elementMarkdownHtmlCode"
+      class="element-markdown-preview"
+      :options="elementMarkdownOptions"
+      :class="{
+        'is-single-preview': !elementMarkdownSubfield,
+        'is-fullscreen-preview': elementMarkdownFullscreen
+      }"
+      :source="currentValue || ''"
+    ></EmMarkdown>
     <input
       ref="uploadInput"
       style="display: none"
@@ -53,17 +68,20 @@
 
 <script>
 import { mapGetters } from 'vuex'
+import myMessage from '@/common/message'
 import Vditor from 'vditor'
 import 'vditor/dist/index.css'
 import { addCodeBtn } from '@/common/codeblock'
 import { getSelectedOj } from '@/common/oj'
 import { EDITOR_SETTINGS_EVENT, getEditorSettings } from '@/common/editorSettings'
 import { getThemePreference } from '@/common/theme'
+import EmMarkdown from '@/components/EmMarkdown.vue'
 
 const MAX_VDITOR_IMAGE_SIZE = 4 * 1024 * 1024
 
 export default {
   name: 'Editor',
+  components: { EmMarkdown },
   props: {
     value: { type: String, default: '' },
     openHtml: { type: Boolean, default: true }
@@ -75,6 +93,10 @@ export default {
       vditorInstance: null,
       vditorReady: false,
       vditorInitId: 0,
+      elementMarkdownPreviewVisible: true,
+      elementMarkdownSubfield: true,
+      elementMarkdownHtmlCode: false,
+      elementMarkdownFullscreen: false,
       img_file: {},
       toolbars: {
         bold: true,
@@ -124,6 +146,13 @@ export default {
     },
     canUploadVditor() {
       return this.canUploadVditorImage || this.canUploadVditorFile
+    },
+    mavonToolbars() {
+      return { ...this.toolbars, htmlcode: this.editorSettings.markdownEditor !== 'element' }
+    },
+    elementMarkdownOptions() {
+      const safeMode = this.editorSettings.elementMarkdownSafeMode
+      return { safeMode, allowExpressions: !safeMode }
     }
   },
   created() {
@@ -173,6 +202,30 @@ export default {
     },
     reloadEditorSettings() {
       this.editorSettings = getEditorSettings(getSelectedOj())
+      this.$nextTick(this.syncMavonPreviewState)
+    },
+    syncMavonPreviewState() {
+      const editor = this.$refs.md
+      if (!editor) return
+      this.elementMarkdownPreviewVisible = Boolean(editor.s_preview_switch)
+      this.elementMarkdownSubfield = Boolean(editor.s_subfield)
+      this.elementMarkdownHtmlCode = Boolean(editor.s_html_code)
+      this.elementMarkdownFullscreen = Boolean(editor.s_fullScreen)
+    },
+    onMavonPreviewToggle(status) {
+      this.elementMarkdownPreviewVisible = Boolean(status)
+      this.$nextTick(this.syncMavonPreviewState)
+    },
+    onMavonSubfieldToggle(status) {
+      this.elementMarkdownSubfield = Boolean(status)
+      this.elementMarkdownPreviewVisible = Boolean(status)
+      this.$nextTick(this.syncMavonPreviewState)
+    },
+    onMavonHtmlCode(status) {
+      this.elementMarkdownHtmlCode = Boolean(status)
+    },
+    onMavonFullscreenToggle(status) {
+      this.elementMarkdownFullscreen = Boolean(status)
     },
     getVditorGroupId() {
       return this.editorSettings.uploadMode === 'group'
@@ -326,7 +379,7 @@ export default {
       const oj = getSelectedOj()
       if (!this.canUploadVditorImage) return false
       if (file.size > MAX_VDITOR_IMAGE_SIZE) {
-        this.$message.error(`${file.name} 大小超过 4MB 限制`)
+        myMessage.error(`${file.name} 大小超过 4MB 限制`)
         return false
       }
       try {
@@ -351,7 +404,7 @@ export default {
         this.vditorInstance.insertValue(`\n![${file.name}](${oj + result.link})\n`)
         return true
       } catch (error) {
-        this.$message.error(this.$t('m.Editor_UploadFailed'))
+        myMessage.error(this.$t('m.Editor_UploadFailed'))
         return false
       }
     },
@@ -377,7 +430,7 @@ export default {
         this.vditorInstance.insertValue(`\n[${file.name}](${oj + result.link})\n`)
         return true
       } catch (error) {
-        this.$message.error(this.$t('m.Editor_UploadFailed'))
+        myMessage.error(this.$t('m.Editor_UploadFailed'))
         return false
       }
     },
@@ -413,7 +466,7 @@ export default {
         if (!result || !result.link || !this.$refs.md) return
         this.$refs.md.$img2Url(pos, result.link)
         if (result.fileId != null) this.img_file[result.link] = result.fileId
-      }).catch(() => this.$message.error(this.$t('m.Editor_UploadFailed')))
+      }).catch(() => myMessage.error(this.$t('m.Editor_UploadFailed')))
     },
     $imgDel(pos) {
       const fileId = this.img_file[pos[0]]
@@ -448,7 +501,7 @@ export default {
           subfix: '',
           str: ''
         })
-      }).catch(() => this.$message.error(this.$t('m.Editor_UploadFailed')))
+      }).catch(() => myMessage.error(this.$t('m.Editor_UploadFailed')))
         .finally(() => { event.target.value = '' })
     }
   },
@@ -487,4 +540,33 @@ export default {
 .auto-textarea-wrapper .auto-textarea-block { white-space: pre-wrap !important; }
 .vditor-editor .vditor { border-radius: 4px; }
 .vditor-editor .vditor-toolbar { flex-wrap: wrap; }
+.mavonEditor { position: relative; }
+.mavonEditor.element-markdown-enabled .v-note-show .v-show-content { visibility: hidden !important; }
+.mavonEditor .element-markdown-preview {
+  position: absolute;
+  z-index: 1502;
+  top: 42px;
+  right: 2px;
+  bottom: 2px;
+  left: 50%;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 8px 25px 15px;
+  background: #fbfbfb;
+}
+.mavonEditor .element-markdown-preview.is-single-preview {
+  right: 2px;
+  left: 2px;
+  width: auto;
+}
+.mavonEditor .element-markdown-preview.is-fullscreen-preview {
+  position: fixed;
+  top: 42px;
+  right: 0;
+  bottom: 0;
+  left: 50%;
+  width: auto;
+  z-index: 1502;
+}
+.mavonEditor .element-markdown-preview.is-fullscreen-preview.is-single-preview { left: 0; }
 </style>

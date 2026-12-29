@@ -153,7 +153,12 @@
       && testCaseResult.judgeCaseList != null
       && testCaseResult.judgeCaseList.length > 0"
         >
-          <JudgeCase :judgeCaseList="testCaseResult.judgeCaseList"></JudgeCase>
+          <JudgeCase
+            :judgeCaseList="testCaseResult.judgeCaseList"
+            :submitId="$route.params.submitID"
+            :downloadQuota="testCaseResult.downloadQuota"
+            @case-downloaded="getAllCaseResult"
+          ></JudgeCase>
         </el-col>
       </template>
       <template v-else>
@@ -260,6 +265,9 @@
               <JudgeCase
                 :judgeCaseList="item.subtaskDetailList"
                 :isSubtask="true"
+                :submitId="$route.params.submitID"
+                :downloadQuota="testCaseResult.downloadQuota"
+                @case-downloaded="getAllCaseResult"
               >
               </JudgeCase>
             </el-collapse-item>

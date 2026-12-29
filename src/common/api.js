@@ -286,6 +286,12 @@ const ojApi = {
   getWikiQuestions(ids) {
     return ajax('/api/wiki/questions', 'get', { params: { ids: ids.join(',') } })
   },
+  getVisualizationList() {
+    return ajax('/api/visualization', 'get')
+  },
+  getVisualization(id) {
+    return ajax(`/api/visualization/${encodeURIComponent(id)}`, 'get')
+  },
 
   // Problem List页的相关请求
   getProblemTagList(oj) {
@@ -481,6 +487,15 @@ const ojApi = {
       params: {
         submitId,
       }
+    })
+  },
+  // Download an unlocked judge case (binary response).
+  downloadWrongCase(submitId, judgeCaseId) {
+    return axios({
+      url: '/api/download-wrong-case',
+      method: 'post',
+      params: { submitId, judgeCaseId },
+      responseType: 'blob'
     })
   },
   // 远程虚拟判题失败进行重新提交
@@ -1449,6 +1464,15 @@ const ojApi = {
 
 // 处理admin后台管理的请求
 const adminApi = {
+  admin_getAiGuideGateways() {
+    return ajax('/api/admin/ai-guide/gateways', 'get')
+  },
+  admin_getAiGuideList(offset, limit) {
+    return ajax('/api/admin/ai-guide/guides', 'get', { params: { offset, limit } })
+  },
+  admin_getAiDebugSessions(offset, limit) {
+    return ajax('/api/admin/debug/sessions', 'get', { params: { offset, limit } })
+  },
   // 登录
   admin_login(username, password) {
     return ajax('/api/admin/login', 'post', {

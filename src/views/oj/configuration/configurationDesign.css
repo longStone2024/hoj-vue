@@ -1,0 +1,182 @@
+/* Shared configuration-page design tokens and layout rules. */
+.configuration-page {
+  --config-ink: #344256;
+  --config-muted: #8491a1;
+  --config-border: #e8edf3;
+  --config-divider: #edf1f5;
+  color: var(--config-ink);
+}
+
+.configuration-page .configuration-tabs > .el-tabs__content {
+  padding: 16px 4px 4px;
+}
+
+.configuration-page.configuration-card .el-card {
+  border-color: var(--config-border);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.configuration-page.configuration-card .el-card__header {
+  padding: 14px 16px;
+  border-bottom-color: var(--config-divider);
+}
+
+.configuration-page.configuration-card .el-card__body {
+  padding: 16px;
+}
+
+.configuration-page .module-card,
+.configuration-page .tool-card,
+.configuration-page .repair-card,
+.configuration-page .settings-card,
+.configuration-page .theme-settings-card,
+.configuration-page .feature-family,
+.configuration-page .tab-card {
+  margin-bottom: 14px;
+}
+
+.configuration-page.configuration-card .el-card .module-option,
+.configuration-page.configuration-card .el-card .option-row,
+.configuration-page.configuration-card .el-card .repair-row,
+.configuration-page.configuration-card .el-card .feature-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 58px;
+  padding: 11px 0;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.configuration-page.configuration-card .el-card .module-option:last-child,
+.configuration-page.configuration-card .el-card .option-row:last-child,
+.configuration-page.configuration-card .el-card .repair-row:last-child,
+.configuration-page.configuration-card .el-card .feature-row:last-child {
+  border-bottom: 0;
+}
+
+.configuration-page.configuration-card .el-card .module-option strong,
+.configuration-page.configuration-card .el-card .option-row strong,
+.configuration-page.configuration-card .el-card .repair-row strong,
+.configuration-page.configuration-card .el-card .feature-row strong {
+  display: block;
+  color: var(--config-ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.configuration-page.configuration-card .el-card .module-option p,
+.configuration-page.configuration-card .el-card .option-row p,
+.configuration-page.configuration-card .el-card .repair-row p,
+.configuration-page.configuration-card .el-card .feature-row p {
+  margin: 4px 0 0;
+  color: var(--config-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.configuration-page.configuration-card .el-card .module-option > .el-switch,
+.configuration-page.configuration-card .el-card .option-row > .el-switch,
+.configuration-page.configuration-card .el-card .repair-row > .el-switch,
+.configuration-page.configuration-card .el-card .feature-row > .el-switch {
+  flex: 0 0 auto;
+}
+
+.configuration-page .error-message {
+  margin: 10px 0;
+  color: #df5656;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 680px) {
+  .configuration-page .configuration-tabs > .el-tabs__content {
+    padding: 12px 0 2px;
+  }
+
+  .configuration-page.configuration-card .el-card__body {
+    padding: 14px;
+  }
+
+  .configuration-page.configuration-card .el-card .module-option,
+  .configuration-page.configuration-card .el-card .option-row,
+  .configuration-page.configuration-card .el-card .repair-row,
+  .configuration-page.configuration-card .el-card .feature-row {
+    align-items: flex-start;
+  }
+}
+
+
+/* Standard secondary-card header: icon, title, then its introduction on a new line. */
+.configuration-page.configuration-card .configuration-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 12px;
+  text-align: left;
+}
+
+.configuration-page.configuration-card .configuration-section-heading > i {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: #4389c7;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.configuration-page.configuration-card .configuration-section-heading > div {
+  min-width: 0;
+  text-align: left;
+}
+
+.configuration-page.configuration-card .configuration-section-heading strong {
+  display: block;
+  color: var(--config-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.configuration-page.configuration-card .configuration-section-heading p {
+  margin: 5px 0 0;
+  color: var(--config-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.configuration-storage-notice { margin: 0 0 16px; }
+.configuration-page .configuration-storage-notice .el-alert__title { font-size: 12px; line-height: 1.55; }
+
+/* Configuration items are intentionally single-column, including switch collections. */
+.configuration-page .switch-grid,
+.configuration-page .theme-grid,
+.configuration-page .color-grid,
+.configuration-page .feature-list {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.configuration-page .theme-options {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 18px 0 0;
+}
+
+.configuration-page .feature-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 4px;
+}
+
+.configuration-page .feature-heading-title code,
+.configuration-page .configuration-section-heading code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #f2f5f8;
+  color: #748499;
+  font-size: 11px;
+}

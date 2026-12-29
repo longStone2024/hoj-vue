@@ -44,15 +44,16 @@
               </vxe-table>
             </section>
           </div>
-          <DiscussionOutline
-            :source="body"
-            content-selector="#wiki-article-content"
-            id-prefix="wiki-outline"
-          />
         </div>
       </template>
       <el-empty v-else-if="!loading && isAuthenticated" :description="$t('m.No_Data')" />
     </el-card>
+    <DiscussionOutline
+      v-if="article"
+      :source="body"
+      content-selector="#wiki-article-content"
+      id-prefix="wiki-outline"
+    />
   </div>
 </template>
 <script>

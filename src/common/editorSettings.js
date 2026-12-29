@@ -5,8 +5,10 @@ export const EDITOR_SETTINGS_EVENT = 'hoj-editor-settings-changed'
 
 export const DEFAULT_EDITOR_SETTINGS = {
   submissionEditor: 'codemirror',
+  clipboardEditor: 'codemirror',
   readOnlyEditor: 'highlight',
   markdownEditor: 'mavon',
+  elementMarkdownSafeMode: true,
   enableImageUpload: true,
   enableFileUpload: true,
   uploadMode: 'admin',
@@ -21,8 +23,10 @@ export function normalizeEditorSettings(settings) {
   const source = settings && typeof settings === 'object' ? settings : {}
   return {
     submissionEditor: source.submissionEditor === 'monaco' ? 'monaco' : 'codemirror',
+    clipboardEditor: source.clipboardEditor === 'monaco' ? 'monaco' : 'codemirror',
     readOnlyEditor: source.readOnlyEditor === 'monaco' ? 'monaco' : 'highlight',
-    markdownEditor: source.markdownEditor === 'vditor' ? 'vditor' : 'mavon',
+    markdownEditor: ['vditor', 'element'].includes(source.markdownEditor) ? source.markdownEditor : 'mavon',
+    elementMarkdownSafeMode: source.elementMarkdownSafeMode !== false,
     enableImageUpload: source.enableImageUpload !== false,
     enableFileUpload: source.enableFileUpload !== false,
     uploadMode: source.uploadMode === 'group' ? 'group' : 'admin',

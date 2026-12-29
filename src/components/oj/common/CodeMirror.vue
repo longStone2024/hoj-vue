@@ -344,7 +344,52 @@
           name="result"
         >
           <div v-loading="testJudgeLoding">
-            <template v-if="testJudgeRes.status == -10">
+            <template v-if="autoTestJudgeResults.length">
+              <div class="auto-judge-results">
+                <el-collapse v-model="autoTestJudgeActiveNames">
+                  <el-collapse-item
+                    v-for="entry in autoTestJudgeResults"
+                    :key="entry.index"
+                    :name="String(entry.index)"
+                    class="auto-judge-collapse-item"
+                    :style="{ borderLeftColor: autoJudgeEntryColor(entry) }"
+                  >
+                    <template slot="title">
+                      <div class="auto-judge-collapse-title">
+                        <strong>{{ $t('m.AutoJudge_TestCase', { index: entry.index + 1 }) }}</strong>
+                        <el-tag size="mini" :type="autoJudgeEntryTagType(entry)">{{ autoJudgeEntryLabel(entry) }}</el-tag>
+                      </div>
+                    </template>
+                    <div class="auto-judge-case-details">
+                      <div class="auto-judge-detail">
+                        <strong>{{ $t('m.AutoJudge_Input') }}</strong>
+                        <pre>{{ entry.userInput }}</pre>
+                      </div>
+                      <div class="auto-judge-detail">
+                        <strong>{{ $t('m.AutoJudge_ExpectedOutput') }}</strong>
+                        <pre>{{ entry.expectedOutput }}</pre>
+                      </div>
+                      <template v-if="entry.result">
+                        <div class="auto-judge-result-meta">
+                          <span v-if="entry.result.time != null"><i class="el-icon-time"></i> {{ $t('m.AutoJudge_Time') }}: {{ entry.result.time }}ms</span>
+                          <span v-if="entry.result.memory != null"><i class="el-icon-cpu"></i> {{ $t('m.AutoJudge_Memory') }}: {{ entry.result.memory }}KB</span>
+                        </div>
+                        <div v-if="entry.result.userOutput != null" class="auto-judge-detail">
+                          <strong>{{ $t('m.AutoJudge_ActualOutput') }}</strong>
+                          <pre>{{ entry.result.userOutput }}</pre>
+                        </div>
+                        <div v-if="entry.result.stderr" class="auto-judge-detail auto-judge-stderr">
+                          <strong>{{ $t('m.AutoJudge_Stderr') }}</strong>
+                          <pre>{{ entry.result.stderr }}</pre>
+                        </div>
+                      </template>
+                      <div v-if="entry.error" class="auto-judge-request-error">{{ $t('m.AutoJudge_RequestFailed') }}: {{ $t('m.AutoJudge_FailedDetails') }}</div>
+                    </div>
+                  </el-collapse-item>
+                </el-collapse>
+              </div>
+            </template>
+            <template v-else-if="testJudgeRes.status == -10">
               <div class="tj-res-tab mt-10">
                 <el-alert
                   :title="$t('m.Non_Test_Judge_Tips')"
@@ -483,7 +528,7 @@
           </div>
         </el-tab-pane>
         <el-tab-pane>
-          <span slot="label">
+          <span slot="label" class="test-action-tabs">
             <el-tag
               type="success"
               class="tj-btn"
@@ -492,6 +537,16 @@
             >
               <i class="el-icon-video-play"> {{ $t('m.Running_Test') }}</i>
             </el-tag>
+            <el-button
+              v-if="autoSampleJudgeEnabled"
+              type="warning"
+              size="small"
+              icon="el-icon-cpu"
+              class="auto-judge-button"
+              :loading="autoTestJudgeLoading"
+              :disabled="!isAuthenticated || !problemTestCase || !problemTestCase.length"
+              @click.stop.prevent="runAllSampleTests"
+            >{{ $t('m.ProblemTools_AutoSampleJudge') }}</el-button>
           </span>
           <template v-if="!isAuthenticated">
             <div class="tj-res-tab mt-10">
@@ -618,6 +673,8 @@ export default {
     renderCodeEditor: { type: Boolean, default: true },
     betterThemeLanguageSelect: { type: Boolean, default: false },
     betterCfLanguageSelect: { type: Boolean, default: false },
+    autoSampleJudgeEnabled: { type: Boolean, default: false },
+    autoSampleJudgeExpansion: { type: String, default: 'firstFailed' },
     isCodeforcesProblem: { type: Boolean, default: false },
     hasProblemData: { type: Boolean, default: true },
     allowUnavailableLanguages: { type: Boolean, default: false },
@@ -684,6 +741,17 @@ export default {
       },
       mode: {
         C: "text/x-csrc",
+        'C++': 'text/x-c++src',
+        Python3: 'python',
+        Python2: 'python',
+        Java: 'text/x-java',
+        Pascal: 'text/x-pascal',
+        txt: 'text/plain',
+        cpp: 'text/x-c++src',
+        c: 'text/x-csrc',
+        py: 'python',
+        pas: 'text/x-pascal',
+        java: 'text/x-java'
       },
       themes: [
         { label: "monokai", value: "monokai" },
@@ -707,6 +775,12 @@ export default {
       testJudgeLoding: false,
       refreshStatus: null,
       equalsExpectedOuput: null,
+      autoTestJudgeResults: [],
+      autoTestJudgeActiveNames: [],
+      autoTestJudgeLoading: false,
+      autoTestJudgeRunId: 0,
+      autoTestJudgeTimer: null,
+      autoTestJudgeWaitResolve: null
     };
   },
   mounted() {
@@ -821,6 +895,7 @@ export default {
     },
 
     submitTestJudge() {
+      if (this.autoTestJudgeLoading) return;
       if (!this.isAuthenticated) {
         myMessage.warning(this.$i18n.t("m.Please_login_first"));
         this.$store.dispatch("changeModalStatus", { visible: true });
@@ -836,6 +911,7 @@ export default {
         myMessage.error(this.$i18n.t("m.Code_Length_can_not_exceed_65535"));
         return;
       }
+      this.autoTestJudgeResults = [];
       let data = {
         pid: this.pid,
         language: this.language,
@@ -868,8 +944,14 @@ export default {
         api.getTestJudgeResult(this.testJudgeKey).then(
           (res) => {
             let resData = res.data.data;
-            if (resData.status != JUDGE_STATUS_RESERVE["Pending"]) {
-              // status不为pending
+            const waitingStatuses = [
+              JUDGE_STATUS_RESERVE.Pending,
+              JUDGE_STATUS_RESERVE.Compiling,
+              JUDGE_STATUS_RESERVE.Judging,
+              JUDGE_STATUS_RESERVE.Submitting
+            ];
+            if (!waitingStatuses.includes(Number(resData.status))) {
+              // 评测进入终态
               this.testJudgeRes = resData;
               this.equalsExpectedOuput = null;
               if (resData.status == JUDGE_STATUS_RESERVE["ac"]) {
@@ -887,7 +969,7 @@ export default {
               this.testJudgeLoding = false;
               clearTimeout(this.refreshStatus);
             } else {
-              this.refreshStatus = setTimeout(checkStatus, 1000);
+              this.refreshStatus = setTimeout(checkStatus, 3000);
             }
           },
           (res) => {
@@ -896,8 +978,171 @@ export default {
           }
         );
       };
-      // 设置每1秒检查一下该题的提交结果
-      this.refreshStatus = setTimeout(checkStatus, 1000);
+      // API 有冷却，评测结果每 3 秒轮询一次。
+      this.refreshStatus = setTimeout(checkStatus, 3000);
+    },
+    async runAllSampleTests() {
+      if (!this.isAuthenticated) {
+        myMessage.warning(this.$i18n.t("m.Please_login_first"));
+        this.$store.dispatch("changeModalStatus", { visible: true });
+        return;
+      }
+      if (this.value.trim() === "") {
+        myMessage.error(this.$i18n.t("m.Code_can_not_be_empty"));
+        return;
+      }
+      if (this.value.length > 65535) {
+        myMessage.error(this.$i18n.t("m.Code_Length_can_not_exceed_65535"));
+        return;
+      }
+      const examples = Array.isArray(this.problemTestCase) ? this.problemTestCase : [];
+      if (!examples.length) {
+        myMessage.warning(this.$i18n.t('m.AutoJudge_NoSamples'));
+        return;
+      }
+      if (this.autoTestJudgeLoading) return;
+
+      const runId = ++this.autoTestJudgeRunId;
+      this.autoTestJudgeActiveNames = [];
+      this.autoTestJudgeResults = examples.map((example, index) => ({
+        index,
+        userInput: String(example && example.input != null ? example.input : ''),
+        expectedOutput: String(example && example.output != null ? example.output : ''),
+        state: 'pending',
+        result: null,
+        error: false,
+        testJudgeKey: null
+      }));
+      this.testJudgeActiveTab = 'result';
+      this.autoTestJudgeLoading = true;
+
+      try {
+        for (const entry of this.autoTestJudgeResults) {
+          if (runId !== this.autoTestJudgeRunId) return;
+          try {
+            entry.state = 'judging';
+            const response = await api.submitTestJudge({
+              pid: this.pid,
+              language: this.language,
+              code: this.value,
+              type: this.type,
+              userInput: entry.userInput,
+              expectedOutput: entry.expectedOutput,
+              mode: this.mode[this.language],
+              isRemoteJudge: this.isRemoteJudge
+            });
+            const body = response && response.data;
+            const testJudgeKey = body && body.data;
+            if (testJudgeKey === undefined || testJudgeKey === null || testJudgeKey === '') {
+              throw new Error('Missing online judge key');
+            }
+            entry.testJudgeKey = testJudgeKey;
+            const result = await this.pollAutoSampleResult(testJudgeKey, runId);
+            if (runId !== this.autoTestJudgeRunId) return;
+            if (result) {
+              entry.result = result;
+              entry.state = 'done';
+            }
+          } catch (error) {
+            if (runId === this.autoTestJudgeRunId) {
+              entry.error = true;
+              entry.state = 'failed';
+            }
+            // The shared API interceptor already reports non-200 responses.
+            break;
+          }
+        }
+      } finally {
+        if (runId === this.autoTestJudgeRunId) {
+          this.applyAutoSampleJudgeExpansion(runId);
+          this.autoTestJudgeLoading = false;
+        }
+      }
+    },
+    applyAutoSampleJudgeExpansion(runId) {
+      if (runId !== this.autoTestJudgeRunId) return;
+      const entries = this.autoTestJudgeResults;
+      const failedEntries = entries.filter(entry => this.isAutoSampleJudgeFailed(entry));
+      let expandedEntries = [];
+      switch (this.autoSampleJudgeExpansion) {
+        case 'always':
+          expandedEntries = entries;
+          break;
+        case 'never':
+          expandedEntries = [];
+          break;
+        case 'failed':
+          expandedEntries = failedEntries;
+          break;
+        case 'first':
+          expandedEntries = entries.slice(0, 1);
+          break;
+        case 'firstFailed':
+        default:
+          expandedEntries = failedEntries.slice(0, 1);
+          break;
+      }
+      this.autoTestJudgeActiveNames = expandedEntries.map(entry => String(entry.index));
+    },
+    isAutoSampleJudgeFailed(entry) {
+      if (entry.error) return true;
+      if (!entry.result) return false;
+      const status = Number(entry.result.status);
+      if (status === JUDGE_STATUS_RESERVE.ac) return false;
+      if (entry.result.problemJudgeMode === 'spj' && status === JUDGE_STATUS_RESERVE.wa) return false;
+      return true;
+    },
+    async pollAutoSampleResult(testJudgeKey, runId) {
+      const pendingStatuses = [
+        JUDGE_STATUS_RESERVE.Pending,
+        JUDGE_STATUS_RESERVE.Compiling,
+        JUDGE_STATUS_RESERVE.Judging,
+        JUDGE_STATUS_RESERVE.Submitting
+      ];
+      while (runId === this.autoTestJudgeRunId) {
+        await new Promise((resolve) => {
+          this.autoTestJudgeWaitResolve = resolve;
+          this.autoTestJudgeTimer = setTimeout(() => {
+            this.autoTestJudgeTimer = null;
+            this.autoTestJudgeWaitResolve = null;
+            resolve();
+          }, 3000);
+        });
+        if (runId !== this.autoTestJudgeRunId) return null;
+        const response = await api.getTestJudgeResult(testJudgeKey);
+        const body = response && response.data;
+        const result = body && body.data ? body.data : body;
+        if (!result || result.status === undefined || result.status === null) {
+          throw new Error('Invalid online judge result');
+        }
+        if (pendingStatuses.includes(Number(result.status))) continue;
+        return result;
+      }
+      return null;
+    },
+    autoJudgeEntryLabel(entry) {
+      if (entry.state === 'pending') return this.$t('m.AutoJudge_Pending');
+      if (entry.state === 'judging') return this.$t('m.AutoJudge_Judging');
+      if (entry.error) return this.$t('m.AutoJudge_RequestFailed');
+      const resultStatus = entry.result && JUDGE_STATUS[entry.result.status];
+      return resultStatus ? resultStatus.name : String(entry.result && entry.result.status || '—');
+    },
+    autoJudgeEntryTagType(entry) {
+      if (entry.state === 'pending') return 'warning';
+      if (entry.state === 'judging') return 'primary';
+      if (entry.error) return 'danger';
+      const status = entry.result && JUDGE_STATUS[entry.result.status];
+      if (status && status.type === 'success') return 'success';
+      if (status && status.type === 'warning') return 'warning';
+      if (status && status.type === 'info') return 'info';
+      return 'danger';
+    },
+    autoJudgeEntryColor(entry) {
+      if (entry.state === 'pending') return '#e6a23c';
+      if (entry.state === 'judging') return '#409eff';
+      if (entry.error) return '#f56c6c';
+      const status = entry.result && JUDGE_STATUS[entry.result.status];
+      return status ? status.rgb : '#909399';
     },
     closeDrawer() {
       this.$emit("update:openTestCaseDrawer", false);
@@ -980,7 +1225,10 @@ export default {
     },
   },
   beforeDestroy() {
-    clearInterval(this.refreshStatus);
+    clearTimeout(this.refreshStatus);
+    this.autoTestJudgeRunId += 1;
+    if (this.autoTestJudgeTimer) clearTimeout(this.autoTestJudgeTimer);
+    if (this.autoTestJudgeWaitResolve) this.autoTestJudgeWaitResolve();
   },
 };
 </script>
@@ -1032,6 +1280,17 @@ export default {
 .tj-btn:hover {
   background-color: #d5f1eb;
 }
+.test-action-tabs { display:inline-flex; align-items:center; gap:8px; }
+.auto-judge-button { vertical-align:middle; }
+.auto-judge-results { margin-top:12px; }
+.auto-judge-collapse-item { margin-bottom:8px; padding-left:10px; border-left:3px solid var(--hoj-border, #dcdfe6); }
+.auto-judge-collapse-title { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding-right:12px; color:var(--hoj-text, #303133); }
+.auto-judge-case-details { display:flex; flex-direction:column; gap:12px; color:var(--hoj-text, #303133); }
+.auto-judge-detail { min-width:0; }
+.auto-judge-detail strong { display:block; margin-bottom:5px; color:var(--hoj-text-secondary, #606266); font-size:12px; }
+.auto-judge-detail pre { margin:0; padding:9px 11px; overflow:auto; border:1px solid var(--hoj-border, #ebeef5); border-radius:4px; background:var(--hoj-code-bg, rgba(127,127,127,.08)); color:var(--hoj-text, #303133); font-family:monospace; font-size:12px; line-height:1.5; white-space:pre-wrap; word-break:break-word; }
+.auto-judge-result-meta { display:flex; flex-wrap:wrap; gap:14px; color:var(--hoj-text-secondary, #606266); font-size:12px; }
+.auto-judge-request-error { color:var(--el-color-danger, #f56c6c); font-size:12px; }
 .tj-test-tag {
   margin-right: 15px;
   cursor: pointer;

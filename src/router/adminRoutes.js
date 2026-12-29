@@ -7,6 +7,7 @@ const User= ()=>import('@/views/admin/general/User')
 const Announcement= ()=>import('@/views/admin/general/Announcement')
 const SysNotice= ()=>import('@/views/admin/general/SysNotice')
 const SystemConfig= ()=>import('@/views/admin/general/SystemConfig')
+const AiManagement= ()=>import('@/views/admin/general/AiManagement')
 const SysSwitch= ()=>import('@/views/admin/general/SysSwitch')
 const ProblemList= ()=>import('@/views/admin/problem/ProblemList')
 const AdminGroupProblemList= ()=>import('@/views/admin/problem/GroupProblemList')
@@ -67,6 +68,12 @@ const adminRoutes= [
           name: 'admin-conf',
           component: SystemConfig,
           meta: { requireSuperAdmin: true,title:'System Config'},
+        },
+        {
+          path: 'ai-management',
+          name: 'admin-ai-management',
+          component: AiManagement,
+          meta: { requireSuperAdmin: true, title: 'AI_Management' },
         },
         {
           path: 'switch',

@@ -1,40 +1,37 @@
 <template>
-  <section class="oi-competition-page">
-    <el-card class="competition-heading-card" shadow="never">
-      <div class="competition-heading">
-        <div>
-          <h1><i class="el-icon-trophy"></i> {{ $t('m.OICompetition_Title') }}</h1>
-          <p>{{ $t('m.OICompetition_Description') }}</p>
-        </div>
+  <div class="oi-competition-page">
+    <el-card class="competition-main-card">
+      <div slot="header" class="competition-page-heading">
+        <span class="panel-title home-title"><i class="el-icon-trophy"></i> {{ $t('m.OICompetition_Title') }}</span>
         <el-button
+          type="primary"
           size="small"
           icon="el-icon-refresh"
           :loading="loadingPermissions || loadingRank"
           @click="loadPermissions"
         >{{ $t('m.OICompetition_Refresh') }}</el-button>
       </div>
+      <p class="competition-page-description">{{ $t('m.OICompetition_Description') }}</p>
     </el-card>
-
     <el-alert
       v-if="errorMessage"
       class="competition-error"
-      type="error"
       :title="errorMessage"
+      type="error"
       :closable="false"
       show-icon
     ></el-alert>
 
     <div v-loading="loadingPermissions" class="competition-content">
-      <el-empty
-        v-if="!loadingPermissions && !activeGrades.length"
-        :description="$t('m.OICompetition_NoGrades')"
-      ></el-empty>
+      <el-card v-if="!loadingPermissions && !errorMessage && !activeGrades.length" class="competition-empty-card" shadow="never">
+        <el-empty :description="$t('m.OICompetition_NoGrades')"></el-empty>
+      </el-card>
 
       <template v-else-if="activeGrades.length">
         <el-card class="competition-filter-card" shadow="never">
           <div class="competition-filters">
-            <div class="grade-filter">
-              <span class="filter-label">{{ $t('m.OICompetition_Grade') }}</span>
+            <div class="filter-control grade-filter">
+              <span class="filter-label"><i class="el-icon-school"></i> {{ $t('m.OICompetition_Grade') }}</span>
               <el-select
                 v-model="selectedGradeId"
                 size="small"
@@ -49,42 +46,45 @@
                 ></el-option>
               </el-select>
             </div>
-            <div class="window-filter">
-              <span class="filter-label">{{ $t('m.OICompetition_Window') }}</span>
-              <el-radio-group :value="mode" v-model="windowFilter" size="small" @change="loadRank">
-                <el-radio label="ALL">{{ $t('m.OICompetition_All') }}</el-radio>
-                <el-radio label="TODAY">{{ $t('m.OICompetition_Today') }}</el-radio>
-                <el-radio label="D7">{{ $t('m.OICompetition_D7') }}</el-radio>
-                <el-radio label="D30">{{ $t('m.OICompetition_D30') }}</el-radio>
+            <div class="filter-control window-filter">
+              <span class="filter-label"><i class="el-icon-date"></i> {{ $t('m.OICompetition_Window') }}</span>
+              <el-radio-group v-model="windowFilter" size="small" @change="loadRank">
+                <el-radio-button label="ALL">{{ $t('m.OICompetition_All') }}</el-radio-button>
+                <el-radio-button label="TODAY">{{ $t('m.OICompetition_Today') }}</el-radio-button>
+                <el-radio-button label="D7">{{ $t('m.OICompetition_D7') }}</el-radio-button>
+                <el-radio-button label="D30">{{ $t('m.OICompetition_D30') }}</el-radio-button>
               </el-radio-group>
             </div>
           </div>
         </el-card>
 
         <template v-if="rankData">
-          <div class="competition-summary-grid">
-            <el-card shadow="never" class="summary-card summary-primary">
-              <span>{{ $t('m.OICompetition_TotalAc') }}</span>
-              <strong>{{ numberOrDash(rankSummary.totalAc) }}</strong>
-            </el-card>
-            <el-card shadow="never" class="summary-card">
-              <span>{{ $t('m.OICompetition_AverageAc') }}</span>
-              <strong>{{ numberOrDash(rankSummary.avgAc) }}</strong>
-            </el-card>
-            <el-card shadow="never" class="summary-card summary-leader">
-              <span>{{ $t('m.OICompetition_Leader') }}</span>
-              <strong v-if="rankSummary.leader">{{ rankSummary.leader.name }} <small>{{ numberOrDash(rankSummary.leader.ac) }} AC</small></strong>
-              <strong v-else>—</strong>
-            </el-card>
-            <el-card shadow="never" class="summary-card">
-              <span>{{ $t('m.OICompetition_LastSync') }}</span>
-              <strong class="sync-value">{{ formatLastSync(rankSummary.lastSync) }}</strong>
-            </el-card>
-          </div>
+          <el-row :gutter="12" class="competition-summary-grid">
+            <el-col :xs="24" :sm="12" :lg="6">
+              <el-card shadow="never" class="summary-card summary-primary">
+                <div class="summary-content"><span class="summary-icon"><i class="el-icon-check"></i></span><div><span class="summary-label">{{ $t('m.OICompetition_TotalAc') }}</span><strong>{{ numberOrDash(rankSummary.totalAc) }}</strong></div></div>
+              </el-card>
+            </el-col>
+            <el-col :xs="24" :sm="12" :lg="6">
+              <el-card shadow="never" class="summary-card">
+                <div class="summary-content"><span class="summary-icon"><i class="el-icon-data-line"></i></span><div><span class="summary-label">{{ $t('m.OICompetition_AverageAc') }}</span><strong>{{ numberOrDash(rankSummary.avgAc) }}</strong></div></div>
+              </el-card>
+            </el-col>
+            <el-col :xs="24" :sm="12" :lg="6">
+              <el-card shadow="never" class="summary-card summary-leader">
+                <div class="summary-content"><span class="summary-icon"><i class="el-icon-medal"></i></span><div><span class="summary-label">{{ $t('m.OICompetition_Leader') }}</span><strong v-if="rankSummary.leader">{{ rankSummary.leader.name }} <small>{{ numberOrDash(rankSummary.leader.ac) }} AC</small></strong><strong v-else>—</strong></div></div>
+              </el-card>
+            </el-col>
+            <el-col :xs="24" :sm="12" :lg="6">
+              <el-card shadow="never" class="summary-card">
+                <div class="summary-content"><span class="summary-icon"><i class="el-icon-time"></i></span><div><span class="summary-label">{{ $t('m.OICompetition_LastSync') }}</span><strong class="sync-value">{{ formatLastSync(rankSummary.lastSync) }}</strong></div></div>
+              </el-card>
+            </el-col>
+          </el-row>
 
           <el-card class="competition-table-card" shadow="never">
             <div slot="header" class="table-heading">
-              <strong>{{ $t('m.OICompetition_Roster') }}</strong>
+              <strong class="table-title"><i class="el-icon-s-data"></i> {{ $t('m.OICompetition_Roster') }}</strong>
               <div class="table-stats">
                 <el-tag size="mini" type="info">{{ $t('m.OICompetition_Total') }} {{ numberOrDash(rankData.total) }}</el-tag>
                 <el-tag size="mini" type="success">{{ $t('m.OICompetition_Ranked') }} {{ numberOrDash(rankData.ranked) }}</el-tag>
@@ -95,7 +95,6 @@
             <vxe-table
               :data="rankRows"
               :loading="loadingRank"
-              border="inner"
               stripe
               align="center"
               highlight-hover-row
@@ -129,10 +128,8 @@
                   </div>
                 </template>
               </vxe-table-column>
-              <vxe-table-column field="growthLevel" :title="$t('m.OICompetition_Level')" width="100">
-                <template v-slot="{ row }">
-                  <el-tag size="small" effect="plain" type="warning">Lv. {{ numberOrDash(row.growthLevel) }}</el-tag>
-                </template>
+              <vxe-table-column field="growthLevel" :title="$t('m.OICompetition_Level')" width="110">
+                <template v-slot="{ row }"><el-tag size="small" effect="plain" type="warning">Lv. {{ numberOrDash(row.growthLevel) }}</el-tag></template>
               </vxe-table-column>
               <vxe-table-column field="totalAc" :title="$t('m.OICompetition_TotalAc')" min-width="120"></vxe-table-column>
               <vxe-table-column field="ac" :title="$t('m.OICompetition_Ac')" min-width="100"></vxe-table-column>
@@ -141,11 +138,13 @@
             <el-empty v-if="!loadingRank && !rankRows.length" :description="$t('m.No_Data')"></el-empty>
           </el-card>
         </template>
+        <el-card v-else-if="!loadingRank && !errorMessage" shadow="never" class="competition-empty-card">
+          <el-empty :description="$t('m.No_Data')"></el-empty>
+        </el-card>
       </template>
     </div>
-  </section>
+  </div>
 </template>
-
 <script>
 import api from '@/common/api'
 import Avatar from 'vue-avatar'
@@ -238,51 +237,51 @@ export default {
   }
 }
 </script>
-
 <style scoped>
-.oi-competition-page { margin: 0 auto; padding: 0 8px 24px; color: var(--hoj-text, #303133); }
-.competition-heading-card, .competition-filter-card, .competition-table-card { border-radius: 12px; }
-.competition-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.competition-heading h1 { margin: 0; font-size: 22px; font-weight: 700; }
-.competition-heading h1 i { color: #e6a23c; margin-right: 6px; }
-.competition-heading p { margin: 7px 0 0; color: var(--hoj-text-secondary, #909399); font-size: 13px; }
-.competition-error { margin: 12px 0; }
-.competition-content { min-height: 140px; margin-top: 12px; }
-.competition-filter-card { margin-bottom: 12px; }
-.competition-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; }
-.grade-filter, .window-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.filter-label { font-size: 13px; font-weight: 600; color: var(--hoj-text, #606266); }
-.grade-filter .el-select { width: 180px; }
-.competition-summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
-.summary-card { min-height: 90px; border-radius: 12px; }
-.summary-card > div { display: flex; flex-direction: column; gap: 9px; }
-.summary-card span { color: var(--hoj-text-secondary, #909399); font-size: 12px; }
-.summary-card strong { color: var(--hoj-text, #303133); font-size: 21px; line-height: 1.2; }
-.summary-card strong small { font-size: 12px; font-weight: 500; margin-left: 5px; }
-.summary-primary strong { color: #409eff; }
-.sync-value { font-size: 14px !important; }
-.competition-table-card { margin-bottom: 16px; }
-.table-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-.table-stats { display: flex; flex-wrap: wrap; gap: 6px; }
-.rank-user-cell { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.rank-user-avatar { flex: 0 0 auto; }
-.rank-user-copy { display: flex; flex-direction: column; min-width: 0; line-height: 1.4; }
-.rank-user-copy strong, .rank-user-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rank-user-copy strong { color: var(--hoj-text, #303133); font-size: 13px; }
-.rank-user-copy small { color: var(--hoj-text-secondary, #909399); font-size: 11px; }
-.mine-label { color: #409eff; font-size: 11px; font-weight: 700; }
-.competition-rank-table { width: 100%; }
-@media (max-width: 800px) {
-  .competition-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .competition-filters { align-items: flex-start; }
+.oi-competition-page { color:var(--hoj-text, #303133); }
+.competition-page-heading, .table-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.competition-page-heading .panel-title { font-size:18px; font-weight:600; }
+.competition-page-heading .panel-title i { margin-right:6px; color:#e6a23c; }
+.competition-page-description { margin:0; color:var(--hoj-text-secondary, #909399); font-size:13px; line-height:1.6; }
+.competition-error { margin-top:12px; }
+.competition-content { margin-top:12px; }
+.competition-filter-card, .competition-table-card { margin-bottom:12px; }
+.competition-filters { display:flex; flex-wrap:wrap; align-items:center; gap:16px 28px; }
+.filter-control { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.filter-label { color:var(--hoj-text-secondary, #606266); font-size:13px; font-weight:600; white-space:nowrap; }
+.grade-filter .el-select { min-width:180px; }
+.competition-summary-grid { margin-bottom:12px; }
+.summary-card { height:100%; }
+.summary-content { display:flex; align-items:center; gap:12px; min-height:54px; }
+.summary-icon { display:flex; align-items:center; justify-content:center; flex:0 0 42px; height:42px; border-radius:50%; background:rgba(64,158,255,.12); color:#409eff; font-size:19px; }
+.summary-primary .summary-icon { background:rgba(103,194,58,.14); color:#67c23a; }
+.summary-leader .summary-icon { background:rgba(230,162,60,.16); color:#e6a23c; }
+.summary-content > div { display:flex; flex-direction:column; min-width:0; gap:5px; }
+.summary-label { color:var(--hoj-text-secondary, #909399); font-size:12px; }
+.summary-content strong { overflow:hidden; color:var(--hoj-text, #303133); font-size:20px; line-height:1.3; text-overflow:ellipsis; white-space:nowrap; }
+.summary-content strong small { font-size:12px; font-weight:500; }
+.sync-value { font-size:14px !important; }
+.table-title { color:var(--hoj-text, #303133); font-size:15px; }
+.table-title i { margin-right:5px; color:#409eff; }
+.table-stats { display:flex; flex-wrap:wrap; gap:6px; }
+.rank-user-cell { display:flex; align-items:center; gap:9px; min-width:0; }
+.rank-user-avatar { flex:0 0 auto; }
+.rank-user-copy { display:flex; flex-direction:column; min-width:0; line-height:1.4; }
+.rank-user-copy strong, .rank-user-copy small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rank-user-copy strong { color:var(--hoj-text, #303133); font-size:13px; }
+.rank-user-copy small { color:var(--hoj-text-secondary, #909399); font-size:11px; }
+.mine-label { color:#409eff; font-size:11px; font-weight:700; }
+.competition-rank-table { width:100%; }
+@media (max-width:768px) {
+  .competition-page-heading { align-items:flex-start; }
+  .competition-filters { align-items:flex-start; }
+  .filter-control { flex:1 1 100%; }
+  .window-filter .el-radio-group { display:flex; flex-wrap:wrap; gap:6px; }
+  .table-heading { align-items:flex-start; flex-direction:column; }
 }
-@media (max-width: 520px) {
-  .oi-competition-page { padding-right: 0; padding-left: 0; }
-  .competition-heading { align-items: flex-start; }
-  .competition-heading h1 { font-size: 19px; }
-  .window-filter { align-items: flex-start; }
-  .competition-summary-grid { gap: 8px; }
-  .summary-card strong { font-size: 18px; }
-  .sync-value { font-size: 12px !important; }
+@media (max-width:520px) {
+  .competition-page-heading .panel-title { font-size:16px; }
+  .summary-content strong { font-size:18px; }
+  .sync-value { font-size:12px !important; }
 }
 </style>
