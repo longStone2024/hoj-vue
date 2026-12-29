@@ -202,11 +202,7 @@ export default {
   },
   watch: {
     loginFailNum(newVal, oldVal) {
-      if (newVal >= 5) {
-        this.needVerify = true;
-      } else {
-        this.needVerify = false;
-      }
+      this.needVerify = false;
     },
   },
 };

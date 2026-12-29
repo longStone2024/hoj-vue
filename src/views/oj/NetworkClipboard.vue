@@ -1,5 +1,5 @@
 <template>
-  <div class="container smart-hoj-scoped network-clipboard-page">
+  <div class="smart-hoj-scoped network-clipboard-page">
     <el-row :gutter="18">
       <el-col :xs="24" :lg="15">
         <el-card class="clipboard-hero">
@@ -375,7 +375,6 @@ export default {
 
 <style scoped>
 .network-clipboard-page { color: inherit; }
-.clipboard-hero, .items-card { border-radius: 10px; }
 .hero-heading, .items-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .hero-heading p { margin:6px 0 0; color:#8491a1; font-size:12px; line-height:1.5; }
 .policy-alert { margin-bottom:16px; }

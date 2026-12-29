@@ -46,7 +46,7 @@
               <span class="navbar-menu-label">{{ $t('m.NavBar_Status') }}</span></el-menu-item
             >
             <el-submenu index="rank" popper-class="hoj-navbar-dropdown">
-              <template slot="title"><span class="navbar-menu-label">{{ $t('m.NavBar_Rank') }}</span></template>
+              <template slot="title"><i class="el-icon-s-data"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Rank') }}</span></template>
               <el-menu-item index="/acm-rank">
               <span class="navbar-menu-label">{{ $t('m.NavBar_ACM_Rank') }}</span></el-menu-item>
               <el-menu-item index="/oi-rank">
@@ -71,14 +71,14 @@
             <el-menu-item v-if="visualizationFeatureEnabled && !wikiFeatureEnabled" index="/visualization"><el-tooltip :content="$t('m.Feature_AlgorithmVisualization')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-view"></i></span></el-tooltip>
               <span class="navbar-menu-label">{{ $t('m.Feature_AlgorithmVisualization') }}</span></el-menu-item>
             <el-submenu v-if="wikiFeatureEnabled && visualizationFeatureEnabled" index="algorithm" popper-class="hoj-navbar-dropdown">
-              <template slot="title"><span class="navbar-menu-label">{{ $t('m.NavBar_Algorithm') }}</span></template>
+              <template slot="title"><i class="el-icon-reading"></i><span class="navbar-menu-label">{{ $t('m.NavBar_Algorithm') }}</span></template>
               <el-menu-item index="/oiwiki"><span class="navbar-menu-label">{{ $t('m.Feature_AlgorithmLearning') }}</span></el-menu-item>
               <el-menu-item index="/visualization"><span class="navbar-menu-label">{{ $t('m.Feature_AlgorithmVisualization') }}</span></el-menu-item>
             </el-submenu>
             <el-menu-item v-if="networkClipboardFeatureEnabled" index="/clipboard"><el-tooltip :content="$t('m.Clipboard_Title')" placement="bottom" effect="dark" :disabled="!isMenuCollapsed"><span class="navbar-tooltip-trigger"><i class="el-icon-connection"></i></span></el-tooltip>
               <span class="navbar-menu-label">{{ $t('m.Clipboard_Title') }}</span></el-menu-item>
             <el-submenu index="about" popper-class="hoj-navbar-dropdown">
-              <template slot="title"><span class="navbar-menu-label">{{ $t('m.NavBar_About') }}</span></template>
+              <template slot="title"><i class="el-icon-info"></i><span class="navbar-menu-label">{{ $t('m.NavBar_About') }}</span></template>
               <el-menu-item index="/introduction">
               <span class="navbar-menu-label">{{ $t('m.NavBar_Introduction') }}</span></el-menu-item>
               <el-menu-item index="/developer">
@@ -542,6 +542,7 @@
             @toggle-nested="openSideMenu = arguments[0] ? 'rank' : ''"
           >
             <mu-list-item-action>
+              <mu-icon value=":el-icon-s-data" size="24"></mu-icon>
             </mu-list-item-action>
             <mu-list-item-title>{{ $t('m.NavBar_Rank') }}</mu-list-item-title>
             <mu-list-item-action>
@@ -645,6 +646,7 @@
             :open="openSideMenu === 'algorithm'"
             @toggle-nested="openSideMenu = arguments[0] ? 'algorithm' : ''"
           >
+            <mu-list-item-action><mu-icon value=":el-icon-reading" size="24"></mu-icon></mu-list-item-action>
             <mu-list-item-title>{{ $t('m.NavBar_Algorithm') }}</mu-list-item-title>
             <mu-list-item-action>
               <mu-icon class="toggle-icon" size="24" value=":el-icon-arrow-down"></mu-icon>
@@ -675,8 +677,7 @@
             :open="openSideMenu === 'about'"
             @toggle-nested="openSideMenu = arguments[0] ? 'about' : ''"
           >
-            <mu-list-item-action>
-            </mu-list-item-action>
+            <mu-list-item-action><mu-icon value=":el-icon-info" size="24"></mu-icon></mu-list-item-action>
             <mu-list-item-title>{{ $t('m.NavBar_About') }}</mu-list-item-title>
             <mu-list-item-action>
               <mu-icon
@@ -955,12 +956,11 @@ export default {
       // ResizeObserver while the fit check is running and cause a collapse loop.
       const availableWidth = menu.getBoundingClientRect().width;
       if (!availableWidth) return null;
-      const liveItems = Array.from(menu.children).filter((item) => {
-        const style = window.getComputedStyle(item);
-        return style.display !== 'none' && style.visibility !== 'hidden' && item.getBoundingClientRect().width > 0;
-      });
-      const liveTops = liveItems.map(item => item.getBoundingClientRect().top);
-      const wrapped = liveTops.length > 1 && Math.max(...liveTops) - Math.min(...liveTops) > 3;
+            const navItems = liveItems.filter(
+        el => el.classList.contains('el-menu-item') || el.classList.contains('el-submenu')
+      );
+      const navTops = navItems.map(el => el.getBoundingClientRect().top);
+      const wrapped = navTops.length > 1 && Math.max(...navTops) - Math.min(...navTops) > 10;
       const measureMenu = menu.cloneNode(true);
       measureMenu.classList.toggle('el-menu--collapse', collapsed);
       measureMenu.setAttribute('aria-hidden', 'true');
