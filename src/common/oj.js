@@ -4,58 +4,56 @@ import storage from '@/common/storage'
 export const OJ_SELECTION_KEY = 'hoj:selectedOj'
 export const OJ_LIST_KEY = 'hoj:ojList'
 export const VUE_FRONTEND_VERSION_KEY = 'hoj:vue-frontend-version'
-export const VUE_FRONTEND_VERSION = '2026-12-29'
+export const VUE_FRONTEND_VERSION = '2026-12-31'
 export const VUE_FRONTEND_RELEASE_NOTES_ZH_CN_TRANSLATIONS = {
+  'zh-CN': {
+    title: 'Next Smart HOJ Vue 更新说明',
+    versionLabel: '版本日期',
+    intro: '本次更新带来以下改进：',
+    dismissText: '太棒了！',
+    items: [
+      '欢迎使用 Smart HOJ Vue，这是我们发布的第一个正式版，尽情享受吧',
+      '遇到相关问题请向 longStone 反馈'
+    ]
+  },
   'zh-TW': {
-    title: 'Vue 前端更新說明',
+    title: 'Next Smart HOJ Vue 更新說明',
     versionLabel: '版本日期',
     intro: '本次更新帶來以下改進：',
-    dismissText: '我知道了',
+    dismissText: '太棒了！',
     items: [
-      '新增演算法視覺化功能，進一步復現 Zzzsh OJ 功能。該功能與演算法視覺化同時啟用時，會進行摺疊',
-      '新增 Element Markdown 編輯器與使用指南，並調整編輯器和 Markdown 渲染相關功能',
-      '新增討論與 Wiki 頁面中的目錄跳轉邏輯，改善定位表現。',
-      '支援評測資料下載，支援一鍵評測所有資料，支援雲端剪貼簿',
-      '進一步統一了設計理念，保持 OJ 一體化'
+      '歡迎使用 Smart HOJ Vue，這是我們發布的第一個正式版，盡情享受吧',
+      '遇到相關問題請向 longStone 回報'
     ]
   },
   'en-US': {
-    title: 'Vue Frontend Update',
+    title: 'Next Smart HOJ Vue Release Notes',
     versionLabel: 'Release date',
     intro: 'This update includes the following improvements:',
-    dismissText: 'Got it',
+    dismissText: 'Awesome!',
     items: [
-      'Added algorithm visualization to further replicate Zzzsh OJ features; collapses when enabled alongside algorithm visualization',
-      'Added the Element Markdown editor and user guide, and refined editor and Markdown rendering features',
-      'Added table-of-contents navigation logic in Discussion and Wiki pages, improving anchor positioning.',
-      'Added support for downloading test data, judging all test data with one click, and cloud clipboard',
-      'Further unified the design philosophy to keep the OJ cohesive'
+      'Welcome to Smart HOJ Vue—this is our first official release, enjoy!',
+      'Please report any related issues to longStone'
     ]
   },
   'ja-JP': {
-    title: 'Vue フロントエンド更新情報',
-    versionLabel: '更新日',
-    intro: '今回の更新では、次の改善を行いました。',
-    dismissText: '確認しました',
+    title: 'Next Smart HOJ Vue アップデート情報',
+    versionLabel: 'リリース日',
+    intro: '今回のアップデートでは、次の改善を行いました。',
+    dismissText: '素晴らしい！',
     items: [
-      'アルゴリズム可視化機能を追加し、Zzzsh OJ の機能をさらに再現しました。アルゴリズム可視化と同時に有効にした場合は折りたたまれます',
-      'Element Markdown エディターと利用ガイドを追加し、エディターおよび Markdown レンダリング関連機能を調整しました',
-      'ディスカッションおよび Wiki ページの目次ジャンプロジックを追加し、位置合わせの挙動を改善しました。',
-      'テストデータのダウンロード、ワンクリックでの全データ一括ジャッジ、クラウドクリップボードに対応しました',
-      'デザイン理念をさらに統一し、OJ 全体の一体感を引き上げました'
+      'Smart HOJ Vue へようこそ。初の正式リリース版です。ぜひお楽しみください',
+      '関連する不具合やご意見は longStone までお知らせください'
     ]
   },
   'ko-KR': {
-    title: 'Vue 프런트엔드 업데이트 안내',
-    versionLabel: '업데이트 날짜',
+    title: 'Next Smart HOJ Vue 업데이트 안내',
+    versionLabel: '릴리스 날짜',
     intro: '이번 업데이트에는 다음 개선 사항이 포함되어 있습니다.',
-    dismissText: '확인',
+    dismissText: '멋져요!',
     items: [
-      '알고리즘 시각화 기능을 추가해 Zzzsh OJ 기능을 한층 더 구현했습니다. 알고리즘 시각화와 함께 활성화하면 접힙니다',
-      'Element Markdown 에디터와 사용 가이드를 추가하고, 에디터 및 Markdown 렌더링 관련 기능을 조정했습니다',
-      '토론 및 Wiki 페이지의 목차 이동 로직을 추가해 위치 지정 동작을 개선했습니다.',
-      '채점 데이터 다운로드, 원클릭 전체 데이터 채점, 클라우드 클립보드를 지원합니다',
-      '디자인 철학을 한층 더 통일해 OJ의 일체감을 유지했습니다'
+      'Smart HOJ Vue에 오신 것을 환영합니다. 첫 정식 릴리스 버전입니다. 마음껏 즐겨보세요',
+      '관련 문의나 문제는 longStone에게 알려주세요'
     ]
   }
 }

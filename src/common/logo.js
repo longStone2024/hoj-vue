@@ -8,7 +8,7 @@ export const LOGO =
 "              Hcode Online Judge(HOJ)"+"\n"+
 "   @Author Himit_ZH & longStone & Arena AI Coding Agent"+"\n"+
 "              @SmartHOJ Author OIerZhang"+"\n"+
-"                @Last Update 20261229"+"\n"+
+"                @Last Update 20261231"+"\n"+
 "   ->Github<- https://www.github.com/HimitZH/HOJ"+"\n"+
 "   ->Github<- https://www.github.com/longStone2024/hoj-vue"+"\n";
     
