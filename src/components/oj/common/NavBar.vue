@@ -956,7 +956,11 @@ export default {
       // ResizeObserver while the fit check is running and cause a collapse loop.
       const availableWidth = menu.getBoundingClientRect().width;
       if (!availableWidth) return null;
-            const navItems = liveItems.filter(
+      const liveItems = Array.from(menu.children).filter((item) => {
+        const style = window.getComputedStyle(item);
+        return style.display !== 'none' && style.visibility !== 'hidden' && item.getBoundingClientRect().width > 0;
+      });
+      const navItems = liveItems.filter(
         el => el.classList.contains('el-menu-item') || el.classList.contains('el-submenu')
       );
       const navTops = navItems.map(el => el.getBoundingClientRect().top);
